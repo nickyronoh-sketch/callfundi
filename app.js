@@ -178,7 +178,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     try { if (localStorage.getItem('itafundi-install-dismissed')) return; } catch (err) {}
     var bar = document.createElement('div');
     bar.className = 'install show';
-    bar.innerHTML = '<img src="icon-192.png" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
+    bar.innerHTML = '<img src="logo.svg" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
       '<a class="btn" style="padding:8px 14px" href="#">Install</a><button aria-label="Close">&times;</button>';
     document.body.appendChild(bar);
     bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); deferred.prompt(); bar.remove(); });
