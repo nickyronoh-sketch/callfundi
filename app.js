@@ -39,7 +39,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     header.className = 'site-header';
     header.innerHTML =
       '<div class="container header-inner">' +
-        '<a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
+        '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
         '<nav class="nav"><a href="index.html#how">How it works</a><a href="join.html">Join as a fundi</a>' +
         '<a class="cta" href="request.html">Request a fundi</a></nav>' +
       '</div>';
@@ -178,7 +178,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     try { if (localStorage.getItem('itafundi-install-dismissed')) return; } catch (err) {}
     var bar = document.createElement('div');
     bar.className = 'install show';
-    bar.innerHTML = '<img src="assets/icon-192.png" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
+    bar.innerHTML = '<img src="icon-192.png" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
       '<a class="btn" style="padding:8px 14px" href="#">Install</a><button aria-label="Close">&times;</button>';
     document.body.appendChild(bar);
     bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); deferred.prompt(); bar.remove(); });

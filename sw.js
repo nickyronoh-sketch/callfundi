@@ -2,7 +2,7 @@
  * Change VERSION whenever you upload new files, so phones fetch the update. */
 var VERSION = 'itafundi-v1';
 var FILES = ['./', 'index.html', 'request.html', 'join.html', 'privacy.html', 'terms.html',
-  'assets/styles.css', 'assets/app.js', 'assets/logo.svg', 'assets/icon-192.png', 'manifest.json'];
+  'styles.css', 'app.js', 'logo.svg', 'icon-192.png', 'manifest.json'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
