@@ -1,0 +1,189 @@
+/* ItaFundi — shared script for every page.
+ *
+ * SETTINGS (the only part you normally change):
+ *   ENDPOINT  -> the Google Apps Script web app link (ends in /exec).
+ *                Leave it empty and the forms send the details by WhatsApp instead.
+ *   WHATSAPP  -> the ItaFundi WhatsApp number, in international format, no "+".
+ */
+var ITAFUNDI = {
+  ENDPOINT: '',
+  WHATSAPP: '254702468500'
+};
+
+var TRADES = [
+  ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, tanks, pumps, water filters'],
+  ['sanitation', 'Sanitation & masonry', '🧱', 'Toilets, SATO installation, latrines, masonry'],
+  ['electrical', 'Electrical', '💡', 'Wiring, sockets, lights, faults'],
+  ['solar', 'Solar', '☀️', 'Solar panels, batteries, solar pumps'],
+  ['carpentry', 'Carpentry', '🪚', 'Doors, furniture, roofing timber'],
+  ['welding', 'Welding & metalwork', '🔩', 'Gates, grills, tanks stands'],
+  ['painting', 'Painting & finishing', '🎨', 'Painting, tiling, plastering'],
+  ['farm', 'Farm & irrigation', '🚜', 'Irrigation, farm machines, dairy equipment'],
+  ['appliances', 'Appliances & electronics', '🔧', 'Fridges, TVs, phones, dispensers'],
+  ['other', 'Other', '🛠️', 'Tell us what you need']
+];
+
+var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
+  'Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos',
+  'Makueni','Mandera','Marsabit','Meru','Migori','Mombasa',"Murang'a",'Nairobi','Nakuru','Nandi','Narok','Nyamira',
+  'Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi','Trans Nzoia','Turkana',
+  'Uasin Gishu','Vihiga','Wajir','West Pokot'];
+
+(function () {
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 2.1a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4a9.9 9.9 0 1 0 4.7-18.6zm5.8 14c-.25.7-1.45 1.33-2 1.4-.52.08-1.17.11-1.88-.12a17 17 0 0 1-1.7-.63c-2.98-1.29-4.93-4.29-5.08-4.49-.14-.2-1.2-1.6-1.2-3.06s.76-2.17 1.03-2.47c.28-.3.6-.37.8-.37h.57c.19 0 .43-.07.67.5.25.6.84 2.05.92 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.3-.13.6.17.3.76 1.27 1.64 2.05 1.13 1 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.08.12.08.71-.17 1.41z"/></svg>';
+
+  // ---------- Header & footer (same on every page) ----------
+  var header = document.getElementById('site-header');
+  if (header) {
+    header.className = 'site-header';
+    header.innerHTML =
+      '<div class="container header-inner">' +
+        '<a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
+        '<nav class="nav"><a href="index.html#how">How it works</a><a href="join.html">Join as a fundi</a>' +
+        '<a class="cta" href="request.html">Request a fundi</a></nav>' +
+      '</div>';
+  }
+  var footer = document.getElementById('site-footer');
+  if (footer) {
+    footer.className = 'site-footer';
+    footer.innerHTML =
+      '<div class="container foot">' +
+        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted fundis for your home, business and farm.<br>' +
+        '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
+        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a>' +
+        '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
+      '</div>' +
+      '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' ItaFundi</div>';
+  }
+  var wa = document.createElement('a');
+  wa.className = 'wa-float';
+  wa.href = 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, I need help finding a fundi.');
+  wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Chat with ItaFundi on WhatsApp');
+  wa.innerHTML = WA_SVG;
+  document.body.appendChild(wa);
+
+  // ---------- Fill trade and county lists ----------
+  document.querySelectorAll('[data-trades]').forEach(function (box) {
+    var kind = box.getAttribute('data-trades');
+    TRADES.forEach(function (t) {
+      if (kind === 'select') {
+        var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; o.dataset.id = t[0]; box.appendChild(o);
+      } else if (kind === 'chips') {
+        if (t[0] === 'other') return;
+        var l = document.createElement('label');
+        l.innerHTML = '<input type="checkbox" name="trades" value="' + t[1] + '"> ' + t[2] + ' ' + t[1];
+        box.appendChild(l);
+      } else if (kind === 'cards') {
+        var a = document.createElement('a'); a.className = 'trade'; a.href = 'request.html?trade=' + t[0];
+        a.innerHTML = '<span class="ico">' + t[2] + '</span><h3>' + t[1] + '</h3><p>' + t[3] + '</p>';
+        box.appendChild(a);
+      } else if (kind === 'mini') {
+        if (['plumbing','electrical','solar','farm','sanitation','carpentry'].indexOf(t[0]) < 0) return;
+        var m = document.createElement('a'); m.href = 'request.html?trade=' + t[0];
+        m.innerHTML = '<span class="ico">' + t[2] + '</span>' + t[1].replace(' & water','').replace(' & masonry','').replace(' & irrigation','');
+        box.appendChild(m);
+      }
+    });
+  });
+  document.querySelectorAll('select[data-counties]').forEach(function (s) {
+    COUNTIES.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; s.appendChild(o); });
+    s.value = 'Bomet';
+  });
+
+  // Pre-select a trade from the link (request.html?trade=plumbing)
+  var tradeParam = new URLSearchParams(location.search).get('trade');
+  var tradeSel = $('select[data-trades="select"]');
+  if (tradeParam && tradeSel) {
+    Array.prototype.forEach.call(tradeSel.options, function (o) { if (o.dataset.id === tradeParam) tradeSel.value = o.value; });
+  }
+
+  // ---------- Forms ----------
+  function normalisePhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (/^0[17]\d{8}$/.test(d)) d = '254' + d.slice(1);
+    else if (/^[17]\d{8}$/.test(d)) d = '254' + d;
+    return /^254[17]\d{8}$/.test(d) ? d : '';
+  }
+
+  function collect(form) {
+    var data = {};
+    new FormData(form).forEach(function (v, k) {
+      if (data[k]) data[k] = [].concat(data[k], v); else data[k] = v;
+    });
+    if (Array.isArray(data.trades)) data.trades = data.trades.join(', ');
+    return data;
+  }
+
+  function asWhatsApp(kind, data) {
+    var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
+    Object.keys(data).forEach(function (k) {
+      if (k === 'consent' || k === 'website') return;
+      var label = form_labels[k] || k;
+      if (data[k]) lines.push(label + ': ' + data[k]);
+    });
+    return 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  var form_labels = { name: 'Name', phone: 'Phone', county: 'County', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
+    details: 'Problem', place: 'Place', trades: 'Trades', experience: 'Experience', tools: 'Own tools',
+    ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About me', business: 'Business name' };
+
+  document.querySelectorAll('form[data-kind]').forEach(function (form) {
+    var kind = form.getAttribute('data-kind');
+    var msg = $('.msg', form.parentNode);
+    var btn = $('button[type="submit"]', form);
+    function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = collect(form);
+      if (data.website) return; // spam trap
+      data.phone = normalisePhone(data.phone) || '';
+      if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number, e.g. 0712 345 678.'); return; }
+      if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
+      data.kind = kind;
+
+      if (!ITAFUNDI.ENDPOINT) { // no backend yet: send by WhatsApp
+        window.open(asWhatsApp(kind, data), '_blank');
+        show('info', 'WhatsApp has opened with your details. Please press <b>Send</b> so we receive them.');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || 'error');
+          form.reset();
+          form.style.display = 'none';
+          show('ok', kind === 'request'
+            ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
+              'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
+            : '<b>Thank you for registering! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs.');
+        })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = btn.getAttribute('data-label');
+          show('err', 'We could not send your details. <a href="' + asWhatsApp(kind, data) + '" target="_blank" rel="noopener">Send them on WhatsApp instead</a>.');
+        });
+    });
+    btn.setAttribute('data-label', btn.textContent);
+  });
+
+  // ---------- Install as an app (PWA) ----------
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    try { if (localStorage.getItem('itafundi-install-dismissed')) return; } catch (err) {}
+    var bar = document.createElement('div');
+    bar.className = 'install show';
+    bar.innerHTML = '<img src="assets/icon-192.png" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
+      '<a class="btn" style="padding:8px 14px" href="#">Install</a><button aria-label="Close">&times;</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); deferred.prompt(); bar.remove(); });
+    bar.querySelector('button').addEventListener('click', function () {
+      bar.remove(); try { localStorage.setItem('itafundi-install-dismissed', '1'); } catch (err) {}
+    });
+  });
+})();

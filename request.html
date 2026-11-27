@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Request a fundi — ItaFundi</title>
+  <meta name="description" content="Request a trusted fundi near you. Tell us the problem and your location, and we will connect you." />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta property="og:title" content="Request a fundi — ItaFundi" />
+  <meta property="og:description" content="Request a trusted fundi near you. Tell us the problem and your location, and we will connect you." />
+  <meta property="og:image" content="assets/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-head"><div class="container"><h1>Request a fundi</h1><p>Tell us what needs fixing. We will contact you on WhatsApp or by phone with a fundi near you.</p></div></section>
+  <main class="form-wrap">
+    <form class="form" data-kind="request" novalidate>
+      <fieldset>
+        <legend>The job</legend>
+        <label><span>What kind of fundi do you need? <span class="req">*</span></span>
+          <select name="trade" data-trades="select" required></select></label>
+        <label><span>Describe the problem <span class="req">*</span></span>
+          <span class="hint">For example: "Kitchen tap leaking, water pipe burst outside the house".</span>
+          <textarea name="details" required maxlength="800"></textarea></label>
+        <div class="row2">
+          <label>Where is the job?
+            <select name="place"><option>Home</option><option>Business / shop</option><option>Farm</option><option>School / institution</option><option>Other</option></select></label>
+          <label>When do you need it?
+            <select name="urgency"><option>Urgent (today)</option><option selected>This week</option><option>Flexible</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Your details</legend>
+        <label><span>Your name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
+        <label><span>Phone / WhatsApp number <span class="req">*</span></span><input name="phone" type="tel" required placeholder="0712 345 678" autocomplete="tel" /></label>
+        <div class="row2">
+          <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
+          <label><span>Town / area / landmark <span class="req">*</span></span><input name="town" required maxlength="100" placeholder="e.g. Bomet town, near NCPB" /></label>
+        </div>
+      </fieldset>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required />
+        <span>I agree that ItaFundi may share my name, phone number and job location with a fundi so they can help me, as described in the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
+      <button class="btn" type="submit">Send request</button>
+      <p class="hint" style="margin:0">Photos help: after sending, you can WhatsApp us a photo of the problem.</p>
+    </form>
+    <div class="msg" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/app.js"></script>
+</body>
+</html>
