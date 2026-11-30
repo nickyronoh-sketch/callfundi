@@ -6,7 +6,7 @@
  *   WHATSAPP  -> the ItaFundi WhatsApp number, in international format, no "+".
  */
 var ITAFUNDI = {
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbzl0mpnK9o1EUJDvHuIpy2ZoocYK6WhyLu6GE9U9Z_oudY1vh2-X3l9JdfOLXiDz7sq/exec',
   WHATSAPP: '254702468500'
 };
 
