@@ -11,16 +11,9 @@ var ITAFUNDI = {
 };
 
 var TRADES = [
-  ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, tanks, pumps, water filters'],
-  ['sanitation', 'Sanitation & masonry', '🧱', 'Toilets, SATO installation, latrines, masonry'],
-  ['electrical', 'Electrical', '💡', 'Wiring, sockets, lights, faults'],
-  ['solar', 'Solar', '☀️', 'Solar panels, batteries, solar pumps'],
-  ['carpentry', 'Carpentry', '🪚', 'Doors, furniture, roofing timber'],
-  ['welding', 'Welding & metalwork', '🔩', 'Gates, grills, tanks stands'],
-  ['painting', 'Painting & finishing', '🎨', 'Painting, tiling, plastering'],
-  ['farm', 'Farm & irrigation', '🚜', 'Irrigation, farm machines, dairy equipment'],
-  ['appliances', 'Appliances & electronics', '🔧', 'Fridges, TVs, phones, dispensers'],
-  ['other', 'Other', '🛠️', 'Tell us what you need']
+  ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, tanks, pumps, water filters and dispensers'],
+  ['sanitation', 'Sanitation', '🚽', 'Toilets, SATO pan and stool installation, latrines, drainage'],
+  ['solar', 'Solar', '☀️', 'Solar panels, batteries, solar water pumps and heaters']
 ];
 
 var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
@@ -49,7 +42,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     footer.className = 'site-footer';
     footer.innerHTML =
       '<div class="container foot">' +
-        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted fundis for your home, business and farm.<br>' +
+        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar fundis.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
         '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
@@ -70,7 +63,6 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (kind === 'select') {
         var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; o.dataset.id = t[0]; box.appendChild(o);
       } else if (kind === 'chips') {
-        if (t[0] === 'other') return;
         var l = document.createElement('label');
         l.innerHTML = '<input type="checkbox" name="trades" value="' + t[1] + '"> ' + t[2] + ' ' + t[1];
         box.appendChild(l);
@@ -79,9 +71,8 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         a.innerHTML = '<span class="ico">' + t[2] + '</span><h3>' + t[1] + '</h3><p>' + t[3] + '</p>';
         box.appendChild(a);
       } else if (kind === 'mini') {
-        if (['plumbing','electrical','solar','farm','sanitation','carpentry'].indexOf(t[0]) < 0) return;
         var m = document.createElement('a'); m.href = 'request.html?trade=' + t[0];
-        m.innerHTML = '<span class="ico">' + t[2] + '</span>' + t[1].replace(' & water','').replace(' & masonry','').replace(' & irrigation','');
+        m.innerHTML = '<span class="ico">' + t[2] + '</span><span><b>' + t[1] + '</b><small>' + t[3] + '</small></span>';
         box.appendChild(m);
       }
     });
