@@ -33,7 +33,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     header.innerHTML =
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
-        '<nav class="nav"><a href="index.html#how">How it works</a><a href="join.html">Join as a fundi</a>' +
+        '<nav class="nav"><a href="index.html#how">How it works</a><a href="join.html">Join as a fundi</a><a href="partner.html">Partners</a>' +
         '<a class="cta" href="request.html">Request a fundi</a></nav>' +
       '</div>';
   }
@@ -44,7 +44,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container foot">' +
         '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
-        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a>' +
+        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' ItaFundi</div>';
@@ -125,7 +125,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
 
   function asWhatsApp(kind, data) {
-    var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
+    var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : kind === 'partner' ? 'Hi ItaFundi, our organisation would like to become a partner.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
     Object.keys(data).forEach(function (k) {
       if (k === 'consent' || k === 'website') return;
       if (k === 'org') { lines.push('Partner: ' + data[k]); return; }
@@ -136,7 +136,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
   var form_labels = { name: 'Name', phone: 'Phone', county: 'County', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
     details: 'Problem', place: 'Place', trades: 'Trades', experience: 'Experience', tools: 'Own tools',
-    ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About me', business: 'Business name' };
+    ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About', business: 'Business / role', orgname: 'Organisation', orgtype: 'Type', email: 'Email' };
 
   document.querySelectorAll('form[data-kind]').forEach(function (form) {
     var kind = form.getAttribute('data-kind');
@@ -151,6 +151,8 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       data.phone = normalisePhone(data.phone) || '';
       if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number, e.g. 0712 345 678.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
+      if (kind === 'partner' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email || '')) { show('err', 'Please enter a valid email address.'); return; }
+      if (kind === 'partner' && !String(data.orgname || '').trim()) { show('err', 'Please enter your organisation name.'); return; }
       data.kind = kind;
 
       if (!ITAFUNDI.ENDPOINT) { // no backend yet: send by WhatsApp
@@ -165,7 +167,9 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           if (!res.ok) throw new Error(res.error || 'error');
           form.reset();
           form.style.display = 'none';
-          show('ok', kind === 'request'
+          show('ok', kind === 'partner'
+            ? '<b>Application received! Your reference is ' + res.id + '.</b><br>We will review it and email your artisan sign-up link and dashboard access key to ' + (data.email || 'your email') + '.'
+            : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
             : '<b>Thank you for registering! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs.');

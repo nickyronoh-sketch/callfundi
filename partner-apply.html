@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Become a partner — ItaFundi</title>
+  <meta name="description" content="Organisations: onboard your artisans on ItaFundi and track their jobs in your programme area." />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta property="og:title" content="Join as a fundi — ItaFundi" />
+  <meta property="og:description" content="Organisations: onboard your artisans on ItaFundi and track their jobs in your programme area." />
+  <meta property="og:image" content="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-head"><div class="container"><h1>Become an ItaFundi partner</h1><p>For NGOs, CBOs, county programmes and companies running plumbing, sanitation (SATO) or solar programmes. Onboard your artisans, connect them to jobs, and track results on your own dashboard.</p></div></section>
+  <main class="form-wrap">
+    <div class="msg info" style="display:block;margin-bottom:18px"><b>What you get:</b> your own artisan sign-up link · a private dashboard with your artisans and their jobs · downloadable artisan database. Customer details stay private and are never shared. <br>Already a partner? <a href="partner.html">Open your dashboard</a>.</div>
+    <form class="form" data-kind="partner" novalidate>
+      <fieldset>
+        <legend>Your organisation</legend>
+        <label><span>Organisation name <span class="req">*</span></span><input name="orgname" required maxlength="100" /></label>
+        <label>Type of organisation
+          <select name="orgtype"><option>NGO</option><option>CBO / community group</option><option>Faith-based organisation</option><option>County / government programme</option><option>Company / CSR programme</option><option>Cooperative / Sacco</option><option>Other</option></select></label>
+        <div class="row2">
+          <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
+          <label><span>Programme area <span class="req">*</span></span><input name="town" required maxlength="120" placeholder="e.g. Bomet Central, Chepalungu" /></label>
+        </div>
+        <div><b>Which trades does your programme cover?</b> <span class="hint">Choose all that apply.</span>
+          <div class="chips" data-trades="chips" style="margin-top:8px"></div></div>
+        <label>About your programme<span class="hint">e.g. "SATO installation for 500 households", "Solar for schools".</span>
+          <textarea name="about" maxlength="600"></textarea></label>
+        <label>How many artisans do you expect to onboard?
+          <select name="experience"><option>1–10</option><option>11–30</option><option>31–100</option><option>Over 100</option><option>Not sure yet</option></select></label>
+      </fieldset>
+      <fieldset>
+        <legend>Contact person</legend>
+        <label><span>Full name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
+        <label><span>Title / role</span><input name="business" maxlength="80" placeholder="e.g. Programme Officer" /></label>
+        <div class="row2">
+          <label><span>Phone / WhatsApp <span class="req">*</span></span><input name="phone" type="tel" required placeholder="0712 345 678" /></label>
+          <label><span>Work email <span class="req">*</span></span><input name="email" type="email" required maxlength="100" /></label>
+        </div>
+      </fieldset>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required />
+        <span>I confirm I am authorised to apply on behalf of this organisation, and I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. We will only use artisan data shared with us for our programme.</span></label>
+      <button class="btn" type="submit">Apply to become a partner</button>
+      <p class="hint" style="margin:0">We review every application. Once approved, we email your sign-up link and dashboard access key to the contact email above.</p>
+    </form>
+    <div class="msg" role="status" aria-live="polite"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+</body>
+</html>
