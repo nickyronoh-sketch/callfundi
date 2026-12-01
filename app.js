@@ -172,7 +172,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       var data = collect(form);
       if (data.website) return; // spam trap
       data.phone = normalisePhone(data.phone) || '';
-      if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number, e.g. 0712 345 678.'); return; }
+      if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number: 10 digits starting with 07 or 01.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
       if (kind === 'join') {
         if (orgCode) data.joined = 'link';
