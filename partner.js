@@ -5,17 +5,29 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 
-  function load(key, remember) {
+  var SESSION = 'itafundi-partner-session';
+  function api(body) {
+    return fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function getSession() { try { return sessionStorage.getItem(SESSION) || localStorage.getItem(SESSION); } catch (e) { return null; } }
+  function setSession(s, remember) {
+    try { sessionStorage.removeItem(SESSION); localStorage.removeItem(SESSION); if (s) (remember ? localStorage : sessionStorage).setItem(SESSION, s); } catch (e) {}
+  }
+  function load(session) {
     if (!ITAFUNDI.ENDPOINT) { msg('err', 'The dashboard is not connected yet.'); return; }
-    msg('info', 'Loading…');
-    fetch(ITAFUNDI.ENDPOINT + '?action=partner&key=' + encodeURIComponent(key))
+    msg('info', 'Loading your dashboard…');
+    fetch(ITAFUNDI.ENDPOINT + '?action=partner&session=' + encodeURIComponent(session))
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (!res.ok) { msg('err', esc(res.error || 'Could not open the dashboard.')); store(KEY_STORE, null); return; }
-        if (remember) store(KEY_STORE, key);
-        data = res; data._key = key; render();
+        if (!res.ok) { if (res.expired) setSession(null); showForm('login'); msg('err', esc(res.error || 'Could not open the dashboard.')); return; }
+        data = res; data._session = session; msg('', ''); $('loginMsg').className = 'msg'; render();
       })
       .catch(function () { msg('err', 'Could not connect. Please check your internet and try again.'); });
+  }
+  function showForm(which) {
+    $('loginForm').hidden = which !== 'login'; $('forgotForm').hidden = which !== 'forgot'; $('resetForm').hidden = which !== 'reset';
+    $('login').hidden = false; $('board').hidden = true;
   }
   function msg(type, html) { var m = $('loginMsg'); m.className = 'msg ' + type; m.innerHTML = html; }
 
@@ -77,14 +89,43 @@
     table($('jtable'), JCOLS, j, $('jq').value);
   }
 
-  $('keyForm').addEventListener('submit', function (e) { e.preventDefault(); load($('key').value.trim(), $('remember').checked); });
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true; msg('info', 'Logging in…');
+    api({ kind: 'login', email: $('lemail').value.trim(), password: $('lpass').value })
+      .then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { msg('err', esc(res.error)); return; }
+        setSession(res.session, $('remember').checked); $('lpass').value = ''; load(res.session);
+      })
+      .catch(function () { btn.disabled = false; msg('err', 'Could not connect. Please try again.'); });
+  });
+  $('toForgot').addEventListener('click', function (e) { e.preventDefault(); $('femail').value = $('lemail').value; showForm('forgot'); msg('', ''); $('loginMsg').className = 'msg'; });
+  document.querySelectorAll('.toLogin').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); showForm('login'); $('loginMsg').className = 'msg'; }); });
+  $('forgotForm').addEventListener('submit', function (e) {
+    e.preventDefault(); msg('info', 'Sending…');
+    api({ kind: 'forgot', email: $('femail').value.trim() }).then(function (res) { msg('ok', esc(res.message || 'Check your email.')); })
+      .catch(function () { msg('err', 'Could not connect. Please try again.'); });
+  });
+  var resetToken = new URLSearchParams(location.search).get('reset');
+  $('resetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('rpass').value.length < 8) { msg('err', 'Password must be at least 8 characters.'); return; }
+    if ($('rpass').value !== $('rpass2').value) { msg('err', 'The two passwords do not match.'); return; }
+    msg('info', 'Saving…');
+    api({ kind: 'reset', token: resetToken, password: $('rpass').value }).then(function (res) {
+      if (!res.ok) { msg('err', esc(res.error)); return; }
+      history.replaceState(null, '', location.pathname); resetToken = null; showForm('login'); msg('ok', esc(res.message));
+    }).catch(function () { msg('err', 'Could not connect. Please try again.'); });
+  });
   $('fq').addEventListener('input', function () { if (data) table($('ftable'), FCOLS, data.fundis, this.value); });
   $('jq').addEventListener('input', function () { if (data) table($('jtable'), JCOLS, data.jobs, this.value); });
   $('fcsv').addEventListener('click', function () { if (data) csv('itafundi-artisans-' + data.partner.code + '.csv', FCOLS, data.fundis); });
   $('jcsv').addEventListener('click', function () { if (data) csv('itafundi-jobs-' + data.partner.code + '.csv', JCOLS, data.jobs); });
-  $('refresh').addEventListener('click', function () { if (data) load(data._key, false); });
-  $('logout').addEventListener('click', function () { store(KEY_STORE, null); data = null; $('board').hidden = true; $('login').hidden = false; $('key').value = ''; msg('', ''); $('loginMsg').className = 'msg'; });
+  $('refresh').addEventListener('click', function () { if (data) load(data._session); });
+  $('logout').addEventListener('click', function () { if (data) api({ kind: 'logout', session: data._session }).catch(function () {}); setSession(null); store(KEY_STORE, null); data = null; showForm('login'); $('loginMsg').className = 'msg'; });
 
-  var saved = store(KEY_STORE);
-  if (saved) load(saved, false);
+  store(KEY_STORE, null);                                   // old access-key logins no longer used
+  if (resetToken) showForm('reset');
+  else { var s = getSession(); if (s) load(s); }
 })();

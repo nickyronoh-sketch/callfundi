@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Become a partner — ItaFundi</title>
+  <title>Create a partner account — ItaFundi</title>
   <meta name="description" content="Organisations: onboard your artisans on ItaFundi and track their jobs in your programme area." />
   <meta name="theme-color" content="#1E2A3A" />
   <link rel="manifest" href="manifest.json" />
@@ -19,9 +19,9 @@
 <body>
   <header id="site-header"></header>
 
-  <section class="page-head"><div class="container"><h1>Become an ItaFundi partner</h1><p>For NGOs, CBOs, county programmes and companies running plumbing, sanitation (SATO) or solar programmes. Onboard your artisans, connect them to jobs, and track results on your own dashboard.</p></div></section>
+  <section class="page-head"><div class="container"><h1>Create a partner account</h1><p>For NGOs, CBOs, county programmes and companies running plumbing, sanitation (SATO) or solar programmes. Onboard your artisans, connect them to jobs, and track results on your own dashboard.</p></div></section>
   <main class="form-wrap">
-    <div class="msg info" style="display:block;margin-bottom:18px"><b>What you get:</b> your own artisan sign-up link · a private dashboard with your artisans and their jobs · downloadable artisan database. Customer details stay private and are never shared. <br>Already a partner? <a href="partner.html">Open your dashboard</a>.</div>
+    <div class="msg info" style="display:block;margin-bottom:18px"><b>What you get:</b> your own artisan sign-up link · a private dashboard with your artisans and their jobs · downloadable artisan database. Customer details stay private and are never shared. <br>Already have an account? <a href="partner.html">Log in</a>.</div>
     <form class="form" data-kind="partner" novalidate>
       <fieldset>
         <legend>Your organisation</legend>
@@ -45,14 +45,22 @@
         <label><span>Title / role</span><input name="business" maxlength="80" placeholder="e.g. Programme Officer" /></label>
         <div class="row2">
           <label><span>Phone / WhatsApp <span class="req">*</span></span><input name="phone" type="tel" required placeholder="0712 345 678" /></label>
-          <label><span>Work email <span class="req">*</span></span><input name="email" type="email" required maxlength="100" /></label>
+          <label><span>Work email <span class="req">*</span></span><input name="email" type="email" required maxlength="100" autocomplete="username" /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Login details</legend>
+        <p class="hint" style="margin:0">You will log in to your partner dashboard with your work email and this password.</p>
+        <div class="row2">
+          <label><span>Create password <span class="req">*</span></span><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
+          <label><span>Confirm password <span class="req">*</span></span><input name="password2" type="password" required minlength="8" autocomplete="new-password" /></label>
         </div>
       </fieldset>
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
       <label class="consent"><input type="checkbox" name="consent" value="yes" required />
         <span>I confirm I am authorised to apply on behalf of this organisation, and I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. We will only use artisan data shared with us for our programme.</span></label>
-      <button class="btn" type="submit">Apply to become a partner</button>
-      <p class="hint" style="margin:0">We review every application. Once approved, we email your sign-up link and dashboard access key to the contact email above.</p>
+      <button class="btn" type="submit">Create account</button>
+      <p class="hint" style="margin:0">We review every new account. Once approved, we email you and you can log in with your email and password.</p>
     </form>
     <div class="msg" role="status" aria-live="polite"></div>
   </main>

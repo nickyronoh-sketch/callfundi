@@ -127,7 +127,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   function asWhatsApp(kind, data) {
     var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : kind === 'partner' ? 'Hi ItaFundi, our organisation would like to become a partner.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
     Object.keys(data).forEach(function (k) {
-      if (k === 'consent' || k === 'website') return;
+      if (k === 'consent' || k === 'website' || k === 'password' || k === 'password2') return;
       if (k === 'org') { lines.push('Partner: ' + data[k]); return; }
       var label = form_labels[k] || k;
       if (data[k]) lines.push(label + ': ' + data[k]);
@@ -153,6 +153,9 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
       if (kind === 'partner' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email || '')) { show('err', 'Please enter a valid email address.'); return; }
       if (kind === 'partner' && !String(data.orgname || '').trim()) { show('err', 'Please enter your organisation name.'); return; }
+      if (kind === 'partner' && String(data.password || '').length < 8) { show('err', 'Password must be at least 8 characters.'); return; }
+      if (kind === 'partner' && data.password !== data.password2) { show('err', 'The two passwords do not match.'); return; }
+      if (kind === 'partner') { delete data.password2; if (!ITAFUNDI.ENDPOINT) { show('err', 'Sign-up is not available right now. Please contact us on WhatsApp.'); return; } }
       data.kind = kind;
 
       if (!ITAFUNDI.ENDPOINT) { // no backend yet: send by WhatsApp
@@ -168,7 +171,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           form.reset();
           form.style.display = 'none';
           show('ok', kind === 'partner'
-            ? '<b>Application received! Your reference is ' + res.id + '.</b><br>We will review it and email your artisan sign-up link and dashboard access key to ' + (data.email || 'your email') + '.'
+            ? '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review it and email ' + (data.email || 'you') + ' once it is approved. Then <a href="partner.html">log in</a> with your email and password.'
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
