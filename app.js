@@ -94,6 +94,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   document.querySelectorAll('form[data-kind]').forEach(function (form) {
     if (!orgCode) return;
     var h = document.createElement('input'); h.type = 'hidden'; h.name = 'org'; h.value = orgCode; form.appendChild(h);
+    var via = $('#joinVia', form); if (via) { via.hidden = true; via.style.display = 'none'; }       // came through the organisation's own link
     var note = document.createElement('div'); note.className = 'msg info'; note.style.display = 'block';
     note.innerHTML = form.getAttribute('data-kind') === 'join'
       ? 'You are registering through partner organisation <b class="org-name">' + orgCode + '</b>. Your name, phone, trades and work area will also be shared with them.'
@@ -106,6 +107,27 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         .catch(function () {});
     }
   });
+
+  // ---------- Join: personally or through an organisation ----------
+  var joinForm = document.querySelector('form[data-kind="join"]');
+  if (joinForm && $('#joinVia', joinForm) && !orgCode) {
+    var pick = $('#orgPick', joinForm), sel = $('select[name="org_pick"]', joinForm), other = $('#orgOtherWrap', joinForm);
+    var loaded = false;
+    var sync = function () {
+      var isOrg = $('input[name="joined"]:checked', joinForm).value === 'org';
+      pick.hidden = !isOrg; other.hidden = !(isOrg && sel.value === 'OTHER');
+      if (isOrg && !loaded && ITAFUNDI.ENDPOINT) {
+        loaded = true;
+        fetch(ITAFUNDI.ENDPOINT + '?action=partners').then(function (r) { return r.json(); }).then(function (res) {
+          (res.partners || []).forEach(function (p) {
+            var o = document.createElement('option'); o.value = p.code; o.textContent = p.name; sel.insertBefore(o, sel.lastElementChild);
+          });
+        }).catch(function () {});
+      }
+    };
+    joinForm.addEventListener('change', function (e) { if (e.target.name === 'joined' || e.target.name === 'org_pick') sync(); });
+    joinForm.addEventListener('reset', function () { setTimeout(sync, 0); });
+  }
 
   // ---------- Forms ----------
   function normalisePhone(raw) {
@@ -129,6 +151,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     Object.keys(data).forEach(function (k) {
       if (k === 'consent' || k === 'website' || k === 'password' || k === 'password2') return;
       if (k === 'org') { lines.push('Partner: ' + data[k]); return; }
+      if (k === 'joined') { lines.push('Joining: ' + (data[k] === 'personal' ? 'On my own' : 'Through an organisation')); return; }
       var label = form_labels[k] || k;
       if (data[k]) lines.push(label + ': ' + data[k]);
     });
@@ -136,7 +159,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
   var form_labels = { name: 'Name', phone: 'Phone', county: 'County', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
     details: 'Problem', place: 'Place', trades: 'Trades', experience: 'Experience', tools: 'Own tools',
-    ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About', business: 'Business / role', orgname: 'Organisation', orgtype: 'Type', email: 'Email' };
+    ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About', business: 'Business / role', orgname: 'Organisation', org_other: 'Organisation', orgtype: 'Type', email: 'Email' };
 
   document.querySelectorAll('form[data-kind]').forEach(function (form) {
     var kind = form.getAttribute('data-kind');
@@ -151,6 +174,16 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       data.phone = normalisePhone(data.phone) || '';
       if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number, e.g. 0712 345 678.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
+      if (kind === 'join') {
+        if (orgCode) data.joined = 'link';
+        else if (data.joined === 'org') {
+          if (!data.org_pick) { show('err', 'Please choose your organisation, or pick "My organisation is not listed".'); return; }
+          if (data.org_pick === 'OTHER') {
+            if (!String(data.org_other || '').trim()) { show('err', 'Please type the name of your organisation.'); return; }
+          } else { data.org = data.org_pick; delete data.org_other; }
+        } else { delete data.org_other; }
+        delete data.org_pick;
+      }
       if (kind === 'partner' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email || '')) { show('err', 'Please enter a valid email address.'); return; }
       if (kind === 'partner' && !String(data.orgname || '').trim()) { show('err', 'Please enter your organisation name.'); return; }
       if (kind === 'partner' && String(data.password || '').length < 8) { show('err', 'Password must be at least 8 characters.'); return; }

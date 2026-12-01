@@ -22,6 +22,19 @@
   <section class="page-head"><div class="container"><h1>Join as a fundi</h1><p>Get more jobs near you. Registration is free during our pilot. We will contact you to verify your details before you start receiving jobs.</p></div></section>
   <main class="form-wrap">
     <form class="form" data-kind="join" novalidate>
+      <fieldset id="joinVia">
+        <legend>How are you joining?</legend>
+        <div class="chips">
+          <label><input type="radio" name="joined" value="personal" required checked> On my own</label>
+          <label><input type="radio" name="joined" value="org"> Through an organisation or programme</label>
+        </div>
+        <div id="orgPick" hidden>
+          <label><span>Which organisation? <span class="req">*</span></span>
+            <select name="org_pick"><option value="">Choose…</option><option value="OTHER">My organisation is not listed</option></select></label>
+          <label id="orgOtherWrap" hidden><span>Organisation name <span class="req">*</span></span><input name="org_other" maxlength="100" placeholder="e.g. the NGO or programme that trained you" /></label>
+          <p class="hint" style="margin:0">The organisation will be able to see your name, phone, trades and work area, and the jobs you do through ItaFundi. We may check with them that you are part of their programme.</p>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>About you</legend>
         <label><span>Full name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
