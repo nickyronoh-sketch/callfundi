@@ -1,6 +1,6 @@
 /* ItaFundi service worker: lets the app install and open quickly.
  * Change VERSION whenever you upload new files, so phones fetch the update. */
-var VERSION = 'itafundi-v4';
+var VERSION = 'itafundi-v5';
 var FILES = ['./', 'index.html', 'request.html', 'join.html', 'privacy.html', 'terms.html',
   'styles.css', 'app.js', 'logo.svg', 'icon-192.png', 'manifest.json'];
 self.addEventListener('install', function (e) {

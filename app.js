@@ -12,8 +12,8 @@ var ITAFUNDI = {
 
 var TRADES = [
   ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, tanks, pumps, water filters and dispensers'],
-  ['sanitation', 'Sanitation', '🚽', 'Toilets, SATO pan and stool installation, latrines, drainage'],
-  ['solar', 'Solar', '☀️', 'Solar panels, batteries, solar water pumps and heaters']
+  ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades'],
+  ['solar', 'Solar / Electrical', '☀️', 'Solar panels, batteries, solar pumps, wiring and electrical faults']
 ];
 
 var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
@@ -42,7 +42,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     footer.className = 'site-footer';
     footer.innerHTML =
       '<div class="container foot">' +
-        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar fundis.<br>' +
+        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
         '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
