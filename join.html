@@ -19,7 +19,7 @@
 <body>
   <header id="site-header"></header>
 
-  <section class="page-head"><div class="container"><h1>Join as a fundi</h1><p>Get more jobs near you. Registration is free during our pilot. We will contact you to verify your details before you start receiving jobs.</p></div></section>
+  <section class="page-head"><div class="container"><h1>Create a fundi account</h1><p>Already registered? <a href="fundi.html"><b>Log in here</b></a>.<br>Get more jobs near you. Registration is free during our pilot. We will contact you to verify your details before you start receiving jobs.</p></div></section>
   <main class="form-wrap">
     <form class="form" data-kind="join" novalidate>
       <fieldset id="joinVia">
@@ -59,6 +59,15 @@
           <textarea name="about" maxlength="600"></textarea></label>
       </fieldset>
       <fieldset>
+        <legend>Login details</legend>
+        <p class="hint" style="margin:0">You will log in with your phone number and this password to see your status and your jobs.</p>
+        <div class="row2">
+          <label><span>Create password <span class="req">*</span></span><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
+          <label><span>Confirm password <span class="req">*</span></span><input name="password2" type="password" required minlength="8" autocomplete="new-password" /></label>
+        </div>
+        <label>Email (optional)<span class="hint">Only used to send you a link if you forget your password.</span><input name="email" type="email" maxlength="100" autocomplete="email" /></label>
+      </fieldset>
+      <fieldset>
         <legend>Reference</legend>
         <p class="hint" style="margin:0">Someone who can confirm your work, such as a past customer or employer. We only use this to verify you.</p>
         <div class="row2">
@@ -69,7 +78,7 @@
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
       <label class="consent"><input type="checkbox" name="consent" value="yes" required />
         <span>I confirm these details are true, and I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>, including that ItaFundi may share my name, phone and work area with customers.</span></label>
-      <button class="btn" type="submit">Register</button>
+      <button class="btn" type="submit">Create account</button>
       <p class="hint" style="margin:0">We will ask to see your national ID when we verify you. Please don't send ID numbers through this form.</p>
     </form>
     <div class="msg" role="status" aria-live="polite"></div>

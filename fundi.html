@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fundi login — ItaFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dash { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    .login { max-width: 460px; margin: 40px auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+    .login input { width: 100%; padding: 12px 14px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; margin: 8px 0 14px; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+    .top h1 { margin: 0; font-size: 1.7rem; }
+    .top small { color: var(--grey); }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .kpi b { display: block; font-family: Poppins, Arial; font-size: 1.9rem; line-height: 1.1; }
+    .kpi span { color: var(--grey); font-size: .9rem; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .bar { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 10px; margin: 8px 0; font-size: .92rem; }
+    .bar .t { height: 14px; background: #f1ece6; border-radius: 8px; overflow: hidden; }
+    .bar .f { height: 100%; background: var(--orange); border-radius: 8px; }
+    .bar.done .f { background: #2e7d32; }
+    .bar b { text-align: right; }
+    .tbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .tbar input { padding: 9px 12px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; min-width: 220px; }
+    .btn.sm { padding: 8px 14px; font-size: .9rem; }
+    .tw { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { background: var(--soft); font-weight: 700; position: sticky; top: 0; }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .8rem; font-weight: 700; background: #eef1f4; }
+    .pill.YES, .pill.DONE { background: #e3f4e6; color: #1b5e20; }
+    .pill.NEW { background: #fff1e0; color: #a2530e; }
+    .pill.FUNDI.ASSIGNED, .pill.CONTACTED { background: #e3f0fb; color: #0b5a8a; }
+    .note { color: var(--grey); font-size: .85rem; margin-top: 10px; }
+    .links { background: var(--soft); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; font-size: .93rem; }
+    .links code { background: #fff; padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+    @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .bar { grid-template-columns: 110px 1fr 34px; } }
+      .kpis.f { grid-template-columns: repeat(4, 1fr); }
+    .status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .status div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: .92rem; }
+    .banner { border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; font-size: .95rem; }
+    .banner.wait { background: #fff4e5; border: 1px solid #f6d3a6; }
+    .banner.go { background: #e3f4e6; border: 1px solid #b9dfc0; }
+    .job { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+    .job .h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .job .meta { color: var(--grey); font-size: .88rem; margin-top: 4px; }
+    .job .cust { background: var(--soft); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: .93rem; }
+    .job .cust a { font-weight: 700; }
+    .profile dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0; font-size: .93rem; }
+    .profile dt { color: var(--grey); }
+    .profile dd { margin: 0; }
+    @media (max-width: 560px) { .kpis.f { grid-template-columns: repeat(2, 1fr); } .profile dl { grid-template-columns: 110px 1fr; } }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="dash">
+    <div id="login" class="login">
+      <h1 style="font-size:1.4rem">Fundi login</h1>
+      <p style="color:var(--grey);margin-top:0">See your verification status and the jobs we send you.</p>
+      <form id="loginForm">
+        <label for="lphone"><b>Phone number</b></label>
+        <input id="lphone" type="tel" autocomplete="username" required placeholder="07........" />
+        <label for="lpass"><b>Password</b></label>
+        <input id="lpass" type="password" autocomplete="current-password" required minlength="8" />
+        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-bottom:14px"><input type="checkbox" id="remember" style="width:auto;margin:0" checked> Keep me signed in on this device</label>
+        <button class="btn" type="submit" style="width:100%">Log in</button>
+        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" id="toForgot">Forgot password?</a></p>
+      </form>
+      <form id="forgotForm" hidden>
+        <p style="margin-top:0">Enter your phone number. If you gave us an email address, we will email you a link to set a new password. If not, WhatsApp us and we will send you the link.</p>
+        <label for="fphone"><b>Phone number</b></label>
+        <input id="fphone" type="tel" required placeholder="07........" />
+        <button class="btn" type="submit" style="width:100%">Send reset link</button>
+        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" class="toLogin">Back to login</a> · <a href="https://wa.me/254702468500?text=Hi%20ItaFundi%2C%20I%20need%20a%20link%20to%20set%20my%20fundi%20password" target="_blank" rel="noopener">WhatsApp us</a></p>
+      </form>
+      <form id="resetForm" hidden>
+        <h2 style="font-size:1.15rem;margin-top:0">Set your password</h2>
+        <label for="rpass"><b>New password</b> <span class="hint">(at least 8 characters)</span></label>
+        <input id="rpass" type="password" autocomplete="new-password" required minlength="8" />
+        <label for="rpass2"><b>Confirm password</b></label>
+        <input id="rpass2" type="password" autocomplete="new-password" required minlength="8" />
+        <button class="btn" type="submit" style="width:100%">Save password</button>
+      </form>
+      <div class="msg" id="loginMsg"></div>
+      <p style="margin:16px 0 0;font-size:.92rem;color:var(--grey);border-top:1px solid var(--line);padding-top:14px">New fundi? <a href="join.html"><b>Create a fundi account</b></a></p>
+    </div>
+
+    <div id="board" hidden>
+      <div class="top">
+        <div><small>Fundi dashboard</small><h1 id="fName"></h1></div>
+        <div><small id="updated"></small> &nbsp;<button class="btn sm dark" id="refresh" type="button">Refresh</button> <button class="btn sm" id="logout" type="button" style="background:#fff;color:var(--navy);border-color:var(--line)">Log out</button></div>
+      </div>
+      <div id="banner"></div>
+      <div class="kpis f" id="kpis"></div>
+      <div class="card" style="margin-bottom:18px">
+        <h2>Your jobs</h2>
+        <div id="jobs"></div>
+      </div>
+      <div class="card profile">
+        <h2>Your profile</h2>
+        <dl id="profile"></dl>
+        <p class="note">Need to change your details? <a href="https://wa.me/254702468500?text=Hi%20ItaFundi%2C%20I%20would%20like%20to%20update%20my%20fundi%20profile" target="_blank" rel="noopener">WhatsApp us</a>.</p>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script src="fundi.js"></script>
+</body>
+</html>

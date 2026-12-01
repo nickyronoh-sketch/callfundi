@@ -33,7 +33,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     header.innerHTML =
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
-        '<nav class="nav"><a href="index.html#how">How it works</a><a href="join.html">Join as a fundi</a><a href="partner.html">Partners</a>' +
+        '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="partner.html">Partners</a>' +
         '<a class="cta" href="request.html">Request a fundi</a></nav>' +
       '</div>';
   }
@@ -44,7 +44,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container foot">' +
         '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
-        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
+        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' ItaFundi</div>';
@@ -129,6 +129,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     joinForm.addEventListener('reset', function () { setTimeout(sync, 0); });
   }
 
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // ---------- Forms ----------
   function normalisePhone(raw) {
     var d = String(raw || '').replace(/\D/g, '');
@@ -175,6 +176,10 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number: 10 digits starting with 07 or 01.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
       if (kind === 'join') {
+        if (String(data.password || '').length < 8) { show('err', 'Password must be at least 8 characters.'); return; }
+        if (data.password !== data.password2) { show('err', 'The two passwords do not match.'); return; }
+        delete data.password2;
+        if (!ITAFUNDI.ENDPOINT) { show('err', 'Sign-up is not available right now. Please contact us on WhatsApp.'); return; }
         if (orgCode) data.joined = 'link';
         else if (data.joined === 'org') {
           if (!data.org_pick) { show('err', 'Please choose your organisation, or pick "My organisation is not listed".'); return; }
@@ -208,10 +213,12 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
-            : '<b>Thank you for registering! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs.');
+            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.');
         })
-        .catch(function () {
+        .catch(function (err) {
           btn.disabled = false; btn.textContent = btn.getAttribute('data-label');
+          var m = err && err.message;
+          if (m && m !== 'error' && m !== 'Server error' && !/fetch|network|JSON/i.test(m)) { show('err', esc(m)); return; }
           show('err', 'We could not send your details. <a href="' + asWhatsApp(kind, data) + '" target="_blank" rel="noopener">Send them on WhatsApp instead</a>.');
         });
     });
