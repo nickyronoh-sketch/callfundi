@@ -89,6 +89,24 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     Array.prototype.forEach.call(tradeSel.options, function (o) { if (o.dataset.id === tradeParam) tradeSel.value = o.value; });
   }
 
+  // ---------- Partner organisation links (join.html?org=CODE, request.html?org=CODE) ----------
+  var orgCode = (new URLSearchParams(location.search).get('org') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  document.querySelectorAll('form[data-kind]').forEach(function (form) {
+    if (!orgCode) return;
+    var h = document.createElement('input'); h.type = 'hidden'; h.name = 'org'; h.value = orgCode; form.appendChild(h);
+    var note = document.createElement('div'); note.className = 'msg info'; note.style.display = 'block';
+    note.innerHTML = form.getAttribute('data-kind') === 'join'
+      ? 'You are registering through partner organisation <b class="org-name">' + orgCode + '</b>. Your name, phone, trades and work area will also be shared with them.'
+      : 'This request is part of the <b class="org-name">' + orgCode + '</b> programme.';
+    form.insertBefore(note, form.firstChild);
+    if (ITAFUNDI.ENDPOINT) {
+      fetch(ITAFUNDI.ENDPOINT + '?action=partnername&code=' + encodeURIComponent(orgCode))
+        .then(function (r) { return r.json(); })
+        .then(function (res) { if (res.ok && res.name) note.querySelector('.org-name').textContent = res.name; })
+        .catch(function () {});
+    }
+  });
+
   // ---------- Forms ----------
   function normalisePhone(raw) {
     var d = String(raw || '').replace(/\D/g, '');
@@ -110,6 +128,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
     Object.keys(data).forEach(function (k) {
       if (k === 'consent' || k === 'website') return;
+      if (k === 'org') { lines.push('Partner: ' + data[k]); return; }
       var label = form_labels[k] || k;
       if (data[k]) lines.push(label + ': ' + data[k]);
     });
