@@ -145,6 +145,9 @@ a { color: var(--orange-dark); }
   .row2 { grid-template-columns: 1fr; }
   .hero { padding: 44px 0 50px; }
   .hero h1 { font-size: 1.85rem; }
+  .hero .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero .btns .btn { padding: 12px 10px; }
+  .hero .btns .btn:first-child { grid-column: 1 / -1; }
   .section { padding: 44px 0; }
   .trades { gap: 10px; }
   .trade { padding: 14px; }
