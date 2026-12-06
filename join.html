@@ -40,12 +40,25 @@
         <label><span>Full name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
         <label><span>Phone / WhatsApp number <span class="req">*</span></span><input name="phone" type="tel" required placeholder="07........" autocomplete="tel" /></label>
         <label>Business name (if any)<input name="business" maxlength="80" /></label>
-        <div class="row2">
+        <div class="row2" data-loc>
           <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
           <label><span>Sub-county <span class="req">*</span></span><select name="subcounty" data-subcounty required disabled><option value="">Choose county first</option></select></label>
           <label><span>Your main ward <span class="req">*</span></span><select name="ward" data-ward required disabled><option value="">Choose sub-county first</option></select></label>
-          <label>Other areas you can work in<span class="hint">Optional: other wards, towns or villages.</span><input name="town" maxlength="120" placeholder="e.g. Kilimani, South C, Karen" /></label>
         </div>
+        <div class="extra-ward" data-loc data-extra="2" hidden>
+          <div class="h"><span>Ward 2</span><button type="button" class="link-btn" data-remove-ward>Remove</button></div>
+          <label><span>County</span><select name="county2" data-counties></select></label>
+          <label><span>Sub-county</span><select name="subcounty2" data-subcounty disabled><option value="">Choose county first</option></select></label>
+          <label><span>Ward</span><select name="ward2" data-ward disabled><option value="">Choose sub-county first</option></select></label>
+        </div>
+        <div class="extra-ward" data-loc data-extra="3" hidden>
+          <div class="h"><span>Ward 3</span><button type="button" class="link-btn" data-remove-ward>Remove</button></div>
+          <label><span>County</span><select name="county3" data-counties></select></label>
+          <label><span>Sub-county</span><select name="subcounty3" data-subcounty disabled><option value="">Choose county first</option></select></label>
+          <label><span>Ward</span><select name="ward3" data-ward disabled><option value="">Choose sub-county first</option></select></label>
+        </div>
+        <div><button type="button" class="link-btn" id="addWard">+ Add another ward you work in</button>
+          <span class="hint" style="display:block">You can choose up to 3 wards in total. Customers will see the wards you cover.</span></div>
       </fieldset>
       <fieldset>
         <legend>Your skills</legend>

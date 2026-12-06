@@ -48,8 +48,8 @@
         '<div class="meta">' + esc([x.town, x.ward, x.subcounty, x.county].filter(Boolean).join(', ')) + (x.place ? ' · ' + esc(x.place) : '') + (x.when ? ' · ' + esc(x.when) : '') +
         ' · Requested ' + esc(x.date) + (x.completed ? ' · Completed ' + esc(x.completed) : '') + (x.rating ? ' · Rating ' + esc(x.rating) + '/5' : '') + '</div>' + cust + '</div>';
     }).join('') : '<p class="note" style="margin:0">No jobs yet. When we match you with a customer, the job will show here.</p>';
-    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Ward', f.ward],
-      ['Other areas', f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID checked', f.idChecked],
+    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Main ward', f.ward], ['Other wards', f.otherWards],
+      ['Areas (earlier sign-up)', f.otherWards ? '' : f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID checked', f.idChecked],
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   }

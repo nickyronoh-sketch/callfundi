@@ -92,22 +92,46 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     sel.disabled = !items.length;
   }
   if (typeof KENYA_LOC !== 'undefined') {
-    document.querySelectorAll('form').forEach(function (form) {
-      var c = form.querySelector('select[data-counties]'), sc = form.querySelector('select[data-subcounty]'), w = form.querySelector('select[data-ward]');
-      if (!c || !sc || !w) return;
+    // Each location group (a [data-loc] box, or the whole form) has its own County → Sub-county → Ward
+    document.querySelectorAll('select[data-counties]').forEach(function (c) {
+      var g = c.closest('[data-loc]') || c.form;
+      var sc = g && g.querySelector('select[data-subcounty]'), w = g && g.querySelector('select[data-ward]');
+      if (!sc || !w) return;
+      var isExtra = g.hasAttribute('data-extra');
       var onCounty = function () {
         fillSelect(sc, Object.keys(KENYA_LOC[c.value] || {}), c.value ? 'Choose sub-county' : 'Choose county first');
         fillSelect(w, [], 'Choose sub-county first'); w.disabled = true;
       };
       var onSub = function () {
         var wards = ((KENYA_LOC[c.value] || {})[sc.value]) || [];
-        fillSelect(w, wards, 'Choose ward', wards.length ? 'Not sure' : '');
+        fillSelect(w, wards, 'Choose ward', wards.length && !isExtra ? 'Not sure' : '');
       };
       c.addEventListener('change', onCounty);
       sc.addEventListener('change', onSub);
-      form.addEventListener('reset', function () { setTimeout(onCounty, 0); });
+      c._resetLoc = onCounty;
+      if (c.form) c.form.addEventListener('reset', function () { setTimeout(onCounty, 0); });
       onCounty();
     });
+    // Join form: up to 2 extra wards (3 in total)
+    var addWard = document.getElementById('addWard');
+    if (addWard) {
+      var extras = [].slice.call(document.querySelectorAll('.extra-ward'));
+      var syncAdd = function () { addWard.parentNode.style.display = extras.every(function (x) { return !x.hidden; }) ? 'none' : ''; };
+      addWard.addEventListener('click', function () {
+        var next = extras.filter(function (x) { return x.hidden; })[0];
+        if (!next) return;
+        next.hidden = false;
+        var main = addWard.form.querySelector('select[name="county"]'), c2 = next.querySelector('select[data-counties]');
+        c2.value = main.value; c2._resetLoc();                     // start in the same county as the main ward
+        syncAdd();
+      });
+      extras.forEach(function (x) {
+        x.querySelector('[data-remove-ward]').addEventListener('click', function () {
+          var c2 = x.querySelector('select[data-counties]'); c2.value = ''; c2._resetLoc(); x.hidden = true; syncAdd();
+        });
+      });
+      addWard.form.addEventListener('reset', function () { setTimeout(function () { extras.forEach(function (x) { x.hidden = true; }); syncAdd(); }, 0); });
+    }
   }
 
   // Pre-select a trade from the link (request.html?trade=plumbing)
@@ -186,7 +210,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     });
     return 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
   }
-  var form_labels = { name: 'Name', phone: 'Phone', county: 'County', subcounty: 'Sub-county', ward: 'Ward', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
+  var form_labels = { name: 'Name', phone: 'Phone', county: 'County', subcounty: 'Sub-county', ward: 'Ward', ward2: 'Ward 2', ward3: 'Ward 3', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
     details: 'Problem', place: 'Place', trades: 'Trades', experience: 'Experience', tools: 'Own tools',
     ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About', business: 'Business / role', orgname: 'Organisation', org_other: 'Organisation', orgtype: 'Type', email: 'Email' };
 
@@ -206,6 +230,22 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (form.querySelector('select[data-subcounty]') && typeof KENYA_LOC !== 'undefined') {
         if (!data.subcounty) { show('err', 'Please choose your sub-county.'); return; }
         if (!data.ward) { show('err', 'Please choose your ward, or pick "Not sure".'); return; }
+      }
+      if (kind === 'join') {                                     // extra wards: complete, no repeats, 3 at most
+        var seen = [data.county + '|' + data.subcounty + '|' + data.ward], list = [data.ward + ' (' + data.subcounty + ')'];
+        for (var n = 2; n <= 3; n++) {
+          var box = form.querySelector('.extra-ward[data-extra="' + n + '"]');
+          if (box && !box.hidden) {
+            if (!data['ward' + n]) { show('err', 'Please finish choosing ward ' + n + ', or remove it.'); return; }
+            var key = data['county' + n] + '|' + data['subcounty' + n] + '|' + data['ward' + n];
+            if (seen.indexOf(key) >= 0) { show('err', 'You chose the same ward twice. Please pick a different ward ' + n + '.'); return; }
+            seen.push(key);
+            data['ward' + n] = data['ward' + n] + ', ' + data['subcounty' + n] + ', ' + data['county' + n];
+            list.push(data['ward' + n].split(', ')[0] + ' (' + data['subcounty' + n] + ')');
+          } else delete data['ward' + n];
+          delete data['county' + n]; delete data['subcounty' + n];
+        }
+        data.town = list.join('; ');                               // summary of wards for the Areas column
       }
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }

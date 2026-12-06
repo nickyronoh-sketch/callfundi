@@ -100,6 +100,10 @@ a { color: var(--orange-dark); }
 .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242,140,40,.18); }
 .form textarea { min-height: 110px; resize: vertical; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.extra-ward { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 1.5px dashed #d6d0c9; border-radius: var(--radius); padding: 14px; }
+.extra-ward[hidden] { display: none; }
+.extra-ward .h { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--orange-dark, #c96a12); cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips label { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #d6d0c9; border-radius: 30px; padding: 7px 14px; font-weight: 600; font-size: .92rem; cursor: pointer; }
 .chips input { width: auto; margin: 0; accent-color: var(--orange); }
@@ -142,7 +146,7 @@ a { color: var(--orange-dark); }
 @media (max-width: 560px) {
   .header-inner { padding: 8px 14px; }
   .nav a:not(.cta) { display: none; }
-  .row2 { grid-template-columns: 1fr; }
+  .row2, .extra-ward { grid-template-columns: 1fr; }
   .hero { padding: 44px 0 50px; }
   .hero h1 { font-size: 1.85rem; }
   .hero .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

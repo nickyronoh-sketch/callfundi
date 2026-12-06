@@ -63,7 +63,7 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  var FCOLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['subcounty', 'Sub-county'], ['ward', 'Ward'], ['areas', 'Other areas'],
+  var FCOLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['subcounty', 'Sub-county'], ['ward', 'Main ward'], ['otherWards', 'Other wards'], ['areas', 'Areas'],
     ['experience', 'Experience'], ['verified', 'Verified', 'pill'], ['active', 'Active', 'pill'], ['jobs', 'Jobs'], ['done', 'Completed'],
     ['rating', 'Avg rating'], ['joined', 'Joined']];
   var JCOLS = [['ref', 'Job ref'], ['date', 'Requested'], ['trade', 'Trade'], ['county', 'County'], ['subcounty', 'Sub-county'], ['fundi', 'Artisan'],
