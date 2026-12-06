@@ -42,7 +42,9 @@
         <label><span>Phone / WhatsApp number <span class="req">*</span></span><input name="phone" type="tel" required placeholder="07........" autocomplete="tel" /></label>
         <div class="row2">
           <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
-          <label><span>Town / area / landmark <span class="req">*</span></span><input name="town" required maxlength="100" placeholder="e.g. Bomet town, near NCPB" /></label>
+          <label><span>Sub-county <span class="req">*</span></span><select name="subcounty" data-subcounty required disabled><option value="">Choose county first</option></select></label>
+          <label><span>Ward <span class="req">*</span></span><select name="ward" data-ward required disabled><option value="">Choose sub-county first</option></select></label>
+          <label><span>Village, estate or landmark <span class="req">*</span></span><input name="town" required maxlength="100" placeholder="e.g. near Kapkesembe market" /></label>
         </div>
       </fieldset>
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
@@ -55,6 +57,7 @@
   </main>
 
   <footer id="site-footer"></footer>
+  <script src="kenya-locations.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

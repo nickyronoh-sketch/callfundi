@@ -63,10 +63,10 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  var FCOLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['areas', 'Work area'],
+  var FCOLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['subcounty', 'Sub-county'], ['ward', 'Ward'], ['areas', 'Other areas'],
     ['experience', 'Experience'], ['verified', 'Verified', 'pill'], ['active', 'Active', 'pill'], ['jobs', 'Jobs'], ['done', 'Completed'],
     ['rating', 'Avg rating'], ['joined', 'Joined']];
-  var JCOLS = [['ref', 'Job ref'], ['date', 'Requested'], ['trade', 'Trade'], ['county', 'County'], ['fundi', 'Artisan'],
+  var JCOLS = [['ref', 'Job ref'], ['date', 'Requested'], ['trade', 'Trade'], ['county', 'County'], ['subcounty', 'Sub-county'], ['fundi', 'Artisan'],
     ['status', 'Status', 'pill'], ['completed', 'Completed'], ['rating', 'Rating']];
 
   function render() {
