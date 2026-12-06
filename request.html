@@ -19,7 +19,7 @@
 <body>
   <header id="site-header"></header>
 
-  <section class="page-head"><div class="container"><h1>Request a fundi</h1><p>Tell us what needs fixing. We will contact you on WhatsApp or by phone with a fundi near you.</p></div></section>
+  <section class="page-head"><div class="container"><h1>Request a fundi</h1><p>Tell us what needs fixing and where. See verified fundis near you and connect with one straight away, or send your request and we will find one for you.</p></div></section>
   <main class="form-wrap">
     <form class="form" data-kind="request" novalidate>
       <fieldset>
@@ -47,17 +47,29 @@
           <label><span>Village, estate or landmark <span class="req">*</span></span><input name="town" required maxlength="100" placeholder="e.g. Nyayo Estate, near the main gate" /></label>
         </div>
       </fieldset>
+      <fieldset id="matchBox" hidden>
+        <legend>Fundis near you</legend>
+        <div id="matches"></div>
+      </fieldset>
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
       <label class="consent"><input type="checkbox" name="consent" value="yes" required />
         <span>I agree that ItaFundi may share my name, phone number and job location with a fundi so they can help me, as described in the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
-      <button class="btn" type="submit">Send request</button>
-      <p class="hint" style="margin:0">Photos help: after sending, you can WhatsApp us a photo of the problem.</p>
+      <button class="btn" type="submit" id="freeBtn">Send request</button>
+      <p class="hint" style="margin:0" id="freeHint">Photos help: after sending, you can WhatsApp us a photo of the problem.</p>
     </form>
     <div class="msg" role="status" aria-live="polite"></div>
   </main>
 
+  <div class="modal" id="payModal" hidden role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-x" id="payClose" aria-label="Close">&times;</button>
+      <div id="payBody"></div>
+    </div>
+  </div>
+
   <footer id="site-footer"></footer>
   <script src="kenya-locations.js"></script>
   <script src="app.js"></script>
+  <script src="connect.js"></script>
 </body>
 </html>
