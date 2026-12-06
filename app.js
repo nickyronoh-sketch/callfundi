@@ -78,8 +78,9 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     });
   });
   document.querySelectorAll('select[data-counties]').forEach(function (s) {
+    var p = document.createElement('option'); p.value = ''; p.textContent = 'Choose county'; s.appendChild(p);
     COUNTIES.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; s.appendChild(o); });
-    s.value = 'Bomet';
+    s.value = '';
   });
 
   // ---------- Cascading location: County → Sub-county → Ward (like mWater's administrative question) ----------
@@ -95,7 +96,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       var c = form.querySelector('select[data-counties]'), sc = form.querySelector('select[data-subcounty]'), w = form.querySelector('select[data-ward]');
       if (!c || !sc || !w) return;
       var onCounty = function () {
-        fillSelect(sc, Object.keys(KENYA_LOC[c.value] || {}), 'Choose sub-county');
+        fillSelect(sc, Object.keys(KENYA_LOC[c.value] || {}), c.value ? 'Choose sub-county' : 'Choose county first');
         fillSelect(w, [], 'Choose sub-county first'); w.disabled = true;
       };
       var onSub = function () {
@@ -201,6 +202,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (data.website) return; // spam trap
       data.phone = normalisePhone(data.phone) || '';
       if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number: 10 digits starting with 07 or 01.'); return; }
+      if (form.querySelector('select[data-counties]') && !data.county) { show('err', 'Please choose your county.'); return; }
       if (form.querySelector('select[data-subcounty]') && typeof KENYA_LOC !== 'undefined') {
         if (!data.subcounty) { show('err', 'Please choose your sub-county.'); return; }
         if (!data.ward) { show('err', 'Please choose your ward, or pick "Not sure".'); return; }
