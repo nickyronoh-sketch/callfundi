@@ -43,6 +43,12 @@
     .links { background: var(--soft); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; font-size: .93rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
     .filters select { padding: 9px 12px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; background: #fff; }
+    .imp-steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .imp-sum { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+    .imp-sum div { border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+    .imp-ok { background: #e3f4e6; color: #1b5e20; } .imp-bad { background: #fde8e6; color: #9b2c1f; }
+    .imp-bad-list { max-height: 220px; overflow: auto; font-size: .9rem; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; }
+    .imp-bad-list p { margin: 4px 0; }
     .links code { background: #fff; padding: 2px 6px; border-radius: 6px; word-break: break-all; }
     @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .bar { grid-template-columns: 110px 1fr 34px; } }
   </style>
@@ -103,6 +109,17 @@
         </div>
         <div class="tw"><table id="ftable"></table></div>
       </div>
+      <div class="card" id="importCard" style="margin-bottom:18px">
+        <h2>Add artisans in bulk</h2>
+        <p class="note" style="margin:0 0 12px">For programmes with many artisans. Download the template, fill in one artisan per row, save it, then upload it here. Excel (.xlsx) and CSV files both work.</p>
+        <div class="imp-steps">
+          <button class="btn sm dark" id="tplBtn" type="button">1. Download template</button>
+          <label class="btn sm" for="impFile" style="margin:0">2. Upload filled template</label>
+          <input type="file" id="impFile" accept=".csv,.xlsx,.xls" hidden>
+          <span class="note" id="impName" style="margin:0"></span>
+        </div>
+        <div id="impResult"></div>
+      </div>
       <div class="card">
         <div class="tbar"><h2 style="margin:0">Jobs</h2>
           <div><input id="jq" placeholder="Search ref, trade, artisan, county…" /> <button class="btn sm" id="jcsv" type="button">Download CSV</button></div></div>
@@ -112,7 +129,9 @@
     </div>
   </main>
   <footer id="site-footer"></footer>
+  <script src="kenya-locations.js"></script>
   <script src="app.js"></script>
   <script src="partner.js"></script>
+  <script src="import.js"></script>
 </body>
 </html>

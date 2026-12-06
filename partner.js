@@ -21,10 +21,11 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res.ok) { if (res.expired) setSession(null); showForm('login'); msg('err', esc(res.error || 'Could not open the dashboard.')); return; }
-        data = res; data._session = session; msg('', ''); $('loginMsg').className = 'msg'; render();
+        data = res; data._session = session; window.ITAFUNDI_PARTNER = data; msg('', ''); $('loginMsg').className = 'msg'; render();
       })
       .catch(function () { msg('err', 'Could not connect. Please check your internet and try again.'); });
   }
+  window.ITAFUNDI_RELOAD = function () { if (data) load(data._session); };
   function showForm(which) {
     $('loginForm').hidden = which !== 'login'; $('forgotForm').hidden = which !== 'forgot'; $('resetForm').hidden = which !== 'reset';
     $('login').hidden = false; $('board').hidden = true;
