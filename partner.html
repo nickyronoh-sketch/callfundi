@@ -41,6 +41,8 @@
     .pill.FUNDI.ASSIGNED, .pill.CONTACTED { background: #e3f0fb; color: #0b5a8a; }
     .note { color: var(--grey); font-size: .85rem; margin-top: 10px; }
     .links { background: var(--soft); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; font-size: .93rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+    .filters select { padding: 9px 12px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; background: #fff; }
     .links code { background: #fff; padding: 2px 6px; border-radius: 6px; word-break: break-all; }
     @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .bar { grid-template-columns: 110px 1fr 34px; } }
   </style>
@@ -91,8 +93,14 @@
         <div class="card"><h2>Jobs by trade</h2><div id="byTrade"></div></div>
       </div>
       <div class="card" style="margin-bottom:18px">
-        <div class="tbar"><h2 style="margin:0">Our artisans</h2>
-          <div><input id="fq" placeholder="Search name, trade, area…" /> <button class="btn sm" id="fcsv" type="button">Download CSV</button></div></div>
+        <div class="tbar"><h2 style="margin:0" id="ftitle">Our artisans</h2>
+          <div><input id="fq" placeholder="Search name, phone, ward…" /> <button class="btn sm" id="fcsv" type="button">Download CSV</button></div></div>
+        <div class="filters">
+          <select id="fTrade"><option value="">All trades</option></select>
+          <select id="fCounty"><option value="">All counties</option></select>
+          <select id="fStatus"><option value="">All statuses</option><option value="wait">Waiting for verification</option><option value="ready">Verified and active</option><option value="off">Verified, not active</option></select>
+          <span id="fcount" class="note" style="margin:0"></span>
+        </div>
         <div class="tw"><table id="ftable"></table></div>
       </div>
       <div class="card">

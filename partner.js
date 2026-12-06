@@ -69,6 +69,35 @@
   var JCOLS = [['ref', 'Job ref'], ['date', 'Requested'], ['trade', 'Trade'], ['county', 'County'], ['subcounty', 'Sub-county'], ['fundi', 'Artisan'],
     ['status', 'Status', 'pill'], ['completed', 'Completed'], ['rating', 'Rating']];
 
+  var ADMIN_COLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['subcounty', 'Sub-county'],
+    ['ward', 'Main ward'], ['otherWards', 'Other wards'], ['org', 'Organisation'], ['joinedVia', 'Joined via'], ['idChecked', 'ID checked', 'pill'],
+    ['verified', 'Verified', 'pill'], ['active', 'Active', 'pill'], ['jobs', 'Jobs'], ['done', 'Completed'], ['rating', 'Avg rating'], ['joined', 'Joined']];
+  function cols() { return data && data.admin ? ADMIN_COLS : FCOLS; }
+  function yes(v) { return String(v).trim().toUpperCase() === 'YES'; }
+  function filtered() {
+    var t = $('fTrade').value, c = $('fCounty').value, s = $('fStatus').value;
+    return data.fundis.filter(function (x) {
+      if (t && String(x.trades).indexOf(t) < 0) return false;
+      if (c && x.county !== c) return false;
+      if (s === 'wait' && yes(x.verified)) return false;
+      if (s === 'ready' && !(yes(x.verified) && yes(x.active))) return false;
+      if (s === 'off' && !(yes(x.verified) && !yes(x.active))) return false;
+      return true;
+    });
+  }
+  function fillFilters() {
+    var keep = function (sel, items, first) {
+      var v = sel.value; sel.innerHTML = '<option value="">' + first + '</option>' + items.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); sel.value = items.indexOf(v) >= 0 ? v : '';
+    };
+    keep($('fTrade'), (window.TRADES || []).map(function (t) { return t[1]; }), 'All trades');
+    keep($('fCounty'), data.fundis.map(function (x) { return x.county; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(), 'All counties');
+  }
+  function drawFundis() {
+    var list = filtered();
+    table($('ftable'), cols(), list, $('fq').value);
+    $('fcount').textContent = 'Showing ' + $('ftable').querySelectorAll('tbody tr').length + ' of ' + data.fundis.length;
+    if (!list.length) $('fcount').textContent = 'Showing 0 of ' + data.fundis.length;
+  }
   function render() {
     $('login').hidden = true; $('board').hidden = false;
     var p = data.partner, f = data.fundis, j = data.jobs;
@@ -85,7 +114,14 @@
       .map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
     bars($('byStatus'), count(j, 'status'), ['NEW', 'CONTACTED', 'FUNDI ASSIGNED', 'DONE', 'CANCELLED']);
     bars($('byTrade'), count(j, 'trade'));
-    table($('ftable'), FCOLS, f, $('fq').value);
+    fillFilters(); drawFundis();
+    if (data.admin) {
+      $('links').innerHTML = '<b>ItaFundi admin</b><br>You can see every registered fundi. Verify and activate fundis in the Google Sheet.';
+      $('ftitle').textContent = 'All fundis';
+      var wait = f.filter(function (x) { return !yes(x.verified); }).length, ready = f.filter(function (x) { return yes(x.verified) && yes(x.active); }).length;
+      $('kpis').innerHTML = [[f.length, 'Fundis registered'], [wait, 'Waiting for verification'], [ready, 'Verified and active'], [j.length, 'Jobs'], [done, 'Jobs completed']]
+        .map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
+    }
     table($('jtable'), JCOLS, j, $('jq').value);
   }
 
@@ -118,9 +154,15 @@
       history.replaceState(null, '', location.pathname); resetToken = null; showForm('login'); msg('ok', esc(res.message));
     }).catch(function () { msg('err', 'Could not connect. Please try again.'); });
   });
-  $('fq').addEventListener('input', function () { if (data) table($('ftable'), FCOLS, data.fundis, this.value); });
+  $('fq').addEventListener('input', function () { if (data) drawFundis(); });
+  ['fTrade', 'fCounty', 'fStatus'].forEach(function (id) { $(id).addEventListener('change', function () { if (data) drawFundis(); }); });
   $('jq').addEventListener('input', function () { if (data) table($('jtable'), JCOLS, data.jobs, this.value); });
-  $('fcsv').addEventListener('click', function () { if (data) csv('itafundi-artisans-' + data.partner.code + '.csv', FCOLS, data.fundis); });
+  $('fcsv').addEventListener('click', function () {
+    if (!data) return;
+    var q = ($('fq').value || '').toLowerCase(), cs = cols();
+    var rows = filtered().filter(function (r) { return !q || cs.some(function (c) { return String(r[c[0]] || '').toLowerCase().indexOf(q) >= 0; }); });
+    csv('itafundi-' + (data.admin ? 'all-fundis' : 'artisans-' + data.partner.code) + '.csv', cs, rows);
+  });
   $('jcsv').addEventListener('click', function () { if (data) csv('itafundi-jobs-' + data.partner.code + '.csv', JCOLS, data.jobs); });
   $('refresh').addEventListener('click', function () { if (data) load(data._session); });
   $('logout').addEventListener('click', function () { if (data) api({ kind: 'logout', session: data._session }).catch(function () {}); setSession(null); store(KEY_STORE, null); data = null; showForm('login'); $('loginMsg').className = 'msg'; });

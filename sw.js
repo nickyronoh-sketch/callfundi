@@ -1,6 +1,6 @@
 /* ItaFundi service worker: lets the app install and open quickly.
  * Change VERSION whenever you upload new files, so phones fetch the update. */
-var VERSION = 'itafundi-v22';
+var VERSION = 'itafundi-v24';
 var FILES = ['./', 'index.html', 'request.html', 'join.html', 'privacy.html', 'terms.html', 'partner.html', 'partner-apply.html', 'fundi.html',
   'partner.js', 'fundi.js',
   'styles.css', 'app.js', 'kenya-locations.js', 'connect.js', 'logo.svg', 'icon-192.png', 'manifest.json'];
