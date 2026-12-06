@@ -166,7 +166,7 @@ a { color: var(--orange-dark); }
 }
 
 /* ---------- Client: fundis near you + M-Pesa connect ---------- */
-#matchBox[hidden] { display: none; }
+#matchBox[hidden], .fcard[hidden] { display: none; }
 .match-head { margin: 0 0 6px; font-weight: 700; font-size: 1.05rem; }
 .match-note { margin: 0 0 12px; color: var(--grey); font-size: .92rem; }
 .fcard { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start; margin-bottom: 10px; background: #fff; }
@@ -189,3 +189,14 @@ a { color: var(--orange-dark); }
 .contact-box .ph { font-size: 1.4rem; font-weight: 800; margin: 4px 0 10px; }
 .contact-box .row { display: flex; gap: 10px; }
 .contact-box .row .btn { flex: 1; }
+.fcard.pick { grid-template-columns: 24px 48px 1fr; cursor: pointer; }
+.fcard.pick input { width: 22px; height: 22px; margin: 13px 0 0; accent-color: var(--orange); }
+.fcard.pick.on { border-color: var(--orange); background: var(--soft); }
+.batches { display: flex; gap: 8px; overflow-x: auto; margin: 4px 0 12px; padding-bottom: 4px; }
+.batch { flex: none; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 7px 14px; font: inherit; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.2; color: var(--navy); }
+.batch small { font-weight: 400; color: var(--grey); font-size: .8rem; }
+.batch.on { border-color: var(--orange); background: var(--orange); color: #fff; }
+.batch.on small { color: #fff; }
+.paybar { position: sticky; bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: 14px; padding: 12px 14px; margin-top: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 5; }
+.paybar[hidden] { display: none; }
+.paybar .btn { padding: 10px 16px; white-space: nowrap; }
