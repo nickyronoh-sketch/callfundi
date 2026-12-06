@@ -32,7 +32,7 @@
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function csvTemplate() {
     var q = function (v) { v = String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var text = [COLS.map(function (c) { return q(c[1]); }).join(','), COLS.map(function (c) { return q(c[2]); }).join(',')].join('\n');
+    var text = COLS.map(function (c) { return q(c[1]); }).join(',');
     download('ItaFundi-artisans-template.csv', new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
   }
 
@@ -41,11 +41,11 @@
     var btn = this; btn.disabled = true;
     xlsx().then(function (X) {
       var wb = X.utils.book_new();
-      var main = X.utils.aoa_to_sheet([COLS.map(function (c) { return c[1]; }), COLS.map(function (c) { return c[2]; })]);
+      var main = X.utils.aoa_to_sheet([COLS.map(function (c) { return c[1]; })]);       // headings only, no example row
       main['!cols'] = COLS.map(function (c) { return { wch: Math.max(14, c[1].length + 2) }; });
       X.utils.book_append_sheet(wb, main, 'Artisans');
       var help = [['How to fill in this template'], [''],
-        ['1. One artisan per row in the "Artisans" sheet. Replace the example row with your first artisan.'],
+        ['1. One artisan per row in the "Artisans" sheet, starting on row 2.'],
         ['2. Columns marked * are required.'],
         ['3. Trades: use one or more of these, separated by a semicolon (;):'],
         ['   Plumbing & water'], ['   Sanitation (masons & plumbers)'], ['   Solar / Electrical'],
@@ -53,7 +53,9 @@
         ['5. Ward 2 and Ward 3 are optional and must be in the same county as the main ward.'],
         ['6. Phone: a Kenyan number such as 0712345678. Each phone can only be registered once.'],
         ['7. Only add artisans who have agreed to be listed on ItaFundi.'],
-        ['8. Save the file, then upload it on your ItaFundi partner dashboard.']];
+        ['8. Save the file, then upload it on your ItaFundi partner dashboard.'], [''],
+        ['Example of a filled row (do not copy it into the Artisans sheet):'],
+        COLS.map(function (c) { return c[1]; }), COLS.map(function (c) { return c[2]; })];
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Help');
       var loc = [['County', 'Sub-county', 'Ward']];
       Object.keys(KENYA_LOC).forEach(function (c) { Object.keys(KENYA_LOC[c]).forEach(function (s) { KENYA_LOC[c][s].forEach(function (w) { loc.push([c, s, w]); }); }); });
