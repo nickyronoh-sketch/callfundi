@@ -141,7 +141,24 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           var c2 = x.querySelector('select[data-counties]'); c2.value = ''; c2._resetLoc(); x.hidden = true; syncAdd();
         });
       });
-      addWard.form.addEventListener('reset', function () { setTimeout(function () { extras.forEach(function (x) { x.hidden = true; }); syncAdd(); }, 0); });
+      addWard.form.addEventListener('reset', function () { setTimeout(function () { extras.forEach(function (x) { x.hidden = true; }); syncAdd(); showWards(); }, 0); });
+      // Live summary of the wards chosen so far
+      var summary = document.getElementById('wardSummary');
+      var showWards = function () {
+        if (!summary) return;
+        var picked = [].slice.call(addWard.form.querySelectorAll('[data-loc]')).filter(function (g) { return !g.hidden; }).map(function (g) {
+          var w = g.querySelector('select[data-ward]').value, s = g.querySelector('select[data-subcounty]').value;
+          return w && w !== 'Not sure' ? { w: w, s: s } : null;
+        }).filter(Boolean);
+        summary.hidden = !picked.length;
+        summary.innerHTML = '<p>Wards you have chosen (' + picked.length + ' of 3)</p><div class="chips">' + picked.map(function (x) {
+          return '<span>' + esc(x.w) + ' <small>' + esc(x.s) + '</small></span>';
+        }).join('') + '</div>';
+      };
+      addWard.form.addEventListener('change', function (e) { if (e.target.closest('[data-loc]')) showWards(); });
+      addWard.addEventListener('click', function () { setTimeout(showWards, 0); });
+      extras.forEach(function (x) { x.querySelector('[data-remove-ward]').addEventListener('click', function () { setTimeout(showWards, 0); }); });
+      showWards();
     }
   }
 
