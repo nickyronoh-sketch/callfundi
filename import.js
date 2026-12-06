@@ -4,20 +4,20 @@
   if (!$('importCard') || typeof KENYA_LOC === 'undefined') return;
   var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
   var TRADE_LIST = ['Plumbing & water', 'Sanitation (masons & plumbers)', 'Solar / Electrical'];
-  var COLS = [
-    ['name', 'Full name *', 'Peter Mosonik'],
-    ['phone', 'Phone *', '0712345678'],
-    ['trades', 'Trades * (one or more, separated by ;)', 'Sanitation (masons & plumbers); Plumbing & water'],
-    ['county', 'County *', 'Bomet'],
-    ['subcounty', 'Sub-county *', 'Sotik'],
-    ['ward', 'Main ward *', 'Kapletundo'],
-    ['ward2', 'Ward 2 (optional, same county)', 'Chemagel'],
-    ['ward3', 'Ward 3 (optional, same county)', ''],
-    ['business', 'Business name', 'Mosonik Builders'],
-    ['experience', 'Years of experience', '3–5 years'],
-    ['tools', 'Own tools (Yes / Some / No)', 'Yes'],
-    ['email', 'Email (optional)', ''],
-    ['about', 'About their work', 'Trained SATO installer']
+  var COLS = [                                                       // [key, heading, how to fill it]  (no example people)
+    ['name', 'Full name *', 'First and last name'],
+    ['phone', 'Phone *', 'Kenyan mobile number, 10 digits starting with 07 or 01'],
+    ['trades', 'Trades * (one or more, separated by ;)', 'Plumbing & water / Sanitation (masons & plumbers) / Solar / Electrical'],
+    ['county', 'County *', 'As spelled in the Locations sheet'],
+    ['subcounty', 'Sub-county *', 'As spelled in the Locations sheet'],
+    ['ward', 'Main ward *', 'As spelled in the Locations sheet'],
+    ['ward2', 'Ward 2 (optional, same county)', 'Another ward in the same county, or leave empty'],
+    ['ward3', 'Ward 3 (optional, same county)', 'Another ward in the same county, or leave empty'],
+    ['business', 'Business name', 'Optional'],
+    ['experience', 'Years of experience', 'Optional, e.g. 3–5 years'],
+    ['tools', 'Own tools (Yes / Some / No)', 'Optional'],
+    ['email', 'Email (optional)', 'Optional, used only for password reset'],
+    ['about', 'About their work', 'Optional, e.g. training or certificates']
   ];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var norm = function (s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); };
@@ -51,11 +51,10 @@
         ['   Plumbing & water'], ['   Sanitation (masons & plumbers)'], ['   Solar / Electrical'],
         ['4. County, Sub-county and Ward must be spelled as in the "Locations" sheet.'],
         ['5. Ward 2 and Ward 3 are optional and must be in the same county as the main ward.'],
-        ['6. Phone: a Kenyan number such as 0712345678. Each phone can only be registered once.'],
+        ['6. Phone: a Kenyan mobile number, 10 digits starting with 07 or 01. Each phone can only be registered once.'],
         ['7. Only add artisans who have agreed to be listed on ItaFundi.'],
         ['8. Save the file, then upload it on your ItaFundi partner dashboard.'], [''],
-        ['Example of a filled row (do not copy it into the Artisans sheet):'],
-        COLS.map(function (c) { return c[1]; }), COLS.map(function (c) { return c[2]; })];
+        ['Column', 'How to fill it']].concat(COLS.map(function (c) { return [c[1], c[2]]; }));
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Help');
       var loc = [['County', 'Sub-county', 'Ward']];
       Object.keys(KENYA_LOC).forEach(function (c) { Object.keys(KENYA_LOC[c]).forEach(function (s) { KENYA_LOC[c][s].forEach(function (w) { loc.push([c, s, w]); }); }); });
@@ -127,7 +126,6 @@
     rows.slice(1).forEach(function (r, k) {
       var g = function (key) { return idx[key] >= 0 ? String(r[idx[key]] == null ? '' : r[idx[key]]).trim() : ''; };
       var line = k + 2, name = g('name'), phone = normPhone(g('phone')), trades = tradesOf(g('trades'));
-      if (name === 'Peter Mosonik' && g('phone') === '0712345678') return;          // the example row
       var county = findKey(KENYA_LOC, g('county')), sub = county ? findKey(KENYA_LOC[county], g('subcounty')) : '';
       var wards = county && sub ? KENYA_LOC[county][sub] : [], ward = wards.filter(function (w) { return norm(w) === norm(g('ward')); })[0] || '';
       var extra = function (val) {
