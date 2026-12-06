@@ -102,6 +102,9 @@ a { color: var(--orange-dark); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .extra-ward { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 1.5px dashed #d6d0c9; border-radius: var(--radius); padding: 14px; }
 .extra-ward[hidden] { display: none; }
+.extra-ward { background: #fffaf3; }
+.extra-ward.flash { animation: wardflash 1.2s ease-out; }
+@keyframes wardflash { from { box-shadow: 0 0 0 4px rgba(242,140,40,.55); } to { box-shadow: 0 0 0 0 rgba(242,140,40,0); } }
 .extra-ward .h { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--orange-dark, #c96a12); cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }

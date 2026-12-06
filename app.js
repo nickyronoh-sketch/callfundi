@@ -104,11 +104,18 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       };
       var onSub = function () {
         var wards = ((KENYA_LOC[c.value] || {})[sc.value]) || [];
+        if (isExtra && c.form) {                                   // don't offer a ward already picked in another box
+          var taken = [].slice.call(c.form.querySelectorAll('[data-loc]')).filter(function (o) { return o !== g && !o.hidden; }).map(function (o) {
+            var oc = o.querySelector('select[data-counties]'), os = o.querySelector('select[data-subcounty]'), ow = o.querySelector('select[data-ward]');
+            return oc.value === c.value && os.value === sc.value ? ow.value : null;
+          });
+          wards = wards.filter(function (x) { return taken.indexOf(x) < 0; });
+        }
         fillSelect(w, wards, 'Choose ward', wards.length && !isExtra ? 'Not sure' : '');
       };
       c.addEventListener('change', onCounty);
       sc.addEventListener('change', onSub);
-      c._resetLoc = onCounty;
+      c._resetLoc = onCounty; sc._refreshWards = onSub;
       if (c.form) c.form.addEventListener('reset', function () { setTimeout(onCounty, 0); });
       onCounty();
     });
@@ -121,9 +128,13 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         var next = extras.filter(function (x) { return x.hidden; })[0];
         if (!next) return;
         next.hidden = false;
-        var main = addWard.form.querySelector('select[name="county"]'), c2 = next.querySelector('select[data-counties]');
-        c2.value = main.value; c2._resetLoc();                     // start in the same county as the main ward
+        var f = addWard.form, c2 = next.querySelector('select[data-counties]'), s2 = next.querySelector('select[data-subcounty]');
+        var mc = f.querySelector('select[name="county"]').value, ms = f.querySelector('select[name="subcounty"]').value;
+        c2.value = mc; c2._resetLoc();                             // start in the same county and sub-county as the main ward
+        if (ms && [].some.call(s2.options, function (o) { return o.value === ms; })) { s2.value = ms; s2._refreshWards(); }
         syncAdd();
+        next.classList.remove('flash'); void next.offsetWidth; next.classList.add('flash');
+        next.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       extras.forEach(function (x) {
         x.querySelector('[data-remove-ward]').addEventListener('click', function () {
