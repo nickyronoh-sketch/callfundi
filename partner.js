@@ -1,4 +1,4 @@
-/* ItaFundi — partner organisation dashboard */
+/* CallFundi — partner organisation dashboard */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var data = null, KEY_STORE = 'itafundi-partner-key';
@@ -117,7 +117,7 @@
     bars($('byTrade'), count(j, 'trade'));
     fillFilters(); drawFundis();
     if (data.admin) {
-      $('links').innerHTML = '<b>ItaFundi admin</b><br>You can see every registered fundi. Verify and activate fundis in the Google Sheet.';
+      $('links').innerHTML = '<b>CallFundi admin</b><br>You can see every registered fundi. Verify and activate fundis in the Google Sheet.';
       $('ftitle').textContent = 'All fundis';
       var wait = f.filter(function (x) { return !yes(x.verified); }).length, ready = f.filter(function (x) { return yes(x.verified) && yes(x.active); }).length;
       $('kpis').innerHTML = [[f.length, 'Fundis registered'], [wait, 'Waiting for verification'], [ready, 'Verified and active'], [j.length, 'Jobs'], [done, 'Jobs completed']]

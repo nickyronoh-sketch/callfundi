@@ -1,4 +1,4 @@
-/* ItaFundi — the fundi's job page: see the job, pay the lead fee by M-Pesa, get the client's number. */
+/* CallFundi — the fundi's job page: see the job, pay the lead fee by M-Pesa, get the client's number. */
 (function () {
   var view = document.getElementById('view'), msgEl = document.getElementById('msg');
   var t = new URLSearchParams(location.search).get('t'), data = null, poll = null;
@@ -29,7 +29,7 @@
     if (d.paid && d.clientPhone) {                                  // accepted: show the client's contact
       stopPoll();
       var intl = String(d.clientPhone), local = intl.replace(/^254/, '0');
-      var wa = 'https://wa.me/' + intl + '?text=' + encodeURIComponent('Hello ' + d.client + ', this is ' + d.fundi + ' from ItaFundi. I have received your request for: ' + d.problem);
+      var wa = 'https://wa.me/' + intl + '?text=' + encodeURIComponent('Hello ' + d.client + ', this is ' + d.fundi + ' from CallFundi. I have received your request for: ' + d.problem);
       view.innerHTML = '<h2>You accepted this job</h2><p><b>Please call ' + esc(d.client) + ' now</b> and agree the price before you start.</p>' +
         '<div class="contact-box"><b>' + esc(d.clientName) + '</b><div class="ph">' + esc(local) + '</div>' +
         (d.landmark ? '<p style="margin:-4px 0 10px">' + esc(d.landmark) + '</p>' : '') +

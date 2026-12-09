@@ -1,9 +1,9 @@
-/* ItaFundi — shared script for every page.
+/* CallFundi — shared script for every page.
  *
  * SETTINGS (the only part you normally change):
  *   ENDPOINT  -> the Google Apps Script web app link (ends in /exec).
  *                Leave it empty and the forms send the details by WhatsApp instead.
- *   WHATSAPP  -> the ItaFundi WhatsApp number, in international format, no "+".
+ *   WHATSAPP  -> the CallFundi WhatsApp number, in international format, no "+".
  */
 var ITAFUNDI = {
   ENDPOINT: 'https://script.google.com/macros/s/AKfycbzl0mpnK9o1EUJDvHuIpy2ZoocYK6WhyLu6GE9U9Z_oudY1vh2-X3l9JdfOLXiDz7sq/exec',
@@ -32,7 +32,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     header.className = 'site-header';
     header.innerHTML =
       '<div class="container header-inner">' +
-        '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Ita<span>Fundi</span></b></a>' +
+        '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Call<span>Fundi</span></b></a>' +
         '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="partner.html">Partners</a>' +
         '<a class="cta" href="request.html">Request a fundi</a></nav>' +
       '</div>';
@@ -42,17 +42,17 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     footer.className = 'site-footer';
     footer.innerHTML =
       '<div class="container foot">' +
-        '<div><b style="color:#fff;font-family:Poppins,Arial">ItaFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
+        '<div><b style="color:#fff;font-family:Poppins,Arial">CallFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
         '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
       '</div>' +
-      '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' ItaFundi</div>';
+      '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' CallFundi</div>';
   }
   var wa = document.createElement('a');
   wa.className = 'wa-float';
-  wa.href = 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, I need help finding a fundi.');
-  wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Chat with ItaFundi on WhatsApp');
+  wa.href = 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, I need help finding a fundi.');
+  wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Chat with CallFundi on WhatsApp');
   wa.innerHTML = WA_SVG;
   document.body.appendChild(wa);
 
@@ -228,7 +228,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
 
   function asWhatsApp(kind, data) {
-    var lines = [kind === 'request' ? 'Hi ItaFundi, I need a fundi.' : kind === 'partner' ? 'Hi ItaFundi, our organisation would like to become a partner.' : 'Hi ItaFundi, I would like to join as a fundi.', ''];
+    var lines = [kind === 'request' ? 'Hi CallFundi, I need a fundi.' : kind === 'partner' ? 'Hi CallFundi, our organisation would like to become a partner.' : 'Hi CallFundi, I would like to join as a fundi.', ''];
     Object.keys(data).forEach(function (k) {
       if (k === 'consent' || k === 'website' || k === 'password' || k === 'password2') return;
       if (k === 'org') { lines.push('Partner: ' + data[k]); return; }
@@ -315,7 +315,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
             ? '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review it and email ' + (data.email || 'you') + ' once it is approved. Then <a href="partner.html">log in</a> with your email and password.'
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
-              'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi ItaFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
+              'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
             : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.');
         })
         .catch(function (err) {
@@ -339,7 +339,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     try { if (localStorage.getItem('itafundi-install-dismissed')) return; } catch (err) {}
     var bar = document.createElement('div');
     bar.className = 'install show';
-    bar.innerHTML = '<img src="logo.svg" alt=""><div><b>Install ItaFundi</b><br>Add it to your home screen.</div>' +
+    bar.innerHTML = '<img src="logo.svg" alt=""><div><b>Install CallFundi</b><br>Add it to your home screen.</div>' +
       '<a class="btn" style="padding:8px 14px" href="#">Install</a><button aria-label="Close">&times;</button>';
     document.body.appendChild(bar);
     bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); deferred.prompt(); bar.remove(); });

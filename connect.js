@@ -1,4 +1,4 @@
-/* ItaFundi — clients see verified fundis in their area and pick ONE for free.
+/* CallFundi — clients see verified fundis in their area and pick ONE for free.
  * The fundi is sent the job and pays a small fee to accept it; the client then gets a call.
  * The client follows progress on track.html. */
 (function () {
@@ -34,7 +34,7 @@
 
   function card(x) {
     var on = picked === x.id;
-    var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> (' + x.reviews + ' review' + (x.reviews === 1 ? '' : 's') + ')' : 'New on ItaFundi';
+    var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> (' + x.reviews + ' review' + (x.reviews === 1 ? '' : 's') + ')' : 'New on CallFundi';
     return '<label class="fcard pick' + (on ? ' on' : '') + '"><input type="radio" name="pickfundi" value="' + esc(x.id) + '"' + (on ? ' checked' : '') + '>' +
       '<div class="av">' + esc(x.name.charAt(0)) + '</div><div>' +
       '<b>' + esc(x.name) + '</b><div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +

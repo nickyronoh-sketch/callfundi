@@ -1,8 +1,8 @@
-# ItaFundi — setting up the Google Sheet
+# CallFundi — setting up the Google Sheet
 
 Until this is done, the website still works: forms open WhatsApp with the customer's details filled in.
 
-1. Create a new Google Sheet called **ItaFundi** (use the nicky@nyumbhutni.co.ke account).
+1. Create a new Google Sheet called **CallFundi** (use the nicky@nyumbhutni.co.ke account).
 2. **Extensions → Apps Script**. Delete what is there, paste all of `backend/Code.gs`, click **Save**.
 3. Choose **setup** in the function list, click **Run**, and allow the permissions.
    The sheet now has **Requests** and **Fundis** tabs.

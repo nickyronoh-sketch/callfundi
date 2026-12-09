@@ -1,6 +1,6 @@
 {
-  "name": "ItaFundi — Find a trusted fundi",
-  "short_name": "ItaFundi",
+  "name": "CallFundi — Find a trusted fundi",
+  "short_name": "CallFundi",
   "description": "Request a trusted fundi near you for your home, business or farm.",
   "start_url": "./index.html",
   "scope": "./",

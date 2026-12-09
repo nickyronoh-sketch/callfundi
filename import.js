@@ -1,4 +1,4 @@
-/* ItaFundi — partners add many artisans at once from a template (Excel or CSV) */
+/* CallFundi — partners add many artisans at once from a template (Excel or CSV) */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   if (!$('importCard') || typeof KENYA_LOC === 'undefined') return;
@@ -24,10 +24,10 @@
   function cols() { return who().admin ? COLS.concat([ORG_COL]) : COLS; }
   function label() {
     var w = who();
-    return w.admin ? 'ItaFundi artisans template · ItaFundi admin (several organisations) · Code: ADMIN'
-      : 'ItaFundi artisans template · Organisation: ' + w.name + ' · Code: ' + w.code;
+    return w.admin ? 'CallFundi artisans template · CallFundi admin (several organisations) · Code: ADMIN'
+      : 'CallFundi artisans template · Organisation: ' + w.name + ' · Code: ' + w.code;
   }
-  function fileName(ext) { return 'ItaFundi-artisans-' + (who().admin ? 'ADMIN' : who().code || 'template') + '.' + ext; }
+  function fileName(ext) { return 'CallFundi-artisans-' + (who().admin ? 'ADMIN' : who().code || 'template') + '.' + ext; }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var norm = function (s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); };
   var loadX = null;
@@ -63,8 +63,8 @@
         ['4. County, Sub-county and Ward must be spelled as in the "Locations" sheet.'],
         ['5. Ward 2 and Ward 3 are optional and must be in the same county as the main ward.'],
         ['6. Phone: a Kenyan mobile number, 10 digits starting with 07 or 01. Each phone can only be registered once.'],
-        ['7. Only add artisans who have agreed to be listed on ItaFundi.'],
-        ['8. Save the file, then upload it on your ItaFundi partner dashboard.'], [''],
+        ['7. Only add artisans who have agreed to be listed on CallFundi.'],
+        ['8. Save the file, then upload it on your CallFundi partner dashboard.'], [''],
         ['Column', 'How to fill it']].concat(C.map(function (c) { return [c[1], c[2]]; }));
       if (who().admin) help.splice(help.length - C.length - 2, 0, ['9. Organisation: type the organisation name or its code (see the Organisations sheet). Leave empty for artisans with no organisation.']);
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Help');
@@ -149,7 +149,7 @@
     var C = cols(), orgCodes = {}, orgByName = {};
     w.orgs.forEach(function (o) { orgCodes[o.code] = o.name; orgByName[norm(o.name)] = o.code; });
     C.forEach(function (c) { var h = norm(c[1]); var i = head.indexOf(h); if (i < 0) i = head.findIndex(function (x) { return x.split(' (')[0].replace(' *', '') === h.split(' (')[0].replace(' *', ''); }); idx[c[0]] = i; });
-    if (idx.name < 0 || idx.phone < 0) { $('impResult').innerHTML = '<p class="msg err" style="display:block">This doesn’t look like the ItaFundi template. Please download the template and copy your list into it.</p>'; return; }
+    if (idx.name < 0 || idx.phone < 0) { $('impResult').innerHTML = '<p class="msg err" style="display:block">This doesn’t look like the CallFundi template. Please download the template and copy your list into it.</p>'; return; }
     var seen = {}, bad = []; ready = [];
     rows.slice(1).forEach(function (r, k) {
       var g = function (key) { return idx[key] >= 0 ? String(r[idx[key]] == null ? '' : r[idx[key]]).trim() : ''; };
@@ -186,7 +186,7 @@
       (bad.length ? '<div class="imp-bad-list">' + bad.map(function (b) { return '<p><b>Row ' + b.line + (b.name ? ' · ' + esc(b.name) : '') + ':</b> ' + esc(b.why) + '</p>'; }).join('') +
         '</div><p class="note" style="margin:0 0 10px">Fix these rows in your file and upload it again, or import the ready ones now and add the rest later.</p>' : '') +
       (ready.length ? '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.92rem;margin-bottom:12px"><input type="checkbox" id="impConsent" style="width:auto;margin-top:4px"> ' +
-        '<span>We confirm these artisans have agreed to be listed on ItaFundi, and to ItaFundi sharing their name, phone and work area with customers.</span></label>' +
+        '<span>We confirm these artisans have agreed to be listed on CallFundi, and to CallFundi sharing their name, phone and work area with customers.</span></label>' +
         '<button class="btn" id="impGo" type="button">Import ' + ready.length + ' artisan' + (ready.length > 1 ? 's' : '') + '</button>' : '');
     if ($('impGo')) $('impGo').addEventListener('click', send);
   }
@@ -215,7 +215,7 @@
       $('impResult').innerHTML = '<div class="imp-sum"><div class="imp-ok">' + added + ' artisan' + (added === 1 ? '' : 's') + ' imported</div>' +
         (skipped.length ? '<div class="imp-bad">' + skipped.length + ' skipped</div>' : '') + '</div>' +
         (skipped.length ? '<div class="imp-bad-list">' + skipped.map(function (s) { return '<p><b>Row ' + s.line + ':</b> ' + esc(s.reason) + '</p>'; }).join('') + '</div>' : '') +
-        '<p class="note" style="margin:0">They now appear in your list as waiting for verification. ItaFundi will check them before customers can see them.</p>';
+        '<p class="note" style="margin:0">They now appear in your list as waiting for verification. CallFundi will check them before customers can see them.</p>';
       if (window.ITAFUNDI_RELOAD) window.ITAFUNDI_RELOAD();
     }
   }

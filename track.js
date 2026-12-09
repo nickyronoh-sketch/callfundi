@@ -1,4 +1,4 @@
-/* ItaFundi — the client's request page: waiting → fundi accepted → "did they call?" → choose another if needed. */
+/* CallFundi — the client's request page: waiting → fundi accepted → "did they call?" → choose another if needed. */
 (function () {
   var view = document.getElementById('view'), msgEl = document.getElementById('msg');
   var c = new URLSearchParams(location.search).get('c'), timer = null, data = null;

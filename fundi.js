@@ -1,4 +1,4 @@
-/* ItaFundi — fundi login and dashboard */
+/* CallFundi — fundi login and dashboard */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var SESSION = 'itafundi-fundi-session', data = null;
