@@ -52,12 +52,13 @@
         (d.canRepick ? '<p>No reply yet? You can choose another fundi.</p>' + others()
           : '<p class="hint">If ' + esc(d.fundi) + ' does not reply' + (d.repickIn ? ' within about ' + d.repickIn + ' hour' + (d.repickIn > 1 ? 's' : '') : '') + ', you can choose another fundi here.</p>');
     } else if (st === 'FUNDI ASSIGNED' || st === 'CONTACTED' || st === 'DONE') {
-      var intl = String(d.fundiPhone || ''), local = intl.replace(/^254/, '0');
+      var first = esc(String(d.fundiName).split(' ')[0]);
       html += steps(st === 'FUNDI ASSIGNED' ? 2 : 3) +
         '<h2>' + esc(d.fundiName) + ' accepted your job</h2>' +
-        (st === 'FUNDI ASSIGNED' ? '<p><b>' + esc(d.fundiName.split(' ')[0]) + ' will call you soon.</b> You can also call them:</p>' : '<p>Thank you. Agree the price with your fundi before work starts.</p>') +
-        '<div class="contact-box"><b>' + esc(d.fundiName) + '</b><div class="ph">' + esc(local) + '</div><div class="row">' +
-        '<a class="btn" href="tel:+' + esc(intl) + '">Call</a><a class="btn dark" href="https://wa.me/' + esc(intl) + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
+        (st === 'FUNDI ASSIGNED'
+          ? '<div class="contact-box"><b>' + first + ' will call you soon on</b><div class="ph">' + esc(d.myPhone) + '</div>' +
+            '<p style="margin:0">Please keep your phone close and answer calls from new numbers.</p></div>'
+          : '<p>Thank you. Agree the price with ' + first + ' before work starts.</p>');
       if (d.askConfirm) html += '<div class="ask"><p><b>Has ' + esc(d.fundiName.split(' ')[0]) + ' contacted you?</b></p>' +
         '<div class="row2b"><button type="button" class="btn" data-confirm="yes">Yes</button><button type="button" class="btn dark" data-confirm="no">No</button></div></div>';
     } else if (st === 'DECLINED' || st === 'NO CONTACT') {
