@@ -56,7 +56,7 @@
       html += steps(st === 'FUNDI ASSIGNED' ? 2 : 3) +
         '<h2>' + esc(d.fundiName) + ' accepted your job</h2>' +
         (st === 'FUNDI ASSIGNED'
-          ? '<div class="contact-box"><b>' + first + ' will call you soon on</b><div class="ph">' + esc(d.myPhone) + '</div>' +
+          ? '<div class="contact-box"><b>' + first + ' will call you soon on your number</b><div class="ph">' + esc(d.myPhone) + '</div>' +
             '<p style="margin:0">Please keep your phone close and answer calls from new numbers.</p></div>'
           : '<p>Thank you. Agree the price with ' + first + ' before work starts.</p>');
       if (d.askConfirm) html += '<div class="ask"><p><b>Has ' + esc(d.fundiName.split(' ')[0]) + ' contacted you?</b></p>' +

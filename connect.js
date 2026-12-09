@@ -121,7 +121,8 @@
         } catch (e) {}
         var local = String(data.phone).replace(/^254/, '0');
         openModal('<h2>Request sent to ' + esc(res.fundi || f.name) + '</h2>' +
-          '<p>We have sent ' + esc(res.fundi || f.name) + ' your job. <b>Please wait for a call</b> on <b>' + esc(local) + '</b>.</p>' +
+          '<p>We have sent ' + esc(res.fundi || f.name) + ' your job. When they accept it, <b>' + esc(res.fundi || f.name) + ' will call you on your number ' + esc(local) + '</b>.</p>' +
+          '<p class="hint" style="margin:0 0 8px">For your safety, the fundi’s number is shared through their call, not on this page.</p>' +
           '<p class="hint" style="margin:0 0 12px">If they cannot take it, you can choose another fundi on your request page.</p>' +
           '<a class="btn" href="' + link + '">Follow my request</a>' +
           '<p class="hint" style="margin:10px 0 0">Your reference: <b>' + esc(res.id) + '</b>. Keep the request page link to check progress.</p>');
