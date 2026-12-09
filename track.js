@@ -50,7 +50,7 @@
     if (st === 'WAITING FUNDI' || st === 'FUNDI PAYING') {
       html += steps(1) + '<h2>Waiting for ' + esc(d.fundi) + '</h2><p>We have sent ' + esc(d.fundi) + ' your job. <b>Please wait for a call.</b> This page updates by itself.</p>' +
         (d.canRepick ? '<p>No reply yet? You can choose another fundi.</p>' + others()
-          : '<p class="hint">If ' + esc(d.fundi) + ' does not reply' + (d.repickIn ? ' within about ' + d.repickIn + ' hour' + (d.repickIn > 1 ? 's' : '') : '') + ', you can choose another fundi here.</p>');
+          : '<p class="hint">If ' + esc(d.fundi) + ' does not reply' + (d.repickMins ? ' within about ' + (d.repickMins < 60 ? d.repickMins + ' minute' + (d.repickMins > 1 ? 's' : '') : Math.round(d.repickMins / 60) + ' hour' + (d.repickMins >= 90 ? 's' : '')) : '') + ', you can choose another fundi here.</p>');
     } else if (st === 'FUNDI ASSIGNED' || st === 'CONTACTED' || st === 'DONE') {
       var first = esc(String(d.fundiName).split(' ')[0]);
       html += steps(st === 'FUNDI ASSIGNED' ? 2 : 3) +
