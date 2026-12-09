@@ -253,6 +253,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       var data = collect(form);
       if (data.website) return; // spam trap
       data.phone = normalisePhone(data.phone) || '';
+      if (!String(data.name || '').trim()) { show('err', 'Please enter your name.'); return; }
       if (!data.phone) { show('err', 'Please enter a valid Kenyan phone number: 10 digits starting with 07 or 01.'); return; }
       if (form.querySelector('select[data-counties]') && !data.county) { show('err', 'Please choose your county.'); return; }
       if (form.querySelector('select[data-subcounty]') && typeof KENYA_LOC !== 'undefined') {
@@ -320,6 +321,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         .catch(function (err) {
           btn.disabled = false; btn.textContent = btn.getAttribute('data-label');
           var m = err && err.message;
+          if (m === 'Missing name or phone') m = 'Please enter your name and a valid phone number.';
           if (m && m !== 'error' && m !== 'Server error' && !/fetch|network|JSON/i.test(m)) { show('err', esc(m)); return; }
           show('err', 'We could not send your details. <a href="' + asWhatsApp(kind, data) + '" target="_blank" rel="noopener">Send them on WhatsApp instead</a>.');
         });

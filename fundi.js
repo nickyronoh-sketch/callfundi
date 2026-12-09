@@ -35,12 +35,21 @@
     $('updated').textContent = 'Updated ' + data.updated;
     var ready = yes(f.verified) && yes(f.active);
     $('banner').innerHTML = ready
-      ? '<div class="banner go"><b>You are verified and active.</b> We will WhatsApp or call you when there is a job near you. New jobs also appear below.</div>'
+      ? '<div class="banner go"><b>You are verified and active.</b> When a client near you chooses you, we send you the job on WhatsApp' +
+        ' and it appears below as a <b>New job offer</b>. Open it to see the work, then pay KES ' + esc(f.fee) + ' by M-Pesa to accept and get the client’s number.' +
+        (f.credits ? '<br>You have <b>' + f.credits + ' free lead credit' + (f.credits > 1 ? 's' : '') + '</b>.' : '') + '</div>'
       : '<div class="banner wait"><b>Waiting for verification.</b> We will contact you to check your ID and your reference. You will start receiving jobs once you are verified.' +
         (f.partner ? '<br>Registered through <b>' + esc(f.partner) + '</b>.' : '') + '</div>';
-    $('kpis').innerHTML = [[f.jobs, 'Jobs received'], [f.done, 'Jobs completed'], [f.rating || '–', 'Average rating'], [ready ? 'Active' : 'Pending', 'Status']]
+    $('kpis').innerHTML = [[f.offers || 0, 'New job offers'], [f.jobs, 'Jobs accepted'], [f.done, 'Jobs completed'], [f.rating || '–', 'Average rating']]
       .map(function (k) { return '<div class="kpi"><b>' + esc(k[0]) + '</b><span>' + k[1] + '</span></div>'; }).join('');
     $('jobs').innerHTML = j.length ? j.map(function (x) {
+      if (x.status === 'NEW JOB OFFER') {
+        return '<div class="job offer"><div class="h"><b>' + esc(x.trade) + ' · ' + esc(x.ref) + '</b><span class="pill NEW">NEW JOB OFFER</span></div>' +
+          '<div class="meta">' + esc([x.ward ? x.ward + ' ward' : '', x.subcounty, x.county].filter(Boolean).join(', ')) + (x.place ? ' · ' + esc(x.place) : '') +
+          (x.when ? ' · ' + esc(x.when) : '') + ' · ' + esc(x.date) + '</div>' +
+          '<div class="cust"><b>Client:</b> ' + esc(x.customer) + '<br><b>Work needed:</b> ' + esc(x.problem) + '</div>' +
+          '<a class="btn sm" href="' + esc(x.offer) + '">View and accept · KES ' + esc(x.fee) + '</a></div>';
+      }
       var cust = x.phone ? '<div class="cust"><b>Customer:</b> ' + esc(x.customer) + ' · <a href="tel:+' + esc(x.phone) + '">Call</a> · ' +
         '<a href="https://wa.me/' + esc(x.phone) + '" target="_blank" rel="noopener">WhatsApp</a><br>' +
         (x.problem ? '<b>Problem:</b> ' + esc(x.problem) : '') + '</div>' : '';

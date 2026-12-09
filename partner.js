@@ -105,7 +105,7 @@
     $('orgName').textContent = p.name;
     $('updated').textContent = 'Updated ' + data.updated;
     var base = location.origin + location.pathname.replace(/partner\.html$/, '');
-    $('links').innerHTML = '<b>Your links</b><br>Artisan sign-up: <code>' + esc(base + 'join.html?org=' + p.code) + '</code><br>' +
+    $('links').innerHTML = '<b>Your partner code: ' + esc(p.code) + '</b><br>Your bulk-upload template already includes this code, so you don’t need to type it.<br><br><b>Your links</b><br>Artisan sign-up: <code>' + esc(base + 'join.html?org=' + p.code) + '</code><br>' +
       'Programme requests (optional): <code>' + esc(base + 'request.html?org=' + p.code) + '</code>';
     var done = j.filter(function (x) { return String(x.status).toUpperCase() === 'DONE'; }).length;
     var ratings = j.map(function (x) { return Number(x.rating); }).filter(function (n) { return n > 0; });
@@ -113,7 +113,7 @@
     var ver = f.filter(function (x) { return String(x.verified).toUpperCase() === 'YES'; }).length;
     $('kpis').innerHTML = [[f.length, 'Artisans registered'], [ver, 'Verified artisans'], [j.length, 'Jobs'], [done, 'Jobs completed'], [avg, 'Average rating']]
       .map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
-    bars($('byStatus'), count(j, 'status'), ['NEW', 'CONTACTED', 'FUNDI ASSIGNED', 'DONE', 'CANCELLED']);
+    bars($('byStatus'), count(j, 'status'), ['NEW', 'FUNDI ASSIGNED', 'CONTACTED', 'DONE', 'CANCELLED']);
     bars($('byTrade'), count(j, 'trade'));
     fillFilters(); drawFundis();
     if (data.admin) {
@@ -124,6 +124,14 @@
         .map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
     }
     table($('jtable'), JCOLS, j, $('jq').value);
+    var L = data.leads || [];
+    $('leadsCard').hidden = !data.admin;
+    if (data.admin) $('leads').innerHTML = L.length ? L.map(function (x) {
+      return '<div class="lead-item"><div><b>' + esc(x.fundi) + '</b> · ' + esc(x.trade) + ' · ' + esc(x.area) +
+        '<div class="note" style="margin:2px 0 0">Ref ' + esc(x.ref) + ' · client ' + esc(x.client) + ' · ' + esc(x.date) +
+        (x.sent ? ' · already sent by ' + esc(x.sent) : '') + '</div></div>' +
+        (x.whatsapp ? '<a class="btn sm wa" href="' + esc(x.whatsapp) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : '') + '</div>';
+    }).join('') : '<p class="note" style="margin:0">No jobs waiting. New ones appear here when a client chooses a fundi.</p>';
   }
 
   $('loginForm').addEventListener('submit', function (e) {

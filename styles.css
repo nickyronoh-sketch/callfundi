@@ -166,7 +166,7 @@ a { color: var(--orange-dark); }
 }
 
 /* ---------- Client: fundis near you + M-Pesa connect ---------- */
-#matchBox[hidden], .fcard[hidden] { display: none; }
+#matchBox[hidden], .fcard[hidden], #freeBtn[hidden], #freeHint[hidden] { display: none; }
 .match-head { margin: 0 0 6px; font-weight: 700; font-size: 1.05rem; }
 .match-note { margin: 0 0 12px; color: var(--grey); font-size: .92rem; }
 .fcard { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start; margin-bottom: 10px; background: #fff; }
@@ -200,3 +200,29 @@ a { color: var(--orange-dark); }
 .paybar { position: sticky; bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: 14px; padding: 12px 14px; margin-top: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 5; }
 .paybar[hidden] { display: none; }
 .paybar .btn { padding: 10px 16px; white-space: nowrap; }
+
+/* ---- v30: client request page, fundi job page, admin leads ---- */
+.lead-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.lead-card h2 { margin: 4px 0 8px; font-size: 1.3rem; }
+.lead-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.lead-row span { color: var(--grey); font-size: .9rem; }
+.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0 16px; counter-reset: s; }
+.steps li { flex: 1; font-size: .8rem; text-align: center; color: var(--grey); padding-top: 8px; border-top: 4px solid var(--line); }
+.steps li.done { border-color: #2e7d32; color: #1b5e20; font-weight: 700; }
+.steps li.now { border-color: var(--orange); color: var(--navy); font-weight: 700; }
+.ask { background: var(--soft); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.ask p { margin: 0 0 10px; }
+.row2b { display: flex; gap: 10px; }
+.row2b .btn { flex: 1; }
+.lead-card .fcard .btn { margin-top: 4px; }
+.jobdl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 12px 0 16px; }
+.jobdl dt { color: var(--grey); font-size: .9rem; }
+.jobdl dd { margin: 0; font-weight: 600; }
+.accept-box { background: var(--soft); border-radius: 12px; padding: 14px; }
+.accept-box input { width: 100%; padding: 12px 14px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; margin: 6px 0 12px; box-sizing: border-box; }
+.accept-box .btn { width: 100%; margin-bottom: 8px; }
+.btn.ghost { background: #fff; color: var(--navy); border-color: var(--line); }
+.job.offer { border-color: var(--orange); background: #fffaf3; }
+.lead-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+.btn.wa { background: #25D366; border-color: #25D366; color: #fff; white-space: nowrap; }
+#leadsCard[hidden] { display: none; }

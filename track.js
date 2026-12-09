@@ -1,0 +1,86 @@
+/* ItaFundi — the client's request page: waiting → fundi accepted → "did they call?" → choose another if needed. */
+(function () {
+  var view = document.getElementById('view'), msgEl = document.getElementById('msg');
+  var c = new URLSearchParams(location.search).get('c'), timer = null, data = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
+  function msg(type, t) { msgEl.className = 'msg ' + type; msgEl.textContent = t; }
+  function api(body) {
+    return fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+
+  if (!c) {                                                       // no link: list requests saved on this phone
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem('itafundi-requests') || '[]'); } catch (e) {}
+    view.innerHTML = saved.length
+      ? '<h2>Your requests on this phone</h2>' + saved.map(function (x) {
+          return '<a class="lead-row" href="track.html?c=' + encodeURIComponent(x.c) + '"><b>' + esc(x.trade) + '</b><span>' + esc(x.ref) + ' · ' + esc(x.date) + '</span></a>';
+        }).join('')
+      : '<p>No requests found on this phone. <a href="request.html">Request a fundi</a>.</p>';
+    return;
+  }
+
+  function load() {
+    fetch(ITAFUNDI.ENDPOINT + '?action=myrequest&c=' + encodeURIComponent(c))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) { view.innerHTML = '<p>' + esc(res.error || 'We could not find this request.') + '</p>'; stop(); return; }
+        data = res; render();
+      })
+      .catch(function () { msg('err', 'Could not connect. Please check your internet.'); });
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function steps(n) {
+    return '<ol class="steps">' + ['Request sent', 'Fundi accepted', 'Fundi called you'].map(function (t, i) {
+      return '<li class="' + (i < n ? 'done' : i === n ? 'now' : '') + '">' + t + '</li>';
+    }).join('') + '</ol>';
+  }
+  function others() {
+    var o = data.others || [];
+    if (!o.length) return '<p class="hint">No other verified fundi is listed for this area yet. WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> and we will find one for you.</p>';
+    return '<p><b>Choose another fundi (free):</b></p>' + o.map(function (x) {
+      var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> · ' : '';
+      return '<div class="fcard"><div class="av">' + esc(x.name.charAt(0)) + '</div><div><b>' + esc(x.name) + '</b><div class="meta">' + stars +
+        x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done<br>Works in: ' + esc(x.wards.join(', ')) + '</div>' +
+        '<button type="button" class="btn" data-pick="' + esc(x.id) + '">Send my request to ' + esc(x.name.split(' ')[0]) + '</button></div></div>';
+    }).join('');
+  }
+  function render() {
+    var d = data, st = d.status, html = '<p class="hint" style="margin:0 0 6px">' + esc(d.trade) + ' · ' + esc(d.area) + ' · Ref ' + esc(d.ref) + '</p>';
+    if (st === 'WAITING FUNDI' || st === 'FUNDI PAYING') {
+      html += steps(1) + '<h2>Waiting for ' + esc(d.fundi) + '</h2><p>We have sent ' + esc(d.fundi) + ' your job. <b>Please wait for a call.</b> This page updates by itself.</p>' +
+        (d.canRepick ? '<p>No reply yet? You can choose another fundi.</p>' + others()
+          : '<p class="hint">If ' + esc(d.fundi) + ' does not reply' + (d.repickIn ? ' within about ' + d.repickIn + ' hour' + (d.repickIn > 1 ? 's' : '') : '') + ', you can choose another fundi here.</p>');
+    } else if (st === 'FUNDI ASSIGNED' || st === 'CONTACTED' || st === 'DONE') {
+      var intl = String(d.fundiPhone || ''), local = intl.replace(/^254/, '0');
+      html += steps(st === 'FUNDI ASSIGNED' ? 2 : 3) +
+        '<h2>' + esc(d.fundiName) + ' accepted your job</h2>' +
+        (st === 'FUNDI ASSIGNED' ? '<p><b>' + esc(d.fundiName.split(' ')[0]) + ' will call you soon.</b> You can also call them:</p>' : '<p>Thank you. Agree the price with your fundi before work starts.</p>') +
+        '<div class="contact-box"><b>' + esc(d.fundiName) + '</b><div class="ph">' + esc(local) + '</div><div class="row">' +
+        '<a class="btn" href="tel:+' + esc(intl) + '">Call</a><a class="btn dark" href="https://wa.me/' + esc(intl) + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
+      if (d.askConfirm) html += '<div class="ask"><p><b>Has ' + esc(d.fundiName.split(' ')[0]) + ' contacted you?</b></p>' +
+        '<div class="row2b"><button type="button" class="btn" data-confirm="yes">Yes</button><button type="button" class="btn dark" data-confirm="no">No</button></div></div>';
+    } else if (st === 'DECLINED' || st === 'NO CONTACT') {
+      html += steps(0) + '<h2>' + (st === 'DECLINED' ? esc(d.fundi) + ' could not take this job' : 'Sorry the fundi did not call') + '</h2>' + others();
+    } else {
+      html += '<h2>Status: ' + esc(st) + '</h2><p>We are handling your request. WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> if you need help.</p>';
+    }
+    view.innerHTML = html;
+    stop();
+    if (st === 'WAITING FUNDI' || st === 'FUNDI PAYING') timer = setInterval(load, 15000);   // keep checking while waiting
+  }
+  view.addEventListener('click', function (e) {
+    var p = e.target.closest('[data-pick]'), cf = e.target.closest('[data-confirm]');
+    if (!p && !cf) return;
+    var b = p || cf; b.disabled = true;
+    api(p ? { kind: 'repick', c: c, fundi: p.getAttribute('data-pick') } : { kind: 'confirm', c: c, answer: cf.getAttribute('data-confirm') })
+      .then(function (res) {
+        b.disabled = false;
+        if (!res.ok) { msg('err', res.error || 'Something went wrong.'); return; }
+        msgEl.className = 'msg'; data = res; render();
+        if (p) msg('ok', 'Request sent. Please wait for a call.');
+      })
+      .catch(function () { b.disabled = false; msg('err', 'Could not connect. Please try again.'); });
+  });
+  load();
+})();

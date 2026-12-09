@@ -19,6 +19,15 @@
     ['email', 'Email (optional)', 'Optional, used only for password reset'],
     ['about', 'About their work', 'Optional, e.g. training or certificates']
   ];
+  var ORG_COL = ['org', 'Organisation (name or code)', 'Organisation name or code from the Organisations sheet, or leave empty for no organisation'];
+  function who() { var p = window.ITAFUNDI_PARTNER || {}; return { admin: !!p.admin, code: (p.partner || {}).code || '', name: (p.partner || {}).name || '', orgs: p.orgs || [] }; }
+  function cols() { return who().admin ? COLS.concat([ORG_COL]) : COLS; }
+  function label() {
+    var w = who();
+    return w.admin ? 'ItaFundi artisans template · ItaFundi admin (several organisations) · Code: ADMIN'
+      : 'ItaFundi artisans template · Organisation: ' + w.name + ' · Code: ' + w.code;
+  }
+  function fileName(ext) { return 'ItaFundi-artisans-' + (who().admin ? 'ADMIN' : who().code || 'template') + '.' + ext; }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var norm = function (s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); };
   var loadX = null;
@@ -32,8 +41,8 @@
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function csvTemplate() {
     var q = function (v) { v = String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var text = COLS.map(function (c) { return q(c[1]); }).join(',');
-    download('ItaFundi-artisans-template.csv', new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+    var text = q(label()) + '\n' + cols().map(function (c) { return q(c[1]); }).join(',');
+    download(fileName('csv'), new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
   }
 
   // ---- 1. Template: Excel with a Help sheet and the full list of wards (CSV if Excel can't load) ----
@@ -41,11 +50,13 @@
     var btn = this; btn.disabled = true;
     xlsx().then(function (X) {
       var wb = X.utils.book_new();
-      var main = X.utils.aoa_to_sheet([COLS.map(function (c) { return c[1]; })]);       // headings only, no example row
-      main['!cols'] = COLS.map(function (c) { return { wch: Math.max(14, c[1].length + 2) }; });
+      var C = cols();
+      var main = X.utils.aoa_to_sheet([[label()], C.map(function (c) { return c[1]; })]);   // organisation label, then headings; no example row
+      main['!cols'] = C.map(function (c) { return { wch: Math.max(14, c[1].length + 2) }; });
       X.utils.book_append_sheet(wb, main, 'Artisans');
       var help = [['How to fill in this template'], [''],
-        ['1. One artisan per row in the "Artisans" sheet, starting on row 2.'],
+        [label()], [''],
+        ['1. One artisan per row in the "Artisans" sheet, starting on row 3. Keep rows 1 and 2 as they are.'],
         ['2. Columns marked * are required.'],
         ['3. Trades: use one or more of these, separated by a semicolon (;):'],
         ['   Plumbing & water'], ['   Sanitation (masons & plumbers)'], ['   Solar / Electrical'],
@@ -54,13 +65,19 @@
         ['6. Phone: a Kenyan mobile number, 10 digits starting with 07 or 01. Each phone can only be registered once.'],
         ['7. Only add artisans who have agreed to be listed on ItaFundi.'],
         ['8. Save the file, then upload it on your ItaFundi partner dashboard.'], [''],
-        ['Column', 'How to fill it']].concat(COLS.map(function (c) { return [c[1], c[2]]; }));
+        ['Column', 'How to fill it']].concat(C.map(function (c) { return [c[1], c[2]]; }));
+      if (who().admin) help.splice(help.length - C.length - 2, 0, ['9. Organisation: type the organisation name or its code (see the Organisations sheet). Leave empty for artisans with no organisation.']);
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Help');
+      if (who().admin) {
+        var os = X.utils.aoa_to_sheet([['Organisation code', 'Organisation']].concat(who().orgs.map(function (o) { return [o.code, o.name]; })));
+        os['!cols'] = [{ wch: 20 }, { wch: 40 }];
+        X.utils.book_append_sheet(wb, os, 'Organisations');
+      }
       var loc = [['County', 'Sub-county', 'Ward']];
       Object.keys(KENYA_LOC).forEach(function (c) { Object.keys(KENYA_LOC[c]).forEach(function (s) { KENYA_LOC[c][s].forEach(function (w) { loc.push([c, s, w]); }); }); });
       var ls = X.utils.aoa_to_sheet(loc); ls['!cols'] = [{ wch: 18 }, { wch: 24 }, { wch: 28 }];
       X.utils.book_append_sheet(wb, ls, 'Locations');
-      X.writeFile(wb, 'ItaFundi-artisans-template.xlsx');
+      X.writeFile(wb, fileName('xlsx'));
     }).catch(csvTemplate).then(function () { btn.disabled = false; });
   });
 
@@ -118,14 +135,25 @@
   }
   function check(rows) {
     rows = rows.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+    var hi = rows.findIndex(function (r) { return r.some(function (c) { return /^full name/.test(norm(c)); }); });
+    var tag = rows.slice(0, Math.max(hi, 0)).map(function (r) { return r.join(' '); }).join(' ').match(/code:\s*([A-Za-z0-9]+)/i);
+    var w = who(), fileCode = tag ? tag[1].toUpperCase() : '';
+    if (!w.admin && fileCode && fileCode !== String(w.code).toUpperCase()) {
+      $('impResult').innerHTML = '<p class="msg err" style="display:block">This template belongs to another organisation (code ' + esc(fileCode) +
+        '). Please download your own template with <b>1. Download template</b> and copy your list into it.</p>';
+      return;
+    }
+    if (hi > 0) rows = rows.slice(hi);
     if (rows.length < 2) { $('impResult').innerHTML = '<p class="msg err" style="display:block">The file has no artisans. Fill in one artisan per row under the headings.</p>'; return; }
     var head = rows[0].map(norm), idx = {};
-    COLS.forEach(function (c) { var h = norm(c[1]); var i = head.indexOf(h); if (i < 0) i = head.findIndex(function (x) { return x.split(' (')[0].replace(' *', '') === h.split(' (')[0].replace(' *', ''); }); idx[c[0]] = i; });
+    var C = cols(), orgCodes = {}, orgByName = {};
+    w.orgs.forEach(function (o) { orgCodes[o.code] = o.name; orgByName[norm(o.name)] = o.code; });
+    C.forEach(function (c) { var h = norm(c[1]); var i = head.indexOf(h); if (i < 0) i = head.findIndex(function (x) { return x.split(' (')[0].replace(' *', '') === h.split(' (')[0].replace(' *', ''); }); idx[c[0]] = i; });
     if (idx.name < 0 || idx.phone < 0) { $('impResult').innerHTML = '<p class="msg err" style="display:block">This doesn’t look like the ItaFundi template. Please download the template and copy your list into it.</p>'; return; }
     var seen = {}, bad = []; ready = [];
     rows.slice(1).forEach(function (r, k) {
       var g = function (key) { return idx[key] >= 0 ? String(r[idx[key]] == null ? '' : r[idx[key]]).trim() : ''; };
-      var line = k + 2, name = g('name'), phone = normPhone(g('phone')), trades = tradesOf(g('trades'));
+      var line = k + 2 + Math.max(hi, 0), name = g('name'), phone = normPhone(g('phone')), trades = tradesOf(g('trades'));
       var county = findKey(KENYA_LOC, g('county')), sub = county ? findKey(KENYA_LOC[county], g('subcounty')) : '';
       var wards = county && sub ? KENYA_LOC[county][sub] : [], ward = wards.filter(function (w) { return norm(w) === norm(g('ward')); })[0] || '';
       var extra = function (val) {
@@ -143,10 +171,15 @@
       else if (!ward) why.push('ward not found in ' + sub);
       if (w2 === null) why.push('ward 2 not found in ' + county);
       if (w3 === null) why.push('ward 3 not found in ' + county);
+      var orgIn = w.admin ? g('org') : '', org = '';
+      if (orgIn) {                                                // accept the organisation's code or its name
+        org = orgCodes[orgIn.toUpperCase()] ? orgIn.toUpperCase() : (orgByName[norm(orgIn)] || '');
+        if (!org) why.push('organisation "' + orgIn + '" not found');
+      }
       if (why.length) { bad.push({ line: line, name: name, why: why.join(', ') }); return; }
       seen[phone] = line;
       ready.push({ line: line, name: name, phone: phone, trades: trades.join(', '), county: county, subcounty: sub, ward: ward, ward2: w2 || '', ward3: w3 || '',
-        business: g('business'), experience: g('experience'), tools: g('tools'), email: g('email'), about: g('about') });
+        org: org, business: g('business'), experience: g('experience'), tools: g('tools'), email: g('email'), about: g('about') });
     });
     $('impResult').innerHTML = '<div class="imp-sum"><div class="imp-ok">' + ready.length + ' ready to import</div>' +
       (bad.length ? '<div class="imp-bad">' + bad.length + ' need fixing</div>' : '') + '</div>' +
