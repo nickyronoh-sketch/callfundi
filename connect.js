@@ -40,7 +40,7 @@
     var on = picked === x.id;
     var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> (' + x.reviews + ' review' + (x.reviews === 1 ? '' : 's') + ')' : 'New on CallFundi';
     return '<label class="fcard pick' + (on ? ' on' : '') + '"><input type="radio" name="pickfundi" value="' + esc(x.id) + '"' + (on ? ' checked' : '') + '>' +
-      '<div class="av">' + esc(x.name.charAt(0)) + '</div><div>' +
+      '<div class="av">' + (x.photo ? '<img src="' + x.photo + '" alt="">' : esc(x.name.charAt(0))) + '</div><div>' +
       '<b>' + esc(x.name) + '</b>' + badgeHtml(x) + '<div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +
       (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>Works in: ' + esc(x.wards.join(', ')) +
       (x.partner ? '<br>' + esc(x.partner) : '') + '</div></div></label>';

@@ -22,7 +22,10 @@
   <script>
   (function () {
     var view = document.getElementById('view'), q = new URLSearchParams(location.search);
-    var f = q.get('f'), c = q.get('k') || q.get('c'), act = q.get('do') === 'reject' ? 'reject' : 'approve';
+    var f = q.get('f'), c = q.get('k') || q.get('c'), act = ['reject', 'id', 'idno', 'skills'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
+    var ACT = { approve: ['Approve ', '✔ Yes, approve', '#2e7d32'], reject: ['Reject ', '✖ Yes, reject', '#b71c1c'],
+      id: ['Confirm ID of ', '✔ ID matches: verify and delete photo', '#2e7d32'], idno: ['Reject ID photo of ', '✖ Delete photo and ask again', '#b71c1c'],
+      skills: ['Give Skills verified to ', '★ Yes, give the badge', '#2e7d32'] }[act];
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
     function call(confirm) {
       return fetch(ITAFUNDI.ENDPOINT + '?action=fundiapprove&f=' + encodeURIComponent(f) + '&k=' + encodeURIComponent(c) + '&do=' + act + (confirm ? '&confirm=1' : ''))
@@ -33,14 +36,21 @@
     call(false).then(function (d) {
       if (!d.ok) { fail(d.error); return; }
       var now = d.verified === 'YES' && d.active === 'YES' ? '<p class="hint">Currently: <b>approved</b></p>' : (d.verified === 'NO' && d.active === 'NO' ? '' : '');
-      view.innerHTML = '<h2>' + (act === 'approve' ? 'Approve ' : 'Reject ') + esc(d.name) + '?</h2>' +
-        '<p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' + now +
-        '<button type="button" class="btn" id="go" style="width:100%;' + (act === 'reject' ? 'background:#b71c1c;border-color:#b71c1c' : 'background:#2e7d32;border-color:#2e7d32') + '">' +
-        (act === 'approve' ? '✔ Yes, approve' : '✖ Yes, reject') + '</button>';
+      view.innerHTML = '<h2>' + ACT[0] + esc(d.name) + '?</h2>' +
+        '<p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' + (act === 'approve' ? now : '') +
+        ((act === 'id' || act === 'idno') && !d.hasId ? '<p class="hint">There is no ID photo waiting for this fundi (it may already be checked).</p>' : '') +
+        '<button type="button" class="btn" id="go" style="width:100%;background:' + ACT[2] + ';border-color:' + ACT[2] + '">' + ACT[1] + '</button>';
       document.getElementById('go').addEventListener('click', function () {
         this.disabled = true; this.textContent = 'Please wait…';
         call(true).then(function (r) {
           if (!r.ok) { fail(r.error); return; }
+          if (r.done === 'id' || r.done === 'idno' || r.done === 'skills') {
+            var msg = { id: '✔ ' + esc(r.name) + ' is ID verified. The ID photo was deleted.', idno: 'The ID photo was deleted. Ask ' + esc(r.name) + ' to upload a clearer one.',
+              skills: '★ ' + esc(r.name) + ' now has the Skills verified badge.' }[r.done];
+            view.innerHTML = '<h2 style="color:' + (r.done === 'idno' ? '#b71c1c' : '#2e7d32') + '">' + msg + '</h2>' +
+              '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>';
+            return;
+          }
           if (r.done === 'approved') {
             view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
               '<p>They can now be chosen by clients.' + (r.credits ? ' They have ' + r.credits + ' free job lead' + (r.credits > 1 ? 's' : '') + '.' : '') + '</p>' +

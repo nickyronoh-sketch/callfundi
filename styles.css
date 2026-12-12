@@ -233,3 +233,17 @@ a { color: var(--orange-dark); }
 .badge.id { background: #e3f4e6; color: #1b5e20; }
 .badge.sk { background: #fff3d6; color: #8a5a00; }
 .badge.reg { background: #eef1f4; color: #55606e; }
+
+/* ---- v38: photos and uploads ---- */
+.fcard .av { overflow: hidden; }
+.fcard .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vitem { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.vitem .vic { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; overflow: hidden; }
+.vitem .vic img { width: 100%; height: 100%; object-fit: cover; }
+.vitem .vtx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.vitem .vst { font-size: .88rem; color: var(--grey); }
+.vitem .vst.ok { color: #1b5e20; } .vitem .vst.wait { color: #8a5a00; }
+.vitem .btn { white-space: nowrap; }
+.vconsent { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; margin: 12px 0 0; }
+.vconsent input { width: auto; margin-top: 3px; }
+.vconsent[hidden] { display: none; }

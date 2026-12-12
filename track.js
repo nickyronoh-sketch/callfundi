@@ -41,7 +41,7 @@
     return '<p><b>Choose another fundi (free):</b></p>' + o.map(function (x) {
       var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> · ' : '';
       var bd = (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (x.skillsVerified ? '<span class="badge sk">★ Skills verified</span>' : '');
-      return '<div class="fcard"><div class="av">' + esc(x.name.charAt(0)) + '</div><div><b>' + esc(x.name) + '</b><div class="badges">' + (bd || '<span class="badge reg">Registered</span>') + '</div><div class="meta">' + stars +
+      return '<div class="fcard"><div class="av">' + (x.photo ? '<img src="' + x.photo + '" alt="">' : esc(x.name.charAt(0))) + '</div><div><b>' + esc(x.name) + '</b><div class="badges">' + (bd || '<span class="badge reg">Registered</span>') + '</div><div class="meta">' + stars +
         x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done<br>Works in: ' + esc(x.wards.join(', ')) + '</div>' +
         '<button type="button" class="btn" data-pick="' + esc(x.id) + '">Send my request to ' + esc(x.name.split(' ')[0]) + '</button></div></div>';
     }).join('');

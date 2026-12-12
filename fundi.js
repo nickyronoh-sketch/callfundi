@@ -58,11 +58,89 @@
         ' · Requested ' + esc(x.date) + (x.completed ? ' · Completed ' + esc(x.completed) : '') + (x.rating ? ' · Rating ' + esc(x.rating) + '/5' : '') + '</div>' + cust + '</div>';
     }).join('') : '<p class="note" style="margin:0">No jobs yet. When we match you with a customer, the job will show here.</p>';
     $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Main ward', f.ward], ['Other wards', f.otherWards],
-      ['Areas (earlier sign-up)', f.otherWards ? '' : f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID verified', f.idChecked === 'YES' ? 'YES ✔' : 'Not yet: send us a photo of your ID on WhatsApp'],
-      ['Skills verified', f.skills === 'YES' ? 'YES ★' : 'Not yet: send photos of your work or a certificate on WhatsApp'],
+      ['Areas (earlier sign-up)', f.otherWards ? '' : f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID verified', f.idChecked === 'YES' ? 'YES ✔' : 'Not yet'], ['Skills verified', f.skills === 'YES' ? 'YES ★' : 'Not yet'],
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+    renderVerify();
   }
+
+  // ---------- Photo and badges: uploads straight from the dashboard ----------
+  var upMode = '';
+  function vitem(icon, title, status, cls, btn) {
+    return '<div class="vitem"><div class="vic">' + icon + '</div><div class="vtx"><b>' + title + '</b><span class="vst ' + cls + '">' + status + '</span></div>' + (btn || '') + '</div>';
+  }
+  function renderVerify() {
+    var f = data.fundi;
+    var photo = f.photo
+      ? vitem('<img src="' + f.photo + '" alt="">', 'Profile photo', 'Clients can see your photo', 'ok', '<button type="button" class="btn sm ghost" data-up="photo">Change</button>')
+      : vitem('📷', 'Profile photo', 'Not yet: add a clear photo of your face', 'no', '<button type="button" class="btn sm" data-up="photo">Add photo</button>');
+    var id = f.idChecked === 'YES' ? vitem('✔', 'ID verified', 'Done. Your ID photo was deleted after checking.', 'ok', '')
+      : f.idPending ? vitem('⏳', 'ID verified', 'Received. We are checking it.', 'wait', '<button type="button" class="btn sm ghost" data-up="id">Send again</button>')
+      : vitem('🪪', 'ID verified', 'Not yet: upload a photo of your national ID. We only check it, then delete it.', 'no', '<button type="button" class="btn sm" data-up="id">Upload ID</button>');
+    var sk = f.skills === 'YES' ? vitem('★', 'Skills verified', 'Done', 'ok', '')
+      : f.workPending ? vitem('⏳', 'Skills verified', 'Received. We are checking your photos.', 'wait', '<button type="button" class="btn sm ghost" data-up="work">Add more</button>')
+      : vitem('🛠', 'Skills verified', 'Not yet: upload up to 4 photos of your work or a trade certificate.', 'no', '<button type="button" class="btn sm" data-up="work">Upload photos</button>');
+    $('verify').innerHTML = photo + id + sk +
+      '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time.</label>' +
+      '<div class="msg" id="upMsg"></div>';
+  }
+  function upMsg(type, t) { var m = $('upMsg'); if (m) { m.className = 'msg ' + type; m.textContent = t; } }
+  // Shrink a photo in the phone before sending, so uploads are quick on mobile data.
+  function shrink(file, max, quality) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(); };
+      img.src = url;
+    });
+  }
+  function squareThumb(file) {                                    // small square face photo for client cards
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 200;
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(); };
+      img.src = url;
+    });
+  }
+  $('verify').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-up]'); if (!b) return;
+    upMode = b.getAttribute('data-up');
+    if (upMode === 'photo' && !$('photoConsent').checked) {
+      $('photoConsentWrap').hidden = false; upMsg('info', 'Please tick the box below first, then tap the photo button again.'); return;
+    }
+    (upMode === 'work' ? $('upFiles') : $('upFile')).click();
+  });
+  function sendUpload(body, label) {
+    upMsg('info', 'Uploading ' + label + '…');
+    body.kind = 'fupload'; body.session = data._session;
+    return api(body).then(function (res) {
+      if (!res.ok) { if (res.expired) { setSession(null); showForm('login'); } upMsg('err', res.error || 'Upload failed. Please try again.'); return; }
+      if (res.photo) data.fundi.photo = res.photo;
+      if (res.idPending) data.fundi.idPending = true;
+      if (res.workPending) data.fundi.workPending = true;
+      renderVerify();
+      upMsg('ok', label.charAt(0).toUpperCase() + label.slice(1) + ' received. Thank you!' + (body.type === 'photo' ? '' : ' We will check it and give you the badge.'));
+    }).catch(function () { upMsg('err', 'Could not connect. Please check your internet and try again.'); });
+  }
+  $('upFile').addEventListener('change', function () {
+    var file = this.files[0]; this.value = ''; if (!file) return;
+    if (upMode === 'photo') squareThumb(file).then(function (t) { sendUpload({ type: 'photo', thumb: t, consent: 'yes' }, 'your photo'); }, function () { upMsg('err', 'Could not read this photo.'); });
+    else shrink(file, 1400, 0.8).then(function (im) { sendUpload({ type: 'id', image: im }, 'your ID photo'); }, function () { upMsg('err', 'Could not read this photo.'); });
+  });
+  $('upFiles').addEventListener('change', function () {
+    var files = [].slice.call(this.files, 0, 4); this.value = ''; if (!files.length) return;
+    Promise.all(files.map(function (fl) { return shrink(fl, 1200, 0.75); }))
+      .then(function (ims) { sendUpload({ type: 'work', images: ims }, files.length > 1 ? 'your photos' : 'your photo'); }, function () { upMsg('err', 'Could not read these photos.'); });
+  });
 
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
