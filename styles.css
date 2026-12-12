@@ -254,3 +254,21 @@ a { color: var(--orange-dark); }
 /* ---- v41: privacy policy anchors ---- */
 .prose [id] { scroll-margin-top: 90px; }
 .prose li:target { background: #fff4e5; border-radius: 8px; outline: 6px solid #fff4e5; }
+
+/* ---- v42: home page numbers ---- */
+#numbers[hidden] { display: none; }
+.stats-sec { padding-top: 34px; padding-bottom: 10px; }
+.stats-title { text-align: center; margin: 0 0 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 14px; text-align: center; }
+.stat b { display: block; font-family: Poppins, Arial, sans-serif; font-size: 2.4rem; line-height: 1.1; color: var(--orange-dark, #c96a12); }
+.stat span { color: var(--grey); font-size: .95rem; }
+.stats-counties { margin: 16px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+.stats-counties summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.stats-counties table { width: 100%; border-collapse: collapse; font-size: .93rem; margin: 0 0 12px; }
+.stats-counties th, .stats-counties td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.stats-counties th { background: var(--soft); }
+.stats-counties td:not(:first-child), .stats-counties th:not(:first-child) { text-align: right; }
+.stats-counties tr.tot td { font-weight: 700; }
+.stats-note { color: var(--grey); font-size: .8rem; text-align: center; margin: 10px 0 0; }
+@media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .stat { padding: 14px 6px; } .stat b { font-size: 1.7rem; } .stat span { font-size: .78rem; } }

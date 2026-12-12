@@ -39,13 +39,29 @@
       </div>
     </section>
 
+    <section class="section stats-sec" id="numbers" hidden>
+      <div class="container">
+        <h2 class="stats-title">CallFundi in numbers</h2>
+        <div class="stats">
+          <div class="stat"><b id="stFundis">–</b><span>Fundis onboarded</span></div>
+          <div class="stat"><b id="stReq">–</b><span>Jobs requested</span></div>
+          <div class="stat"><b id="stMatch">–</b><span>Jobs matched</span></div>
+        </div>
+        <details class="stats-counties">
+          <summary>See numbers by county</summary>
+          <div class="tw"><table><thead><tr><th>County</th><th>Fundis</th><th>Jobs requested</th><th>Jobs matched</th></tr></thead><tbody id="stTable"></tbody></table></div>
+        </details>
+        <p class="stats-note" id="stUpdated"></p>
+      </div>
+    </section>
+
     <section class="section" id="how">
       <div class="container">
         <h2 class="section-title">How it works</h2>
         <p class="section-intro">Three simple steps, no app download needed.</p>
         <div class="steps">
           <div class="step"><div class="n">1</div><h3>Tell us the problem</h3><p>Choose the type of fundi, describe the job and share your location. It takes 1 minute.</p></div>
-          <div class="step"><div class="n">2</div><h3>We find a fundi near you</h3><p>We match you with a verified fundi in your area and share their details on WhatsApp or by phone.</p></div>
+          <div class="step"><div class="n">2</div><h3>We find a fundi near you</h3><p>Choose a verified fundi near you, for free. We send them your job and they call you.</p></div>
           <div class="step"><div class="n">3</div><h3>Get it fixed</h3><p>Agree the price with the fundi, get the job done, then tell us how it went.</p></div>
         </div>
       </div>
@@ -99,5 +115,6 @@
 
   <footer id="site-footer"></footer>
   <script src="app.js"></script>
+  <script src="stats.js"></script>
 </body>
 </html>
