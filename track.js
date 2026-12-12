@@ -21,7 +21,7 @@
   }
 
   function load() {
-    fetch(ITAFUNDI.ENDPOINT + '?action=myrequest&c=' + encodeURIComponent(c))
+    fetch(ITAFUNDI.ENDPOINT + '?action=myrequest&cl=' + encodeURIComponent(c))
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res.ok) { view.innerHTML = '<p>' + esc(res.error || 'We could not find this request.') + '</p>'; stop(); return; }

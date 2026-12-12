@@ -22,10 +22,10 @@
   <script>
   (function () {
     var view = document.getElementById('view'), q = new URLSearchParams(location.search);
-    var f = q.get('f'), c = q.get('c'), act = q.get('do') === 'reject' ? 'reject' : 'approve';
+    var f = q.get('f'), c = q.get('k') || q.get('c'), act = q.get('do') === 'reject' ? 'reject' : 'approve';
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
     function call(confirm) {
-      return fetch(ITAFUNDI.ENDPOINT + '?action=fundiapprove&f=' + encodeURIComponent(f) + '&c=' + encodeURIComponent(c) + '&do=' + act + (confirm ? '&confirm=1' : ''))
+      return fetch(ITAFUNDI.ENDPOINT + '?action=fundiapprove&f=' + encodeURIComponent(f) + '&k=' + encodeURIComponent(c) + '&do=' + act + (confirm ? '&confirm=1' : ''))
         .then(function (r) { return r.json(); });
     }
     function fail(t) { view.innerHTML = '<h2>Something went wrong</h2><p>' + esc(t) + '</p>'; }
