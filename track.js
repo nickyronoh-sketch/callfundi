@@ -55,7 +55,9 @@
     } else if (st === 'FUNDI ASSIGNED' || st === 'CONTACTED' || st === 'DONE') {
       var first = esc(String(d.fundiName).split(' ')[0]);
       html += steps(st === 'FUNDI ASSIGNED' ? 2 : 3) +
-        '<h2>' + esc(d.fundiName) + ' accepted your job</h2>' +
+        '<div class="acc-head">' + (d.fundiPhoto ? '<img class="acc-photo" src="' + d.fundiPhoto + '" alt="Photo of ' + esc(d.fundiName) + '">' : '') +
+        '<div><h2 style="margin:0">' + esc(d.fundiName) + ' accepted your job</h2>' +
+        '<div class="badges">' + (d.fundiId ? '<span class="badge id">✔ ID verified</span>' : '') + (d.fundiSkills ? '<span class="badge sk">★ Skills verified</span>' : '') + '</div></div></div>' +
         (st === 'FUNDI ASSIGNED'
           ? '<div class="contact-box"><b>' + first + ' will call you soon on your number</b><div class="ph">' + esc(d.myPhone) + '</div>' +
             '<p style="margin:0">Please keep your phone close and answer calls from new numbers.</p></div>'

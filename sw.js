@@ -1,6 +1,6 @@
 /* CallFundi service worker: lets the app install and open quickly.
  * Change VERSION whenever you upload new files, so phones fetch the update. */
-var VERSION = 'itafundi-v38';
+var VERSION = 'itafundi-v39';
 var FILES = ['./', 'index.html', 'request.html', 'join.html', 'privacy.html', 'terms.html', 'partner.html', 'partner-apply.html', 'fundi.html',
   'track.html', 'job.html', 'partner.js', 'fundi.js', 'import.js', 'track.js', 'job.js',
   'styles.css', 'app.js', 'kenya-locations.js', 'connect.js', 'logo.svg', 'icon-192.png', 'manifest.json'];

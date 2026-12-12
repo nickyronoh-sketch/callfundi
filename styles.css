@@ -247,3 +247,6 @@ a { color: var(--orange-dark); }
 .vconsent { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; margin: 12px 0 0; }
 .vconsent input { width: auto; margin-top: 3px; }
 .vconsent[hidden] { display: none; }
+
+.acc-head { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+.acc-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--soft); }
