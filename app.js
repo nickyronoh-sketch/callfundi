@@ -10,11 +10,38 @@ var ITAFUNDI = {
   WHATSAPP: '254702468500'
 };
 
-var TRADES = [
-  ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, tanks, pumps, water filters and dispensers'],
-  ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades'],
-  ['solar', 'Solar / Electrical', '☀️', 'Solar panels, batteries, solar pumps, wiring and electrical faults']
+// Trades: [id, name, icon, short description, group, work types it is NOT shown for]
+// Work types: new = New building project, reno = Renovation or major repair, minor = Minor repair / fixing
+var TRADE_GROUPS = [
+  ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical & energy'], ['structure', 'Structure & masonry'],
+  ['roof', 'Roofing & carpentry'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
 ];
+var TRADES = [
+  ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, pumps, water filters and dispensers', 'water', []],
+  ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades', 'water', []],
+  ['tanks', 'Water tanks & towers', '🛢️', 'Tank installation, tank stands and towers, gutters to tanks', 'water', []],
+  ['electrical', 'Electrical wiring', '💡', 'House wiring, sockets, lights, faults and power connections', 'power', []],
+  ['solar', 'Solar installation', '☀️', 'Solar panels, batteries, inverters, solar lights and pumps', 'power', []],
+  ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
+  ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
+  ['plaster', 'Plastering & screeding', '🪣', 'Plaster on walls, floor screeds and cracks', 'structure', []],
+  ['roofing', 'Roofing & gutters', '🏠', 'New roofs, leaking roofs, iron sheets, tiles and gutters', 'roof', []],
+  ['carpentry', 'Carpentry & joinery', '🪚', 'Doors, windows, cabinets, furniture and roof timber', 'roof', []],
+  ['ceiling', 'Ceiling installation', '🔲', 'Gypsum, PVC and timber ceilings', 'roof', []],
+  ['tiling', 'Tiling', '◻️', 'Floor and wall tiles, kitchens and bathrooms', 'finish', []],
+  ['painting', 'Painting & decorating', '🎨', 'Inside and outside painting, wall finishes', 'finish', []],
+  ['glass', 'Glass & aluminium', '🪟', 'Windows, glass, aluminium doors and partitions', 'finish', []],
+  ['welding', 'Welding & metal fabrication', '🔩', 'Gates, grills, burglar-proofing and metal frames', 'metal', []],
+  ['fencing', 'Fencing', '🚧', 'Chain-link, barbed wire, electric and wall fences', 'metal', []],
+  ['paving', 'Paving & cabro', '🧩', 'Cabro, paving, driveways and walkways', 'outdoor', ['minor']],
+  ['handyman', 'General repairs / Handyman', '🧰', 'Small fixes around the home or business', 'outdoor', ['new']]
+];
+var WORK_TYPES = [
+  ['new', 'New building project', 'Building something new'],
+  ['reno', 'Renovation or major repair', 'Changing or upgrading what you have'],
+  ['minor', 'Minor repair / fixing', 'Something small is broken or leaking']
+];
+var PLAN_TRADE = 'Several fundis / help to plan';
 
 var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
   'Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos',
@@ -42,7 +69,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     footer.className = 'site-footer';
     footer.innerHTML =
       '<div class="container foot">' +
-        '<div><b style="color:#fff;font-family:Poppins,Arial">CallFundi</b> — trusted plumbing, sanitation and solar/electrical fundis.<br>' +
+        '<div><b style="color:#fff;font-family:Poppins,Arial">CallFundi</b> — trusted fundis for building, repairs, water, sanitation and solar.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
         '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
@@ -57,26 +84,74 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   document.body.appendChild(wa);
 
   // ---------- Fill trade and county lists ----------
+  var tradeEsc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var HOME_PICKS = ['plumbing', 'sanitation', 'electrical', 'solar', 'roofing', 'handyman'];
   document.querySelectorAll('[data-trades]').forEach(function (box) {
     var kind = box.getAttribute('data-trades');
-    TRADES.forEach(function (t) {
-      if (kind === 'select') {
-        var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; o.dataset.id = t[0]; box.appendChild(o);
-      } else if (kind === 'chips') {
-        var l = document.createElement('label');
-        l.innerHTML = '<input type="checkbox" name="trades" value="' + t[1] + '"> ' + t[2] + ' ' + t[1];
-        box.appendChild(l);
-      } else if (kind === 'cards') {
-        var a = document.createElement('a'); a.className = 'trade'; a.href = 'request.html?trade=' + t[0];
-        a.innerHTML = '<span class="ico">' + t[2] + '</span><h3>' + t[1] + '</h3><p>' + t[3] + '</p>';
-        box.appendChild(a);
-      } else if (kind === 'mini') {
+    if (kind === 'select') {
+      box.innerHTML = '<option value="">Choose a trade…</option>';
+      TRADE_GROUPS.forEach(function (g) {
+        var og = document.createElement('optgroup'); og.label = g[1]; og.dataset.group = g[0];
+        TRADES.filter(function (t) { return t[4] === g[0]; }).forEach(function (t) {
+          var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; o.dataset.id = t[0]; o.dataset.hide = t[5].join(' ');
+          og.appendChild(o);
+        });
+        box.appendChild(og);
+      });
+      var pg = document.createElement('optgroup'); pg.label = 'Not sure?';
+      var po = document.createElement('option'); po.value = PLAN_TRADE; po.textContent = '👷  I need several fundis / help to plan'; po.dataset.id = 'plan';
+      pg.appendChild(po); box.appendChild(pg);
+    } else if (kind === 'chips') {
+      TRADE_GROUPS.forEach(function (g) {
+        var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1]; box.appendChild(h);
+        TRADES.filter(function (t) { return t[4] === g[0]; }).forEach(function (t) {
+          var l = document.createElement('label');
+          l.innerHTML = '<input type="checkbox" name="trades" value="' + tradeEsc(t[1]) + '"> ' + t[2] + ' ' + tradeEsc(t[1]);
+          box.appendChild(l);
+        });
+      });
+    } else if (kind === 'cards') {
+      TRADE_GROUPS.forEach(function (g) {
+        var h = document.createElement('h3'); h.className = 'trade-group'; h.textContent = g[1]; box.appendChild(h);
+        TRADES.filter(function (t) { return t[4] === g[0]; }).forEach(function (t) {
+          var a = document.createElement('a'); a.className = 'trade'; a.href = 'request.html?trade=' + t[0];
+          a.innerHTML = '<span class="ico">' + t[2] + '</span><h3>' + tradeEsc(t[1]) + '</h3><p>' + tradeEsc(t[3]) + '</p>';
+          box.appendChild(a);
+        });
+      });
+    } else if (kind === 'mini') {
+      TRADES.filter(function (t) { return HOME_PICKS.indexOf(t[0]) >= 0; }).forEach(function (t) {
         var m = document.createElement('a'); m.href = 'request.html?trade=' + t[0];
-        m.innerHTML = '<span class="ico">' + t[2] + '</span><span><b>' + t[1] + '</b><small>' + t[3] + '</small></span>';
+        m.innerHTML = '<span class="ico">' + t[2] + '</span><span><b>' + tradeEsc(t[1]) + '</b><small>' + tradeEsc(t[3]) + '</small></span>';
         box.appendChild(m);
-      }
-    });
+      });
+      var more = document.createElement('a'); more.href = 'index.html#trades'; more.className = 'mini-more';
+      more.innerHTML = '<span class="ico">➕</span><span><b>See all ' + TRADES.length + ' trades</b><small>Building, roofing, finishing, fencing and more</small></span>';
+      box.appendChild(more);
+    }
   });
+
+  // ---------- Request form: type of work filters the trade list ----------
+  var workBox = $('[data-work]'), tradeList = $('select[data-trades="select"]');
+  if (workBox && tradeList) {
+    workBox.innerHTML = WORK_TYPES.map(function (w) {
+      return '<label class="work-opt"><input type="radio" name="work" value="' + tradeEsc(w[1]) + '" data-id="' + w[0] + '" required>' +
+        '<span><b>' + tradeEsc(w[1]) + '</b><small>' + tradeEsc(w[2]) + '</small></span></label>';
+    }).join('');
+    var showAll = $('#showAllTrades'), allOn = false;
+    var filterTrades = function () {
+      var w = workBox.querySelector('input:checked'), id = w ? w.dataset.id : '';
+      Array.prototype.forEach.call(tradeList.querySelectorAll('option[data-hide]'), function (o) {
+        var hide = !allOn && id && (' ' + o.dataset.hide + ' ').indexOf(' ' + id + ' ') >= 0;
+        o.hidden = hide; o.disabled = hide;
+        if (hide && o.selected) tradeList.value = '';
+      });
+      if (showAll) showAll.hidden = allOn || !id || !tradeList.querySelector('option[data-hide]:disabled');
+    };
+    workBox.addEventListener('change', filterTrades);
+    if (showAll) showAll.addEventListener('click', function () { allOn = true; filterTrades(); tradeList.focus(); });
+    filterTrades();
+  }
   document.querySelectorAll('select[data-counties]').forEach(function (s) {
     var p = document.createElement('option'); p.value = ''; p.textContent = 'Choose county'; s.appendChild(p);
     COUNTIES.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; s.appendChild(o); });
@@ -238,7 +313,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     });
     return 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
   }
-  var form_labels = { name: 'Name', phone: 'Phone', county: 'County', subcounty: 'Sub-county', ward: 'Ward', ward2: 'Ward 2', ward3: 'Ward 3', town: 'Town/area', trade: 'Fundi needed', urgency: 'When',
+  var form_labels = { name: 'Name', phone: 'Phone', county: 'County', subcounty: 'Sub-county', ward: 'Ward', ward2: 'Ward 2', ward3: 'Ward 3', town: 'Town/area', work: 'Type of work', trade: 'Fundi needed', urgency: 'When',
     details: 'Problem', place: 'Place', trades: 'Trades', experience: 'Experience', tools: 'Own tools',
     ref_name: 'Reference', ref_phone: 'Reference phone', about: 'About', business: 'Business / role', orgname: 'Organisation', org_other: 'Organisation', orgtype: 'Type', email: 'Email' };
 

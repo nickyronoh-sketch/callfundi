@@ -3,11 +3,11 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!$('importCard') || typeof KENYA_LOC === 'undefined') return;
   var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  var TRADE_LIST = ['Plumbing & water', 'Sanitation (masons & plumbers)', 'Solar / Electrical'];
+  var TRADE_LIST = (window.TRADES || []).map(function (t) { return t[1]; });
   var COLS = [                                                       // [key, heading, how to fill it]  (no example people)
     ['name', 'Full name *', 'First and last name'],
     ['phone', 'Phone *', 'Kenyan mobile number, 10 digits starting with 07 or 01'],
-    ['trades', 'Trades * (one or more, separated by ;)', 'Plumbing & water / Sanitation (masons & plumbers) / Solar / Electrical'],
+    ['trades', 'Trades * (one or more, separated by ;)', 'For example: Plumbing & water; Tiling (full list in the Help sheet)'],
     ['county', 'County *', 'As spelled in the Locations sheet'],
     ['subcounty', 'Sub-county *', 'As spelled in the Locations sheet'],
     ['ward', 'Main ward *', 'As spelled in the Locations sheet'],
@@ -59,13 +59,13 @@
         ['1. One artisan per row in the "Artisans" sheet, starting on row 3. Keep rows 1 and 2 as they are.'],
         ['2. Columns marked * are required.'],
         ['3. Trades: use one or more of these, separated by a semicolon (;):'],
-        ['   Plumbing & water'], ['   Sanitation (masons & plumbers)'], ['   Solar / Electrical'],
+      ].concat(TRADE_LIST.map(function (t) { return ['   ' + t]; })).concat([
         ['4. County, Sub-county and Ward must be spelled as in the "Locations" sheet.'],
         ['5. Ward 2 and Ward 3 are optional and must be in the same county as the main ward.'],
         ['6. Phone: a Kenyan mobile number, 10 digits starting with 07 or 01. Each phone can only be registered once.'],
         ['7. Only add artisans who have agreed to be listed on CallFundi.'],
         ['8. Save the file, then upload it on your CallFundi partner dashboard.'], [''],
-        ['Column', 'How to fill it']].concat(C.map(function (c) { return [c[1], c[2]]; }));
+        ['Column', 'How to fill it']].concat(C.map(function (c) { return [c[1], c[2]]; })));
       if (who().admin) help.splice(help.length - C.length - 2, 0, ['9. Organisation: type the organisation name or its code (see the Organisations sheet). Leave empty for artisans with no organisation.']);
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Help');
       if (who().admin) {
@@ -119,13 +119,15 @@
   // ---- 3. Check every row ----
   var ready = [];
   function findKey(obj, val) { var n = norm(val); return Object.keys(obj || {}).filter(function (k) { return norm(k) === n; })[0] || ''; }
-  function tradesOf(t) {
+  function tradesOf(t) {                                    // also accepts the older trade names
     t = String(t || '');
     return TRADE_LIST.filter(function (x) {
-      if (t.indexOf(x) >= 0) return true;
+      if (t.toLowerCase().indexOf(x.toLowerCase()) >= 0) return true;
       if (/^Plumbing/.test(x)) return /plumbing/i.test(t);
-      if (/^Sanitation/.test(x)) return /sanitation|mason|sato/i.test(t);
-      return /solar|electric/i.test(t);
+      if (/^Sanitation/.test(x)) return /sanitation|sato/i.test(t);
+      if (/^Electrical/.test(x)) return /electric/i.test(t);
+      if (/^Solar/.test(x)) return /solar/i.test(t);
+      return false;
     });
   }
   function normPhone(raw) {

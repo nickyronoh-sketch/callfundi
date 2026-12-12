@@ -24,10 +24,14 @@
     <form class="form" data-kind="request" novalidate>
       <fieldset>
         <legend>The job</legend>
+        <div><b>What type of work is it?</b> <span class="req">*</span>
+          <div class="work-types" data-work></div></div>
         <label><span>What kind of fundi do you need? <span class="req">*</span></span>
+          <span class="hint">Not sure, or need more than one fundi (for example a whole house)? Choose "I need several fundis / help to plan" at the bottom of the list and we will help you.</span>
           <select name="trade" data-trades="select" required></select></label>
+        <button type="button" class="link-btn" id="showAllTrades" hidden>Show all trades</button>
         <label><span>Describe the problem <span class="req">*</span></span>
-          <span class="hint">For example: "Kitchen tap leaking", "Need a SATO pan installed" or "Solar panel not charging".</span>
+          <span class="hint">For example: "Kitchen tap leaking", "Roof leaking in two rooms", "Build a 3-bedroom house" or "Solar panel not charging".</span>
           <textarea name="details" required maxlength="800"></textarea></label>
         <div class="row2">
           <label>Where is the job?

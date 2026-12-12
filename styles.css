@@ -272,3 +272,25 @@ a { color: var(--orange-dark); }
 .stats-counties tr.tot td { font-weight: 700; }
 .stats-note { color: var(--grey); font-size: .8rem; text-align: center; margin: 10px 0 0; }
 @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .stat { padding: 14px 6px; } .stat b { font-size: 1.7rem; } .stat span { font-size: .78rem; } }
+
+/* Grouped trades + type of work */
+.chips .chip-group { flex-basis: 100%; font-weight: 700; color: var(--navy); font-size: .9rem; margin-top: 8px; }
+.chips .chip-group:first-child { margin-top: 0; }
+.trades .trade-group { grid-column: 1 / -1; font-size: 1rem; color: var(--navy); margin: 14px 0 -4px; padding-bottom: 6px; border-bottom: 2px solid var(--orange); }
+.trades .trade-group:first-child { margin-top: 0; }
+.trades .trade { padding: 14px 16px; }
+.trades .trade .ico { width: 38px; height: 38px; font-size: 1.25rem; margin-bottom: 6px; }
+.mini-trades a.mini-more { border-style: dashed; }
+.work-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.work-opt { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid #d6d0c9; border-radius: 12px; padding: 12px; cursor: pointer; }
+.work-opt input { width: auto; margin: 3px 0 0; accent-color: var(--orange); }
+.work-opt b { display: block; font-size: .95rem; }
+.work-opt small { display: block; color: var(--grey); font-size: .82rem; line-height: 1.35; }
+.work-opt:has(input:checked) { border-color: var(--orange); background: var(--soft); }
+#showAllTrades { margin-top: -6px; font-size: .9rem; }
+@media (max-width: 560px) { .work-types { grid-template-columns: 1fr; } }
+.form .work-opt { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; margin: 0; }
+.form .work-opt input { width: 18px; height: 18px; flex: 0 0 18px; padding: 0; box-shadow: none; }
+.trades .trade { display: grid; grid-template-columns: 38px 1fr; column-gap: 12px; align-items: start; }
+.trades .trade .ico { grid-row: span 2; margin: 0; }
+.trades .trade h3 { margin: 0 0 2px; }

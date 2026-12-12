@@ -20,7 +20,7 @@
   // ---- 1. Look up fundis when trade + location change ----
   function lookup() {
     var trade = q('trade').value, county = q('county').value, sub = q('subcounty').value, ward = q('ward').value;
-    if (!trade || !county || !sub) { box.hidden = true; freeMode(true); return; }
+    if (!trade || !county || !sub || trade === window.PLAN_TRADE) { box.hidden = true; last = ''; freeMode(true); return; }
     var key = [trade, county, sub, ward].join('|');
     if (key === last) return; last = key;
     box.hidden = false; list.innerHTML = '<p class="match-note">Looking for fundis near you…</p>';

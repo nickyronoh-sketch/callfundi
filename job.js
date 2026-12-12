@@ -18,7 +18,7 @@
   }
   function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
   function details(d) {
-    return '<dl class="jobdl"><dt>Work needed</dt><dd>' + esc(d.problem) + '</dd><dt>Type</dt><dd>' + esc(d.trade) + '</dd>' +
+    return '<dl class="jobdl"><dt>Work needed</dt><dd>' + esc(d.problem) + '</dd><dt>Fundi needed</dt><dd>' + esc(d.trade) + '</dd>' + (d.work ? '<dt>Type of work</dt><dd>' + esc(d.work) + '</dd>' : '') +
       '<dt>Area</dt><dd>' + esc(d.area) + '</dd><dt>Place</dt><dd>' + esc(d.place || '-') + '</dd><dt>When</dt><dd>' + esc(d.when || '-') + '</dd>' +
       '<dt>Client</dt><dd>' + esc(d.clientName || d.client) + '</dd></dl>';
   }
