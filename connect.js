@@ -32,12 +32,16 @@
   }
   ['trade', 'county', 'subcounty', 'ward'].forEach(function (n) { q(n).addEventListener('change', function () { setTimeout(lookup, 0); }); });
 
+  function badgeHtml(x) {
+    var b = (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (x.skillsVerified ? '<span class="badge sk">★ Skills verified</span>' : '');
+    return '<div class="badges">' + (b || '<span class="badge reg">Registered</span>') + '</div>';
+  }
   function card(x) {
     var on = picked === x.id;
     var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> (' + x.reviews + ' review' + (x.reviews === 1 ? '' : 's') + ')' : 'New on CallFundi';
     return '<label class="fcard pick' + (on ? ' on' : '') + '"><input type="radio" name="pickfundi" value="' + esc(x.id) + '"' + (on ? ' checked' : '') + '>' +
       '<div class="av">' + esc(x.name.charAt(0)) + '</div><div>' +
-      '<b>' + esc(x.name) + '</b><div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +
+      '<b>' + esc(x.name) + '</b>' + badgeHtml(x) + '<div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +
       (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>Works in: ' + esc(x.wards.join(', ')) +
       (x.partner ? '<br>' + esc(x.partner) : '') + '</div></div></label>';
   }
@@ -50,7 +54,7 @@
     }
     var n = f.length, ward = q('ward').value, pages = Math.ceil(n / PAGE);
     var where = res.level === 'ward' && ward && ward !== 'Not sure' ? 'in ' + esc(ward) + ' ward' : 'nearby in ' + esc(q('subcounty').value) + ' sub-county';
-    var html = '<p class="match-head">' + n + ' verified fundi' + (n > 1 ? 's' : '') + ' ' + where + '</p>' +
+    var html = '<p class="match-head">' + n + ' approved fundi' + (n > 1 ? 's' : '') + ' ' + where + '</p>' +
       '<p class="match-note">Choose <b>one</b> fundi. It is <b>free</b>: we send them your job and they call you.' +
       (res.level !== 'ward' ? ' None is listed in your exact ward yet, so these are the closest.' : '') + '</p>';
     if (pages > 1) {

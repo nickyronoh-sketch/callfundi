@@ -40,7 +40,8 @@
     if (!o.length) return '<p class="hint">No other verified fundi is listed for this area yet. WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> and we will find one for you.</p>';
     return '<p><b>Choose another fundi (free):</b></p>' + o.map(function (x) {
       var stars = x.rating ? '<span class="stars">★ ' + x.rating + '</span> · ' : '';
-      return '<div class="fcard"><div class="av">' + esc(x.name.charAt(0)) + '</div><div><b>' + esc(x.name) + '</b><div class="meta">' + stars +
+      var bd = (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (x.skillsVerified ? '<span class="badge sk">★ Skills verified</span>' : '');
+      return '<div class="fcard"><div class="av">' + esc(x.name.charAt(0)) + '</div><div><b>' + esc(x.name) + '</b><div class="badges">' + (bd || '<span class="badge reg">Registered</span>') + '</div><div class="meta">' + stars +
         x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done<br>Works in: ' + esc(x.wards.join(', ')) + '</div>' +
         '<button type="button" class="btn" data-pick="' + esc(x.id) + '">Send my request to ' + esc(x.name.split(' ')[0]) + '</button></div></div>';
     }).join('');

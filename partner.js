@@ -71,7 +71,7 @@
     ['status', 'Status', 'pill'], ['completed', 'Completed'], ['rating', 'Rating']];
 
   var ADMIN_COLS = [['ref', 'Ref'], ['name', 'Name'], ['phone', 'Phone'], ['trades', 'Trades'], ['county', 'County'], ['subcounty', 'Sub-county'],
-    ['ward', 'Main ward'], ['otherWards', 'Other wards'], ['org', 'Organisation'], ['joinedVia', 'Joined via'], ['idChecked', 'ID checked', 'pill'],
+    ['ward', 'Main ward'], ['otherWards', 'Other wards'], ['org', 'Organisation'], ['joinedVia', 'Joined via'], ['idChecked', 'ID checked', 'pill'], ['skills', 'Skills verified', 'pill'],
     ['verified', 'Verified', 'pill'], ['active', 'Active', 'pill'], ['jobs', 'Jobs'], ['done', 'Completed'], ['rating', 'Avg rating'], ['joined', 'Joined']];
   function cols() { return data && data.admin ? ADMIN_COLS : FCOLS; }
   function yes(v) { return String(v).trim().toUpperCase() === 'YES'; }
