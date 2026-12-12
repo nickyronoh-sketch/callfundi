@@ -250,3 +250,7 @@ a { color: var(--orange-dark); }
 
 .acc-head { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
 .acc-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--soft); }
+
+/* ---- v41: privacy policy anchors ---- */
+.prose [id] { scroll-margin-top: 90px; }
+.prose li:target { background: #fff4e5; border-radius: 8px; outline: 6px solid #fff4e5; }

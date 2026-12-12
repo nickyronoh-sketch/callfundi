@@ -76,12 +76,12 @@
       : vitem('📷', 'Profile photo', 'Not yet: add a clear photo of your face', 'no', '<button type="button" class="btn sm" data-up="photo">Add photo</button>');
     var id = f.idChecked === 'YES' ? vitem('✔', 'ID verified', 'Done. Your ID photo was deleted after checking.', 'ok', '')
       : f.idPending ? vitem('⏳', 'ID verified', 'Received. We are checking it.', 'wait', '<button type="button" class="btn sm ghost" data-up="id">Send again</button>')
-      : vitem('🪪', 'ID verified', 'Not yet: upload a photo of your national ID. We only check it, then delete it.', 'no', '<button type="button" class="btn sm" data-up="id">Upload ID</button>');
+      : vitem('🪪', 'ID verified', 'Not yet: upload a photo of your national ID. We only check it, then delete it (<a href="privacy.html#photos" target="_blank" rel="noopener">details</a>).', 'no', '<button type="button" class="btn sm" data-up="id">Upload ID</button>');
     var sk = f.skills === 'YES' ? vitem('★', 'Skills verified', 'Done', 'ok', '')
       : f.workPending ? vitem('⏳', 'Skills verified', 'Received. We are checking your photos.', 'wait', '<button type="button" class="btn sm ghost" data-up="work">Add more</button>')
       : vitem('🛠', 'Skills verified', 'Not yet: upload up to 4 photos of your work or a trade certificate.', 'no', '<button type="button" class="btn sm" data-up="work">Upload photos</button>');
     $('verify').innerHTML = photo + id + sk +
-      '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time.</label>' +
+      '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time (<a href="privacy.html#photos" target="_blank" rel="noopener">how we use photos</a>).</label>' +
       '<div class="msg" id="upMsg"></div>';
   }
   function upMsg(type, t) { var m = $('upMsg'); if (m) { m.className = 'msg ' + type; m.textContent = t; } }
