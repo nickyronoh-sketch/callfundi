@@ -316,7 +316,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
-            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will contact you to verify your details before you start receiving jobs. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.');
+            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review and verify your details before you can be matched with clients. We will let you know on WhatsApp once you are approved. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.');
         })
         .catch(function (err) {
           btn.disabled = false; btn.textContent = btn.getAttribute('data-label');
