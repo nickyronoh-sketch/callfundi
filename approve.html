@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Approve fundi — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Fundi approval</h1><p>CallFundi admin</p></div></section>
+  <main class="form-wrap">
+    <div id="view" class="lead-card"><p class="match-note">Loading…</p></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    var view = document.getElementById('view'), q = new URLSearchParams(location.search);
+    var f = q.get('f'), c = q.get('c'), act = q.get('do') === 'reject' ? 'reject' : 'approve';
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
+    function call(confirm) {
+      return fetch(ITAFUNDI.ENDPOINT + '?action=fundiapprove&f=' + encodeURIComponent(f) + '&c=' + encodeURIComponent(c) + '&do=' + act + (confirm ? '&confirm=1' : ''))
+        .then(function (r) { return r.json(); });
+    }
+    function fail(t) { view.innerHTML = '<h2>Something went wrong</h2><p>' + esc(t) + '</p>'; }
+    if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }
+    call(false).then(function (d) {
+      if (!d.ok) { fail(d.error); return; }
+      var now = d.verified === 'YES' && d.active === 'YES' ? '<p class="hint">Currently: <b>approved</b></p>' : (d.verified === 'NO' && d.active === 'NO' ? '' : '');
+      view.innerHTML = '<h2>' + (act === 'approve' ? 'Approve ' : 'Reject ') + esc(d.name) + '?</h2>' +
+        '<p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' + now +
+        '<button type="button" class="btn" id="go" style="width:100%;' + (act === 'reject' ? 'background:#b71c1c;border-color:#b71c1c' : 'background:#2e7d32;border-color:#2e7d32') + '">' +
+        (act === 'approve' ? '✔ Yes, approve' : '✖ Yes, reject') + '</button>';
+      document.getElementById('go').addEventListener('click', function () {
+        this.disabled = true; this.textContent = 'Please wait…';
+        call(true).then(function (r) {
+          if (!r.ok) { fail(r.error); return; }
+          if (r.done === 'approved') {
+            view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
+              '<p>They can now be chosen by clients.' + (r.credits ? ' They have ' + r.credits + ' free job lead' + (r.credits > 1 ? 's' : '') + '.' : '') + '</p>' +
+              '<p><b>Next:</b> send the welcome message. It asks for a face photo and their ID for the "ID verified" badge.</p>' +
+              '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send welcome on WhatsApp</a>' +
+              '<p class="hint" style="margin-top:12px">When you have checked their ID, set "ID checked?" to YES in the Fundis tab.</p>';
+          } else {
+            view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They will not be shown to clients. You can change this later in the Fundis tab.</p>';
+          }
+        }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+      });
+    }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+  })();
+  </script>
+</body>
+</html>
