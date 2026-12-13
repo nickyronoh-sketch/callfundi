@@ -32,6 +32,8 @@
         .then(function (r) { return r.json(); });
     }
     function fail(t) { view.innerHTML = '<h2>Something went wrong</h2><p>' + esc(t) + '</p>'; }
+    var pid = q.get('p');
+    if (pid && c) { partnerMode(); return; }
     if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }
     call(false).then(function (d) {
       if (!d.ok) { fail(d.error); return; }
@@ -63,6 +65,35 @@
         }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
       });
     }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    // ---- Partner applications (?p=…) ----
+    function partnerMode() {
+      var pact = q.get('do') === 'reject' ? 'reject' : 'approve';
+      var PA = pact === 'approve' ? ['Approve partner ', '✔ Yes, approve', '#2e7d32'] : ['Reject partner ', '✖ Yes, reject', '#b71c1c'];
+      function pcall(confirm) {
+        return fetch(ITAFUNDI.ENDPOINT + '?action=partnerapprove&p=' + encodeURIComponent(pid) + '&k=' + encodeURIComponent(c) + '&do=' + pact + (confirm ? '&confirm=1' : ''))
+          .then(function (r) { return r.json(); });
+      }
+      pcall(false).then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        var now = d.status === 'YES' ? '<p class="hint">Currently: <b>approved</b> (code ' + esc(d.code) + ')</p>' : (d.status === 'REJECTED' ? '<p class="hint">Currently: <b>rejected</b></p>' : '');
+        view.innerHTML = '<h2>' + PA[0] + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '<br>' + esc(d.contact) + '</p>' + now +
+          '<button type="button" class="btn" id="go" style="width:100%;background:' + PA[2] + ';border-color:' + PA[2] + '">' + PA[1] + '</button>';
+        document.getElementById('go').addEventListener('click', function () {
+          this.disabled = true; this.textContent = 'Please wait…';
+          pcall(true).then(function (r) {
+            if (!r.ok) { fail(r.error); return; }
+            if (r.done === 'approved') {
+              view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
+                (r.already ? '<p>This partner was already approved (code <b>' + esc(r.code) + '</b>).</p>'
+                  : '<p>Partner code: <b>' + esc(r.code) + '</b>. ' + (r.emailed ? 'We emailed them their login and fundi sign-up link.' : '<b>The email could not be sent.</b> Please send them the details on WhatsApp.') + '</p>' +
+                    '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>');
+            } else {
+              view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They cannot log in. You can change this later in the Partners tab.</p>';
+            }
+          }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+        });
+      }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    }
   })();
   </script>
 </body>
