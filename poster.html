@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop poster — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .poster-wrap { max-width: 620px; margin: 0 auto; padding: 24px 16px 40px; }
+    .poster-wrap img { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 6px 24px rgba(30,42,58,.18); background: #fff; }
+    .poster-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .poster-btns .btn { width: 100%; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body > *:not(.print-only) { display: none !important; }
+      .print-only { display: block !important; }
+      .print-only img { width: 210mm; height: 297mm; display: block; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Your shop poster</h1><p>Print it and put it where fundis can see it. Fundis who scan your QR code are registered under your shop.</p></div></section>
+  <main class="poster-wrap">
+    <div id="msg" class="msg info" style="display:block">Making your poster…</div>
+    <div class="poster-btns" id="btns" hidden>
+      <a class="btn" id="dl" download="CallFundi-poster.png">⬇ Download image</a>
+      <button class="btn dark" id="print" type="button">🖨 Print / Save PDF</button>
+    </div>
+    <img id="out" alt="Your CallFundi shop poster" hidden />
+    <p class="hint" style="margin-top:14px">Best printed in colour on A4 or A3. The image is also good for WhatsApp, but fundis cannot scan a QR code on their own screen, so send your sign-up link with it.</p>
+    <p class="hint" id="linkline"></p>
+  </main>
+  <div class="print-only"><img id="printImg" alt="" /></div>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script src="qrcode.js"></script>
+  <script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var code = String(q.get('org') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var msg = document.getElementById('msg');
+    function fail(t) { msg.className = 'msg err'; msg.textContent = t; }
+    if (!code) { fail('This link has no partner code. Open the poster from your partner dashboard.'); return; }
+    var link = 'https://callfundi.co.ke/join.html?org=' + code;
+    document.getElementById('linkline').innerHTML = 'Your fundi sign-up link: <b>' + link + '</b>';
+
+    var W = 1654, H = 2339;                                     // A4 at 200 dpi
+    var C = { o: '#F28C28', od: '#D9731A', n: '#1E2A3A', soft: '#FFF6EC', g: '#5f6670', brown: '#A9552A', line: '#eadfce' };
+    function img(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+    function font(w, s, fam) { return w + ' ' + s + 'px ' + (fam || 'Poppins, Arial, sans-serif'); }
+    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function fit(text, max, w, start, fam) { var s = start; ctx.font = font(w, s, fam); while (ctx.measureText(text).width > max && s > 20) { s -= 2; ctx.font = font(w, s, fam); } return s; }
+    function wrap(text, x, y, max, lh) {
+      var words = String(text).split(' '), line = '', lines = [];
+      words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > max && line) { lines.push(line); line = wd; } else line = t; });
+      if (line) lines.push(line);
+      lines.forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
+      return lines.length;
+    }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+
+    var nameP = fetch(ITAFUNDI.ENDPOINT + '?action=partnername&code=' + encodeURIComponent(code)).then(function (r) { return r.json(); });
+    var fontsP = document.fonts ? Promise.all(['900 80px Poppins', '800 80px Poppins', '700 40px Inter', '600 40px Inter', '400 40px Inter']
+      .map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    Promise.all([nameP, fontsP, img('logo.svg'), img('nh-mark.png')]).then(function (res) {
+      var p = res[0], cf = res[2], nh = res[3];
+      if (!p || !p.ok || !p.name) { fail('We could not find an active partner with code ' + code + '. Please check the link or contact CallFundi.'); return; }
+      draw(p.name, cf, nh);
+      var url = cv.toDataURL('image/png'), out = document.getElementById('out');
+      out.src = url; out.hidden = false; document.getElementById('printImg').src = url;
+      var dl = document.getElementById('dl'); dl.href = url; dl.download = 'CallFundi-poster-' + code + '.png';
+      document.getElementById('btns').hidden = false; msg.hidden = true; msg.style.display = 'none';
+      document.getElementById('print').addEventListener('click', function () { window.print(); });
+    }).catch(function () { fail('Could not make the poster. Please check your internet and try again.'); });
+
+    function draw(shop, cf, nh) {
+      var M = 110;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      // ---- navy top band with slanted bottom ----
+      ctx.fillStyle = C.n; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 800); ctx.lineTo(0, 860); ctx.closePath(); ctx.fill();
+      ctx.drawImage(cf, M, 90, 150, 150);
+      ctx.fillStyle = '#fff'; ctx.font = font(800, 118); ctx.textBaseline = 'middle';
+      ctx.fillText('Call', M + 185, 168); var cw = ctx.measureText('Call').width; ctx.fillStyle = C.o; ctx.fillText('Fundi', M + 185 + cw, 168);
+      // NyumbHUTni box
+      var bw = 560, bx = W - M - bw; ctx.fillStyle = '#fff'; rr(bx, 80, bw, 175, 26); ctx.fill();
+      var nhH = 145, nhW = nh.width * nhH / nh.height; ctx.drawImage(nh, bx + 26, 95, nhW, nhH);
+      ctx.fillStyle = C.g; ctx.font = font(600, 26, 'Inter, Arial, sans-serif'); ctx.fillText('A digital product by', bx + 50 + nhW, 140);
+      ctx.fillStyle = C.brown; ctx.font = font('bold', fit('NyumbHUTni Kenya', bw - nhW - 80, 'bold', 42, 'Georgia, "Times New Roman", serif'), 'Georgia, "Times New Roman", serif');
+      ctx.fillText('NyumbHUTni Kenya', bx + 50 + nhW, 190);
+      // pill
+      ctx.font = font(800, 34, 'Inter, Arial, sans-serif'); var pill = 'FUNDIS: REGISTER FREE';
+      var pw = ctx.measureText(pill).width + 90; ctx.fillStyle = C.o; rr(M, 300, pw, 74, 37); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(pill, M + 45, 338);
+      // headline
+      ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.font = font(900, 112); ctx.fillText('Get more jobs', M, 510);
+      ctx.fillStyle = C.o; ctx.fillText('near you.', M, 625);
+      ctx.fillStyle = '#dfe5ec'; ctx.font = font(400, 40, 'Inter, Arial, sans-serif');
+      wrap('Clients in your area choose you on CallFundi. You call them and agree your price.', M, 705, W - 2 * M, 56);
+
+      // ---- shop name ----
+      ctx.fillStyle = C.od; ctx.font = font(800, 34, 'Inter, Arial, sans-serif'); ctx.fillText('REGISTER HERE AT', M, 950);
+      ctx.fillStyle = C.n; var s = fit(shop, W - 2 * M, 900, 120); ctx.font = font(900, s); ctx.fillText(shop, M, 950 + s + 6);
+      var y0 = 950 + s + 60;
+
+      // ---- QR + benefits ----
+      var qr = qrcode(0, 'M'); qr.addData('https://callfundi.co.ke/join.html?org=' + code); qr.make();
+      var n = qr.getModuleCount(), qs = 560, cell = Math.floor(qs / (n + 2)), qx = M, qy = y0;
+      var boxS = cell * (n + 2) + 40;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = C.o; ctx.lineWidth = 8; rr(qx, qy, boxS, boxS, 30); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#000';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(qx + 20 + (c + 1) * cell, qy + 20 + (r + 1) * cell, cell, cell);
+      ctx.fillStyle = C.o; ctx.font = font(800, 46); ctx.textAlign = 'center';
+      ctx.fillText('Scan to register', qx + boxS / 2, qy + boxS + 70);
+      ctx.fillStyle = C.g; ctx.font = font(600, 28, 'Inter, Arial, sans-serif'); ctx.fillText('with your phone camera', qx + boxS / 2, qy + boxS + 112);
+      ctx.textAlign = 'left';
+
+      var bx2 = qx + boxS + 70, bw2 = W - M - bx2, by = qy + 20;
+      var items = [['Registration is always free.', ''], ['2 free jobs', 'when you join.'], ['See the job first.', 'Pay only KES 30 if you accept it.'],
+        ['No cut from your price.', 'What the client pays is yours.'], ['Get verified badges', 'and win more clients.']];
+      items.forEach(function (it) {
+        ctx.fillStyle = C.o; ctx.beginPath(); ctx.arc(bx2 + 26, by + 6, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(bx2 + 14, by + 7); ctx.lineTo(bx2 + 23, by + 16); ctx.lineTo(bx2 + 39, by - 3); ctx.stroke();
+        ctx.fillStyle = C.n; ctx.font = font(800, 38, 'Inter, Arial, sans-serif'); ctx.textBaseline = 'middle';
+        var lines = wrap(it[0], bx2 + 72, by + 6, bw2 - 72, 48);
+        var yy = by + 6 + lines * 48;
+        if (it[1]) { ctx.fillStyle = C.g; ctx.font = font(400, 34, 'Inter, Arial, sans-serif'); lines = wrap(it[1], bx2 + 72, yy, bw2 - 72, 44); yy += lines * 44; }
+        ctx.textBaseline = 'alphabetic';
+        by = yy + 36;
+      });
+
+      // ---- trades strip ----
+      var ty = Math.max(qy + boxS + 150, by + 10);
+      ctx.fillStyle = C.soft; rr(M, ty, W - 2 * M, 190, 26); ctx.fill();
+      ctx.fillStyle = C.od; ctx.font = font(800, 28, 'Inter, Arial, sans-serif'); ctx.fillText('ALL TRADES WELCOME', M + 40, ty + 58);
+      ctx.fillStyle = C.n; ctx.font = font(600, 32, 'Inter, Arial, sans-serif');
+      wrap('Plumbing · Sanitation · Water tanks · Electrical · Solar · Masonry · Roofing · Carpentry · Ceilings · Tiling · Painting · Welding · Fencing · Cabro · Handyman',
+        M + 40, ty + 108, W - 2 * M - 80, 44);
+
+      // ---- footer ----
+      var fh = 200; ctx.fillStyle = C.o; ctx.fillRect(0, H - fh, W, fh);
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.font = font(900, 72); ctx.fillText('callfundi.co.ke', M, H - fh / 2 - 10);
+      ctx.textAlign = 'right'; ctx.font = font(600, 28, 'Inter, Arial, sans-serif'); ctx.fillText('Help? WhatsApp / Call', W - M, H - fh / 2 - 34);
+      ctx.font = font(900, 52); ctx.fillText('0702 468 500', W - M, H - fh / 2 + 22);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = font(600, 24, 'Inter, Arial, sans-serif'); ctx.fillText('Partner code ' + code, M, H - 26);
+    }
+  })();
+  </script>
+</body>
+</html>

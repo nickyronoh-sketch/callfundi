@@ -106,7 +106,8 @@
     $('updated').textContent = 'Updated ' + data.updated;
     var base = location.origin + location.pathname.replace(/partner\.html$/, '');
     $('links').innerHTML = '<b>Your partner code: ' + esc(p.code) + '</b><br>Your bulk-upload template already includes this code, so you don’t need to type it.<br><br><b>Your links</b><br>Artisan sign-up: <code>' + esc(base + 'join.html?org=' + p.code) + '</code><br>' +
-      'Programme requests (optional): <code>' + esc(base + 'request.html?org=' + p.code) + '</code>';
+      'Programme requests (optional): <code>' + esc(base + 'request.html?org=' + p.code) + '</code>' +
+      (data.admin ? '' : '<br><br><a class="btn sm" href="poster.html?org=' + encodeURIComponent(p.code) + '" target="_blank" rel="noopener">🖨 Get your shop poster (with your QR code)</a>');
     var done = j.filter(function (x) { return String(x.status).toUpperCase() === 'DONE'; }).length;
     var ratings = j.map(function (x) { return Number(x.rating); }).filter(function (n) { return n > 0; });
     var avg = ratings.length ? (ratings.reduce(function (a, b) { return a + b; }, 0) / ratings.length).toFixed(1) : '–';
