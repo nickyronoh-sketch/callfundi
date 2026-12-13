@@ -111,7 +111,9 @@
     var ratings = j.map(function (x) { return Number(x.rating); }).filter(function (n) { return n > 0; });
     var avg = ratings.length ? (ratings.reduce(function (a, b) { return a + b; }, 0) / ratings.length).toFixed(1) : '–';
     var ver = f.filter(function (x) { return String(x.verified).toUpperCase() === 'YES'; }).length;
-    $('kpis').innerHTML = [[f.length, 'Artisans registered'], [ver, 'Verified artisans'], [j.length, 'Jobs'], [done, 'Jobs completed'], [avg, 'Average rating']]
+    var kp = [[f.length, 'Artisans registered'], [ver, 'Verified artisans'], [j.length, 'Jobs'], [done, 'Jobs completed'], [avg, 'Average rating']];
+    if (p.shopCard) kp.push([p.shopShown, 'Clients shown your shop']);
+    $('kpis').innerHTML = kp
       .map(function (k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
     bars($('byStatus'), count(j, 'status'), ['NEW', 'FUNDI ASSIGNED', 'CONTACTED', 'DONE', 'CANCELLED']);
     bars($('byTrade'), count(j, 'trade'));

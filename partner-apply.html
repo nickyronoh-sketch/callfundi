@@ -19,7 +19,7 @@
 <body>
   <header id="site-header"></header>
 
-  <section class="page-head"><div class="container"><h1>Create a partner account</h1><p>For NGOs, CBOs, county programmes and companies running plumbing, sanitation (SATO) or solar programmes. Onboard your artisans, connect them to jobs, and track results on your own dashboard.</p></div></section>
+  <section class="page-head"><div class="container"><h1>Create a partner account</h1><p>For hardware shops, NGOs, CBOs, county programmes and companies working with fundis. Register your fundis, connect them to jobs, and track results on your own dashboard.</p></div></section>
   <main class="form-wrap">
     <div class="msg info" style="display:block;margin-bottom:18px"><b>What you get:</b> your own artisan sign-up link · a private dashboard with your artisans and their jobs · downloadable artisan database. Customer details stay private and are never shared. <br>Already have an account? <a href="partner.html">Log in</a>.</div>
     <form class="form" data-kind="partner" novalidate>
@@ -27,13 +27,23 @@
         <legend>Your organisation</legend>
         <label><span>Organisation name <span class="req">*</span></span><input name="orgname" required maxlength="100" /></label>
         <label>Type of organisation
-          <select name="orgtype"><option>NGO</option><option>CBO / community group</option><option>Faith-based organisation</option><option>County / government programme</option><option>Company / CSR programme</option><option>Cooperative / Sacco</option><option>Other</option></select></label>
+          <select name="orgtype" id="orgtype"><option>Hardware shop</option><option>NGO</option><option>CBO / community group</option><option>Faith-based organisation</option><option>County / government programme</option><option>Company / CSR programme</option><option>Cooperative / Sacco</option><option>Other</option></select></label>
         <div class="row2">
           <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
           <label><span>Programme area <span class="req">*</span></span><input name="town" required maxlength="120" placeholder="e.g. Langata, Kibra, Embakasi" /></label>
         </div>
         <div><b>Which trades does your programme cover?</b> <span class="hint">Choose all that apply.</span>
           <div class="chips" data-trades="chips" style="margin-top:8px"></div></div>
+        <div id="shopBox" class="shop-box">
+          <b>🛒 Your shop card</b>
+          <p class="hint" style="margin:4px 0 10px">When a fundi you registered accepts a job, the client sees your shop as the place to buy materials. It is free advertising in your area.</p>
+          <div class="row2">
+            <label><span>Shop location (shown to clients)</span><input name="shop_location" maxlength="120" placeholder="e.g. Silibwet market, opposite the stage" /></label>
+            <label><span>Shop phone (shown to clients)</span><input name="shop_phone" type="tel" placeholder="07........" /></label>
+          </div>
+          <label class="consent" style="margin-top:8px"><input type="checkbox" name="shop_card" value="yes" checked />
+            <span>Show our shop name, location and phone to clients of fundis we register.</span></label>
+        </div>
         <label>About your programme<span class="hint">e.g. "SATO installation for 500 households", "Solar for schools".</span>
           <textarea name="about" maxlength="600"></textarea></label>
         <label>How many artisans do you expect to onboard?
@@ -66,5 +76,12 @@
   </main>
   <footer id="site-footer"></footer>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var t = document.getElementById('orgtype'), box = document.getElementById('shopBox');
+      function sync() { var on = t.value === 'Hardware shop'; box.hidden = !on; box.querySelector('[name=shop_card]').checked = on; }
+      t.addEventListener('change', sync); sync();
+    })();
+  </script>
 </body>
 </html>

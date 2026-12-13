@@ -62,6 +62,12 @@
           ? '<div class="contact-box"><b>' + first + ' will call you soon on your number</b><div class="ph">' + esc(d.myPhone) + '</div>' +
             '<p style="margin:0">Please keep your phone close and answer calls from new numbers.</p></div>'
           : '<p>Thank you. Agree the price with ' + first + ' before work starts.</p>');
+      if (d.shop) html += '<div class="shop-card"><div class="shop-ico">🛒</div><div><small>Need materials for this job?</small>' +
+        '<b>' + esc(d.shop.name) + '</b><span>' + esc(d.shop.location) + (d.shop.county ? ', ' + esc(d.shop.county) : '') + '</span>' +
+        '<span class="hint">' + first + ' is registered through this shop.</span>' +
+        (d.shop.phone ? '<div class="shop-btns"><a class="btn" href="tel:' + esc(d.shop.phone) + '">📞 Call ' + esc(d.shop.phone) + '</a>' +
+          '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(d.shop.wa) + '?text=' + encodeURIComponent('Hello ' + d.shop.name + ', I found you on CallFundi. I need materials for a ' + d.trade + ' job.') + '">WhatsApp</a></div>' : '') +
+        '</div></div>';
       if (d.askConfirm) html += '<div class="ask"><p><b>Has ' + esc(d.fundiName.split(' ')[0]) + ' contacted you?</b></p>' +
         '<div class="row2b"><button type="button" class="btn" data-confirm="yes">Yes</button><button type="button" class="btn dark" data-confirm="no">No</button></div></div>';
     } else if (st === 'DECLINED' || st === 'NO CONTACT') {
