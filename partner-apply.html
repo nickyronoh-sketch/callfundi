@@ -32,7 +32,7 @@
           <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
           <label><span>Programme area <span class="req">*</span></span><input name="town" required maxlength="120" placeholder="e.g. Langata, Kibra, Embakasi" /></label>
         </div>
-        <div><b>Which trades does your programme cover?</b> <span class="hint">Choose all that apply.</span>
+        <div><b id="tradesQ">Which trades does your programme cover?</b> <span class="hint" id="tradesHint">Choose all that apply.</span>
           <div class="chips" data-trades="chips" style="margin-top:8px"></div></div>
         <div id="shopBox" class="shop-box">
           <b>🛒 Your shop card</b>
@@ -79,7 +79,11 @@
   <script>
     (function () {
       var t = document.getElementById('orgtype'), box = document.getElementById('shopBox');
-      function sync() { var on = t.value === 'Hardware shop'; box.hidden = !on; box.querySelector('[name=shop_card]').checked = on; }
+      function sync() {
+        var on = t.value === 'Hardware shop'; box.hidden = !on; box.querySelector('[name=shop_card]').checked = on;
+        document.getElementById('tradesQ').textContent = on ? 'What materials do you sell?' : 'Which trades does your programme cover?';
+        document.getElementById('tradesHint').textContent = on ? 'Tick the trades you sell materials for. Your shop card is shown only for those jobs. Leave all empty if you sell for every trade.' : 'Choose all that apply.';
+      }
       t.addEventListener('change', sync); sync();
     })();
   </script>
