@@ -1,15 +1,95 @@
 {
   "name": "CallFundi — Find a trusted fundi",
   "short_name": "CallFundi",
-  "description": "Request a trusted fundi near you for your home, business or farm.",
+  "description": "Find a trusted, verified fundi near you in Kenya for building, renovation and repairs: plumbers, electricians, masons, roofers and more. Fundis register free and get jobs near them.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1E2A3A",
   "theme_color": "#1E2A3A",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "lang": "en-KE",
+  "dir": "ltr",
+  "orientation": "portrait",
+  "categories": [
+    "business",
+    "lifestyle",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Request a fundi",
+      "short_name": "Request",
+      "url": "./request.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Join as a fundi",
+      "short_name": "Join",
+      "url": "./join.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Fundi login",
+      "short_name": "Fundi",
+      "url": "./fundi.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screens/home.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Request a trusted fundi"
+    },
+    {
+      "src": "screens/request.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Tell us the type of work"
+    },
+    {
+      "src": "screens/track.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Your fundi calls you"
+    }
   ]
 }
