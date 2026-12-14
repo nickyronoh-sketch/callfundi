@@ -71,21 +71,21 @@
   ],
   "screenshots": [
     {
-      "src": "screens/home.jpg",
+      "src": "home.jpg",
       "sizes": "540x960",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Request a trusted fundi"
     },
     {
-      "src": "screens/request.jpg",
+      "src": "request.jpg",
       "sizes": "540x960",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Tell us the type of work"
     },
     {
-      "src": "screens/track.jpg",
+      "src": "track.jpg",
       "sizes": "540x960",
       "type": "image/jpeg",
       "form_factor": "narrow",
