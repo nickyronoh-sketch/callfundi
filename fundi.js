@@ -57,10 +57,11 @@
         '<div class="meta">' + esc([x.town, x.ward, x.subcounty, x.county].filter(Boolean).join(', ')) + (x.place ? ' · ' + esc(x.place) : '') + (x.when ? ' · ' + esc(x.when) : '') +
         ' · Requested ' + esc(x.date) + (x.completed ? ' · Completed ' + esc(x.completed) : '') + (x.rating ? ' · Rating ' + esc(x.rating) + '/5' : '') + '</div>' + cust + '</div>';
     }).join('') : '<p class="note" style="margin:0">No jobs yet. When we match you with a customer, the job will show here.</p>';
-    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Main ward', f.ward], ['Other wards', f.otherWards],
+    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Main ward', f.ward], ['Other wards', f.otherWards], ['Email', f.email],
       ['Areas (earlier sign-up)', f.otherWards ? '' : f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID verified', f.idChecked === 'YES' ? 'YES ✔' : 'Not yet'], ['Skills verified', f.skills === 'YES' ? 'YES ★' : 'Not yet'],
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+    $('emailCard').hidden = !!f.email;
     renderVerify();
   }
 
@@ -140,6 +141,19 @@
     var files = [].slice.call(this.files, 0, 4); this.value = ''; if (!files.length) return;
     Promise.all(files.map(function (fl) { return shrink(fl, 1200, 0.75); }))
       .then(function (ims) { sendUpload({ type: 'work', images: ims }, files.length > 1 ? 'your photos' : 'your photo'); }, function () { upMsg('err', 'Could not read these photos.'); });
+  });
+
+  // ---- Add my email (for "Forgot password?") ----
+  $('saveEmail').addEventListener('click', function () {
+    var e = $('myEmail').value.trim(), m = $('emailMsg'), btn = this;
+    var show = function (t, h) { m.className = 'msg ' + t; m.style.display = 'block'; m.innerHTML = h; };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { show('err', 'Please check your email address.'); return; }
+    btn.disabled = true; show('info', 'Saving…');
+    api({ kind: 'femail', session: data._session, email: e }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { if (res.expired) { setSession(null); showForm('login'); msg('err', esc(res.error)); return; } show('err', esc(res.error)); return; }
+      data.fundi.email = res.email; render();
+    }).catch(function () { btn.disabled = false; show('err', 'Could not connect. Please try again.'); });
   });
 
   // ---- Edit my wards (Ward 2 and Ward 3; the main ward stays) ----

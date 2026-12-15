@@ -76,11 +76,11 @@
         <p style="margin:12px 0 0;font-size:.92rem"><a href="#" id="toForgot">Forgot password?</a></p>
       </form>
       <form id="forgotForm" hidden>
-        <p style="margin-top:0">Enter your phone number. If you gave us an email address, we will email you a link to set a new password. If not, WhatsApp us and we will send you the link.</p>
+        <p style="margin-top:0">Enter your phone number. We will email a link to set a new password to the email address on your account (check your inbox and Spam).</p>
         <label for="fphone"><b>Phone number</b></label>
         <input id="fphone" type="tel" required placeholder="07........" />
         <button class="btn" type="submit" style="width:100%">Send reset link</button>
-        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" class="toLogin">Back to login</a> · <a href="https://wa.me/254702468500?text=Hi%20CallFundi%2C%20I%20need%20a%20link%20to%20set%20my%20fundi%20password" target="_blank" rel="noopener">WhatsApp us</a></p>
+        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" class="toLogin">Back to login</a></p>
       </form>
       <form id="resetForm" hidden>
         <h2 style="font-size:1.15rem;margin-top:0">Set your password</h2>
@@ -104,6 +104,12 @@
       <div class="card" style="margin-bottom:18px">
         <h2>Your jobs</h2>
         <div id="jobs"></div>
+      </div>
+      <div class="card email-card" id="emailCard" hidden>
+        <h2>Add your email</h2>
+        <p class="note" style="margin:-6px 0 12px">So you can reset your password yourself if you forget it. Use the Gmail on your phone.</p>
+        <div class="email-row"><input id="myEmail" type="email" placeholder="yourname@gmail.com" autocomplete="email"><button type="button" class="btn" id="saveEmail">Save</button></div>
+        <div id="emailMsg" class="msg"></div>
       </div>
       <div class="card verify" id="verifyCard">
         <h2>Your photo and badges</h2>

@@ -314,3 +314,8 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .wards-edit label { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
 .wards-edit select { width: 100%; padding: 10px 12px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; background: #fff; }
 .wards-edit .wg-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+
+/* Fundi dashboard: add email */
+.email-card { border: 1.5px solid var(--orange); background: var(--soft); }
+.email-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.email-row input { flex: 1 1 220px; padding: 12px 14px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; }
