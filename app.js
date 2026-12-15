@@ -166,6 +166,8 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     if (extra) { var e = document.createElement('option'); e.value = extra; e.textContent = extra; sel.appendChild(e); }
     sel.disabled = !items.length;
   }
+  // County / ward boxes are not an ID document: stop browsers offering to "save a driving licence" from them
+  document.querySelectorAll('select[data-counties], select[data-subcounty], select[data-ward], select[name="experience"], select[name="tools"]').forEach(function (x) { x.setAttribute('autocomplete', 'off'); });
   if (typeof KENYA_LOC !== 'undefined') {
     // Each location group (a [data-loc] box, or the whole form) has its own County → Sub-county → Ward
     document.querySelectorAll('select[data-counties]').forEach(function (c) {
