@@ -319,3 +319,17 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .email-card { border: 1.5px solid var(--orange); background: var(--soft); }
 .email-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .email-row input { flex: 1 1 220px; padding: 12px 14px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; }
+
+/* Fake-request protection */
+.sigs { margin: 4px 0 10px; }
+.sig { display: inline-block; font-size: .85rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.sig.good { background: #e6f4ea; color: #1b5e20; }
+.sig.new { background: #eef1f5; color: var(--navy); }
+.report-box { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.report-box summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.report-box select, .report-box input { width: 100%; padding: 10px 12px; border: 1.5px solid #d6d0c9; border-radius: 10px; font: inherit; margin-top: 4px; }
+.fake-warn { background: #fff4e5; border-left: 4px solid var(--orange); padding: 10px 12px; border-radius: 8px; margin: 0 0 12px; }
+
+/* Basic-phone fundis */
+.basic-opt { background: #fff4e5; border-radius: 10px; padding: 10px 12px; }
+.lead-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

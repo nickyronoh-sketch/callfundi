@@ -57,7 +57,9 @@
             view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
               '<p>They can now be chosen by clients.' + (r.credits ? ' They have ' + r.credits + ' free job lead' + (r.credits > 1 ? 's' : '') + '.' : '') + '</p>' +
               '<p><b>Next:</b> send the welcome message. It asks for a face photo and their ID for the "ID verified" badge.</p>' +
+              (r.basic ? '<p class="msg info" style="display:block"><b>Basic phone (no smartphone):</b> send the welcome by SMS.</p>' : '') +
               '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send welcome on WhatsApp</a>' +
+              (r.sms ? '<a class="btn dark" style="width:100%;margin-top:10px" href="' + esc(r.sms) + '" target="_blank" rel="noopener">Send welcome by SMS (no WhatsApp)</a>' : '') +
               '<p class="hint" style="margin-top:12px">When you have checked their ID, set "ID checked?" to YES in the Fundis tab.</p>';
           } else {
             view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They will not be shown to clients. You can change this later in the Fundis tab.</p>';

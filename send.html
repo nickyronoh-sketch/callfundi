@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Send message — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .send-wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+    .send-wrap textarea { width: 100%; min-height: 170px; padding: 12px 14px; border: 1.5px solid #d6d0c9; border-radius: 12px; font: inherit; font-size: 1rem; line-height: 1.45; }
+    .send-btns { display: grid; gap: 10px; margin-top: 14px; }
+    .send-btns .btn { width: 100%; }
+    .send-to { font-size: 1.4rem; font-weight: 800; font-family: Poppins, Arial, sans-serif; margin: 4px 0 12px; }
+    .count { font-size: .85rem; color: var(--grey); text-align: right; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Send by SMS</h1><p>For fundis without WhatsApp or a smartphone.</p></div></section>
+  <main class="send-wrap">
+    <div id="view" class="lead-card">
+      <p class="hint" style="margin:0">Send to</p>
+      <div class="send-to" id="to">–</div>
+      <label for="msg"><b>Message</b> <span class="hint">(you can edit it before sending)</span></label>
+      <textarea id="msg"></textarea>
+      <div class="count" id="count"></div>
+      <div class="send-btns">
+        <a class="btn" id="sms" href="#">📱 Open SMS app with this message</a>
+        <button type="button" class="btn dark" id="copy">📋 Copy message</button>
+        <a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">WhatsApp instead</a>
+      </div>
+      <p id="done" class="msg ok"></p>
+      <p class="hint" style="margin-top:14px">If the SMS app does not open (for example on a computer), tap <b>Copy message</b> and paste it into an SMS on your phone.</p>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var to = String(q.get('to') || '').replace(/[^\d+]/g, ''), text = q.get('m') || '';
+    var intl = to.replace(/^\+/, ''), local = intl.replace(/^254/, '0');
+    var $ = function (id) { return document.getElementById(id); };
+    $('to').textContent = local ? local.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3') : 'No number given';
+    $('msg').value = text;
+    function sync() {
+      var t = $('msg').value, n = t.length, parts = n <= 160 ? 1 : Math.ceil(n / 153);
+      $('count').textContent = n + ' characters · ' + parts + ' SMS';
+      $('sms').href = 'sms:' + (intl ? '+' + intl : '') + '?&body=' + encodeURIComponent(t);
+      $('wa').href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(t);
+    }
+    $('msg').addEventListener('input', sync); sync();
+    function done(t) { var d = $('done'); d.style.display = 'block'; d.textContent = t; }
+    $('copy').addEventListener('click', function () {
+      var t = $('msg').value;
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject())
+        .then(function () { done('✔ Copied. Open your SMS app, paste it and send to ' + local + '.'); })
+        .catch(function () { $('msg').select(); document.execCommand('copy'); done('✔ Copied. Open your SMS app, paste it and send to ' + local + '.'); });
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -76,12 +76,16 @@
       </fieldset>
       <fieldset>
         <legend>Login details</legend>
+        <label class="consent basic-opt"><input type="checkbox" name="basic" value="yes" id="basicPh" />
+          <span><b>This fundi has no smartphone</b> (basic phone). Tick this if you are registering for someone else on your phone. Enter <b>their</b> phone number above. We will send them jobs by SMS, so no password or email is needed.</span></label>
+        <div id="loginBits">
         <p class="hint" style="margin:0">You will log in with your phone number and this password to see your status and your jobs.</p>
         <div class="row2">
           <label><span>Create password <span class="req">*</span></span><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
           <label><span>Confirm password <span class="req">*</span></span><input name="password2" type="password" required minlength="8" autocomplete="new-password" /></label>
         </div>
         <label><span>Email <span class="req">*</span></span><span class="hint">Use the Gmail on your phone (Settings → Google). We only use it to send you a link if you forget your password.</span><input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="yourname@gmail.com" /></label>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Reference</legend>
@@ -103,5 +107,15 @@
   <footer id="site-footer"></footer>
   <script src="kenya-locations.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var cb = document.getElementById('basicPh'), box = document.getElementById('loginBits');
+      function sync() {
+        box.hidden = cb.checked;
+        box.querySelectorAll('input').forEach(function (i) { i.required = !cb.checked; if (cb.checked) i.value = ''; });
+      }
+      cb.addEventListener('change', sync); sync();
+    })();
+  </script>
 </body>
 </html>

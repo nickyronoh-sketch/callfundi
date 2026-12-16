@@ -133,7 +133,10 @@
       return '<div class="lead-item"><div><b>' + esc(x.fundi) + '</b> · ' + esc(x.trade) + ' · ' + esc(x.area) +
         '<div class="note" style="margin:2px 0 0">Ref ' + esc(x.ref) + ' · client ' + esc(x.client) + ' · ' + esc(x.date) +
         (x.sent ? ' · already sent by ' + esc(x.sent) : '') + '</div></div>' +
-        (x.whatsapp ? '<a class="btn sm wa" href="' + esc(x.whatsapp) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : '') + '</div>';
+        '<div class="lead-btns">' + (x.basic ? '<span class="badge reg">Basic phone</span>' : '') +
+        (x.whatsapp ? '<a class="btn sm wa" href="' + esc(x.whatsapp) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : '') +
+        (x.sms ? '<a class="btn sm dark" href="' + esc(x.sms) + '" target="_blank" rel="noopener">Send by SMS</a>' : '') +
+        (x.basic && x.job ? '<a class="btn sm ghost" href="' + esc(x.job) + '" target="_blank" rel="noopener">Accept for fundi</a>' : '') + '</div></div>';
     }).join('') : '<p class="note" style="margin:0">No jobs waiting. New ones appear here when a client chooses a fundi.</p>';
   }
 

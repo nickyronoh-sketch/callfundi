@@ -356,10 +356,14 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       }
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
-      if (kind === 'join' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email || '').trim())) { show('err', 'Please enter your email address (the Gmail on your phone). We only use it if you forget your password.'); return; }
+      var basicPh = kind === 'join' && data.basic === 'yes';
+      if (kind === 'join' && !basicPh && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email || '').trim())) { show('err', 'Please enter your email address (the Gmail on your phone). We only use it if you forget your password.'); return; }
       if (kind === 'join') {
-        if (String(data.password || '').length < 8) { show('err', 'Password must be at least 8 characters.'); return; }
-        if (data.password !== data.password2) { show('err', 'The two passwords do not match.'); return; }
+        if (basicPh) { delete data.password; delete data.password2; }
+        else {
+          if (String(data.password || '').length < 8) { show('err', 'Password must be at least 8 characters.'); return; }
+          if (data.password !== data.password2) { show('err', 'The two passwords do not match.'); return; }
+        }
         delete data.password2;
         if (!ITAFUNDI.ENDPOINT) { show('err', 'Sign-up is not available right now. Please contact us on WhatsApp.'); return; }
         if (orgCode) data.joined = 'link';

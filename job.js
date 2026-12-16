@@ -34,7 +34,19 @@
         '<div class="contact-box"><b>' + esc(d.clientName) + '</b><div class="ph">' + esc(local) + '</div>' +
         (d.landmark ? '<p style="margin:-4px 0 10px">' + esc(d.landmark) + '</p>' : '') +
         '<div class="row"><a class="btn" href="tel:+' + esc(intl) + '">Call</a><a class="btn dark" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div></div>' +
-        details(d) + '<p class="hint">This job is also saved in your <a href="fundi.html">fundi dashboard</a>.</p>';
+        details(d) + '<p class="hint">This job is also saved in your <a href="fundi.html">fundi dashboard</a>.</p>' +
+        '<p style="margin-top:14px"><a class="btn ghost" target="_blank" rel="noopener" href="send.html?to=' + encodeURIComponent(String(d.fundiPhone || '').replace(/^0/, '254')) + '&m=' +
+          encodeURIComponent('CallFundi: job ' + d.ref + ' accepted. Call the client ' + (d.clientName || d.client) + ' on ' + local + (d.landmark ? ' (' + d.landmark + ', ' : ' (') + d.area + '). Work: ' + String(d.problem || '').slice(0, 80)) +
+          '">Send these client details to the fundi by SMS</a></p>' + reportBox(d);
+      bindReport();
+      return;
+    }
+    if (d.report) {                                                 // the fundi reported this client
+      stopPoll();
+      view.innerHTML = '<h2>Thank you for reporting</h2><p>You reported: <b>' + esc(d.report.split(' · ')[0]) + '</b>.</p>' +
+        (/credit returned|credit already returned/.test(d.report) ? '<p class="msg ok" style="display:block">✔ Your lead credit was given back. You can use it on your next job.</p>'
+          : '<p class="msg info" style="display:block">We will check this report and give your credit back if it is fair.</p>') +
+        '<p class="hint">Clients who are reported by several fundis are blocked from CallFundi.</p>';
       return;
     }
     if (d.status === 'FUNDI PAYING' && d.payment === 'PENDING') {
@@ -49,7 +61,9 @@
     }
     stopPoll();
     var credit = d.credits > 0;
-    view.innerHTML = test + '<h2>Hello ' + esc(d.fundi) + ', a client needs you</h2>' + details(d) +
+    var sig = d.clientContacted == null ? '' : d.clientContacted > 0 ? '<span class="sig good">✔ Client has used CallFundi before (' + d.clientContacted + ' job' + (d.clientContacted > 1 ? 's' : '') + ' where the fundi called)</span>'
+      : '<span class="sig new">New client: first request on CallFundi</span>';
+    view.innerHTML = test + '<h2>Hello ' + esc(d.fundi) + ', a client needs you</h2>' + (sig ? '<div class="sigs">' + sig + '</div>' : '') + details(d) +
       (d.payment === 'FAILED' ? '<p class="msg err" style="display:block">The last payment did not go through. You can try again.</p>' : '') +
       '<div class="accept-box">' +
       (credit
@@ -58,9 +72,32 @@
           '<label for="payPhone"><b>M-Pesa number</b></label><input id="payPhone" type="tel" value="' + esc(d.fundiPhone) + '" placeholder="07........">') +
       '<button type="button" class="btn" id="accept">' + (credit ? 'Accept job (use 1 credit)' : 'Accept job · Pay KES ' + d.fee) + '</button>' +
       '<button type="button" class="btn ghost" id="decline">I can’t take this job</button>' +
-      '<p class="hint" style="margin:8px 0 0">Please call the client soon after accepting. If the client confirms you never spoke, the fee comes back to you as a free lead credit.</p></div>';
+      '<p class="hint" style="margin:8px 0 0">Please call the client soon after accepting. If the client is not reachable or not serious, report it on this page and your credit comes back.</p></div>';
     document.getElementById('accept').addEventListener('click', accept);
     document.getElementById('decline').addEventListener('click', decline);
+  }
+  function reportBox(d) {
+    if (!d.canReport) return '';
+    return '<details class="report-box"><summary>Client not serious or not reachable?</summary>' +
+      '<p class="hint" style="margin:6px 0 10px">Tell us what happened. Your lead credit comes back, and clients reported by several fundis are blocked.</p>' +
+      '<label for="rWhy"><b>What happened?</b></label><select id="rWhy"><option value="">Choose…</option>' +
+      '<option value="unreachable">Number not reachable after several tries</option><option value="denied">Client says they did not request a fundi</option>' +
+      '<option value="testing">Client was just testing / not serious</option><option value="wrong">Wrong number or wrong person</option><option value="other">Other</option></select>' +
+      '<label for="rNote" style="margin-top:8px;display:block">More details (optional)</label><input id="rNote" maxlength="200" autocomplete="off">' +
+      '<button type="button" class="btn dark" id="rSend" style="margin-top:10px">Report client</button></details>';
+  }
+  function bindReport() {
+    var b = document.getElementById('rSend'); if (!b) return;
+    b.addEventListener('click', function () {
+      var why = document.getElementById('rWhy').value;
+      if (!why) { msg('err', 'Please choose what happened.'); return; }
+      if (!confirm('Report this client? Only do this if they were not reachable or not serious.')) return;
+      b.disabled = true; b.textContent = 'Please wait…';
+      api({ kind: 'report', t: t, reason: why, note: document.getElementById('rNote').value }).then(function (res) {
+        if (!res.ok) { b.disabled = false; b.textContent = 'Report client'; msg('err', res.error || 'Something went wrong.'); return; }
+        msgEl.className = 'msg'; data = res; render();
+      }).catch(function () { b.disabled = false; b.textContent = 'Report client'; msg('err', 'Could not connect. Please try again.'); });
+    });
   }
   function accept() {
     var b = document.getElementById('accept'), pp = document.getElementById('payPhone');
