@@ -22,6 +22,7 @@ var TRADES = [
   ['tanks', 'Water tanks & towers', '🛢️', 'Tank installation, tank stands and towers, gutters to tanks', 'water', []],
   ['electrical', 'Electrical wiring', '💡', 'House wiring, sockets, lights, faults and power connections', 'power', []],
   ['solar', 'Solar installation', '☀️', 'Solar panels, batteries, inverters, solar lights and pumps', 'power', []],
+  ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, fridges, cookers, washing machines, microwaves and other appliances', 'power', ['new']],
   ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
   ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
   ['plaster', 'Plastering & screeding', '🪣', 'Plaster on walls, floor screeds and cracks', 'structure', []],
@@ -353,6 +354,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         }
         data.town = list.join('; ');                               // summary of wards for the Areas column
       }
+      if (kind === 'request' && String(data.details || '').replace(/\s+/g, ' ').trim().length < 20) { show('err', 'Please describe the work in a little more detail (at least 20 letters), so the fundi knows what you need.'); return; }
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
       if (kind === 'join' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email || '').trim())) { show('err', 'Please enter your email address (the Gmail on your phone). We only use it if you forget your password.'); return; }
