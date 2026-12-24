@@ -20,6 +20,7 @@ var TRADES = [
   ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, pumps, water filters and dispensers', 'water', []],
   ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades', 'water', []],
   ['tanks', 'Water tanks & towers', '🛢️', 'Tank installation, tank stands and towers, gutters to tanks', 'water', []],
+  ['biogas', 'Biodigester & biogas installation', '♻️', 'Biodigester toilets, biogas plants, gas piping and cookers, repairs', 'water', []],
   ['electrical', 'Electrical wiring', '💡', 'House wiring, sockets, lights, faults and power connections', 'power', []],
   ['solar', 'Solar installation', '☀️', 'Solar panels, batteries, inverters, solar lights and pumps', 'power', []],
   ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, fridges, cookers, washing machines, microwaves and other appliances', 'power', ['new']],

@@ -333,3 +333,4 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 /* Basic-phone fundis */
 .basic-opt { background: #fff4e5; border-radius: 10px; padding: 10px 12px; }
 .lead-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fcard .biz { font-size: .9rem; font-weight: 700; color: var(--orange-dark, #c96a12); margin-top: 1px; }
