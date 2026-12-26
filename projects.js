@@ -56,6 +56,7 @@
       if (!d.budget) return show('err', 'Please choose a budget range. "Not sure yet" is fine.');
       if (!d.county) return show('err', 'Please choose the county where the project is.');
       if (!String(d.name || '').trim() || !String(d.phone || '').trim()) return show('err', 'Please enter your name and phone number.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) return show('err', 'Please enter a valid email address. We send your project link there.');
       if (d.consent !== 'yes') return show('err', 'Please tick the box to accept the terms.');
       if (d.ward && d.ward !== 'Not sure') d.town = [d.town, d.ward + ' ward'].filter(Boolean).join(', ');
       delete d.ward; d.kind = 'project';
@@ -65,7 +66,7 @@
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
         show('ok', '<b>Thank you! Your project has been sent (ref ' + esc(res.id) + ').</b><br>We will check it and put it on the Projects board, usually within a day. ' +
-          'Companies and professionals will then send you offers.<br><br><b>Save your private link</b> to follow your project:<br><a href="' + esc(res.link) + '">' + esc(res.link) + '</a>' +
+          'We have emailed you, and will email you again when it is live. Companies and professionals will then send you offers.<br><br><b>Save your private link</b> to follow your project:<br><a href="' + esc(res.link) + '">' + esc(res.link) + '</a>' +
           '<br><br><a class="btn" href="https://wa.me/?text=' + encodeURIComponent('My CallFundi project link: ' + res.link) + '" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">Save the link on WhatsApp</a>');
       }).catch(function (err) { btn.disabled = false; show('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please check your internet and try again.'); });
     });
