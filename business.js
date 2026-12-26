@@ -99,7 +99,13 @@
       : b.status === 'PENDING' ? '<div class="msg info" style="display:block;margin:0"><b>Waiting for approval.</b> We are checking your details' + (b.hasDocs ? '' : '. Tip: send us your registration certificate on WhatsApp (0702 468 500) to be approved faster') + '.</div>'
       : '<div class="msg err" style="display:block;margin:0">This account is not active. Please contact CallFundi on 0702 468 500.</div>';
     $('bCredits').textContent = b.credits;
-    $('bPrice').textContent = '1 credit = KES ' + data.creditPrice + '. Buying more credits by M-Pesa will be available when the project board opens.';
+    var pr = data.projects || [], SZ = { SMALL: 'Small · 2 credits', MEDIUM: 'Medium · 5 credits', LARGE: 'Large · 10 credits' };
+    $('bProjects').innerHTML = b.status !== 'APPROVED' ? '<p class="note" style="margin:0">Once you are approved, open projects in your categories and counties will show here.</p>'
+      : pr.length ? pr.map(function (p) {
+        return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(p.ref) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.category) + ' · ' + esc([p.town, p.county].filter(Boolean).join(', ')) +
+          ' · ' + esc(SZ[p.size] || '') + ' · offers until ' + esc(p.deadline) + '</span></a>';
+      }).join('') : '<p class="note" style="margin:0">No open projects in your categories and counties right now. We will show new ones here.</p>';
+    $('bPrice').textContent = '1 credit = KES ' + data.creditPrice + '. Buying more credits by M-Pesa will be available when online offers open.';
     $('bLedger').innerHTML = (data.ledger || []).length ? '<details style="margin-top:10px"><summary>Credit history</summary><table class="credit-table">' + data.ledger.map(function (x) {
       return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.reason) + '</td><td><b>' + (x.change > 0 ? '+' : '') + x.change + '</b></td></tr>';
     }).join('') + '</table></details>' : '';

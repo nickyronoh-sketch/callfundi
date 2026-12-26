@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Projects board — CallFundi</title>
+  <meta name="description" content="Open projects in Kenya: construction, boreholes, solar, biogas, WiFi and more. Verified companies and professionals can bid on CallFundi." />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Projects board</h1><p>Open projects from clients across Kenya. Approved companies and professionals can send offers.</p></div></section>
+  <main class="container" style="padding:24px 16px 48px">
+    <div class="board-filters">
+      <select id="fCat" aria-label="Category"></select>
+      <select id="fCounty" aria-label="County"><option value="">All counties</option></select>
+      <select id="fSize" aria-label="Size"><option value="">All sizes</option><option value="SMALL">Small (under KES 100k)</option><option value="MEDIUM">Medium (KES 100k – 1M)</option><option value="LARGE">Large (over KES 1M)</option></select>
+    </div>
+    <div id="board" class="board"><p class="match-note">Loading projects…</p></div>
+    <div class="panel" style="margin-top:24px;background:var(--soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+      <div style="flex:1 1 320px"><b>Have a project?</b> Post it free and get offers.<br><b>A company or professional?</b> Register to bid.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="post-project.html">Post a project</a><a class="btn dark" href="business-join.html">Register your business</a></div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script src="projects.js"></script>
+</body>
+</html>

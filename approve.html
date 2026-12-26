@@ -36,6 +36,8 @@
     if (pid && c) { partnerMode(); return; }
     var bid = q.get('b');
     if (bid && c) { bizMode(); return; }
+    var pjid = q.get('pj');
+    if (pjid && c) { projMode(); return; }
     if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }
     call(false).then(function (d) {
       if (!d.ok) { fail(d.error); return; }
@@ -69,6 +71,32 @@
         }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
       });
     }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    // ---- Projects (?pj=…) ----
+    function projMode() {
+      var pact = ['small', 'medium', 'large', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'medium';
+      var PA = pact === 'reject' ? ['Reject project ', '✖ Yes, reject', '#b71c1c'] : ['Approve as ' + pact + ' project: ', '✔ Yes, publish as ' + pact, '#2e7d32'];
+      function pcall(confirm) {
+        return fetch(ITAFUNDI.ENDPOINT + '?action=projapprove&pj=' + encodeURIComponent(pjid) + '&k=' + encodeURIComponent(c) + '&do=' + pact + (confirm ? '&confirm=1' : ''))
+          .then(function (r) { return r.json(); });
+      }
+      pcall(false).then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        view.innerHTML = '<h2>' + PA[0] + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' +
+          (d.status !== 'PENDING' ? '<p class="hint">Currently: <b>' + esc(d.status.toLowerCase()) + '</b></p>' : '') +
+          (pact !== 'reject' ? '<p class="hint">Bidders will use ' + ({ small: 2, medium: 5, large: 10 })[pact] + ' credits per offer.</p>' : '') +
+          '<button type="button" class="btn" id="go" style="width:100%;background:' + PA[2] + ';border-color:' + PA[2] + '">' + PA[1] + '</button>';
+        document.getElementById('go').addEventListener('click', function () {
+          this.disabled = true; this.textContent = 'Please wait…';
+          pcall(true).then(function (r) {
+            if (!r.ok) { fail(r.error); return; }
+            view.innerHTML = r.done === 'rejected'
+              ? '<h2 style="color:#b71c1c">✖ Project not published</h2><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell the client on WhatsApp</a>'
+              : '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is live</h2><p>Published as a <b>' + esc(String(r.size).toLowerCase()) + '</b> project. <a href="' + esc(r.public) + '" target="_blank" rel="noopener">See it on the board</a>.</p>' +
+                (r.whatsapp ? '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send the client their private link on WhatsApp</a>' : '');
+          }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+        });
+      }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    }
     // ---- Businesses and professionals (?b=…) ----
     function bizMode() {
       var bact = ['approve', 'approvelic', 'lic', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
