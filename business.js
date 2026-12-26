@@ -111,7 +111,8 @@
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
       return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +
-        ' · ' + (x.projectStatus === 'OPEN' ? 'open until ' + esc(x.deadline) + ' (you can edit)' : esc(String(x.projectStatus).toLowerCase())) + '</span></a>';
+        ' · ' + (x.status === 'CHOSEN' ? '<b style="color:#2e7d32">🎉 Chosen! Client: ' + esc(x.client.name) + ', ' + esc(x.client.phone) + '</b>' : x.status === 'NOT CHOSEN' ? 'client chose another offer' : x.status === 'REFUNDED' ? 'credits refunded' :
+          x.projectStatus === 'OPEN' ? 'open until ' + esc(x.deadline) + ' (you can edit)' : 'waiting for the client to choose') + '</span></a>';
     }).join('') : '<p class="note" style="margin:0">You have not sent any offers yet. Open a project below to send one.</p>';
     $('bLedger').innerHTML = (data.ledger || []).length ? '<details style="margin-top:10px"><summary>Credit history</summary><table class="credit-table">' + data.ledger.map(function (x) {
       return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.reason) + '</td><td><b>' + (x.change > 0 ? '+' : '') + x.change + '</b></td></tr>';

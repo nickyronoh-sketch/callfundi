@@ -164,7 +164,13 @@
       return;
     }
     if (!me.approved) { box.innerHTML = '<div class="msg info" style="display:block">Your business is waiting for approval. Once approved, you can send offers.</div>'; return; }
-    var b = me.bid, canEdit = me.open;
+    var b = me.bid, canEdit = me.open && !(b && b.status !== 'SENT');
+    if (b && b.status === 'CHOSEN') { var c = me.client;
+      box.innerHTML = '<div class="msg ok" style="display:block"><b>🎉 The client chose your offer</b> (' + money(b.price) + ', ' + esc(b.duration) + ').<br><br><b>' + esc(c.name) + '</b> · <a href="tel:' + esc(c.phone) + '"><b>' + esc(c.phone) + '</b></a>' + (c.email ? ' · ' + esc(c.email) : '') +
+        '<br><a class="btn" href="tel:' + esc(c.phone) + '" style="margin:10px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener" style="margin:10px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a>' +
+        '<p style="margin:10px 0 0">Please call the client within 24 hours. Agree the contract and payment directly with them.</p></div>'; return; }
+    if (b && b.status === 'NOT CHOSEN') { box.innerHTML = '<div class="msg info" style="display:block">The client chose another offer. Thank you for bidding.</div>'; return; }
+    if (b && b.status === 'REFUNDED') { box.innerHTML = '<div class="msg info" style="display:block">This project closed without a choice. Your credits were refunded.</div>'; return; }
     if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
     var head = b ? '<div class="msg ok" style="display:block"><b>✔ You sent an offer</b> on ' + esc(b.sent) + (b.updated !== b.sent ? ' (updated ' + esc(b.updated) + ')' : '') + ': <b>' + money(b.price) + '</b>, ' + esc(b.duration) + '.' +
       (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
@@ -202,30 +208,41 @@
     var STATUS = { PENDING: ['⏳ Being checked', 'We are checking your project. It will appear on the Projects board soon, usually within a day.'],
       OPEN: ['✔ Live on the board', 'Companies and professionals can now see your project and send offers.'],
       CLOSED: ['Closed for offers', 'The offer period has ended.'], WITHDRAWN: ['Withdrawn', 'You withdrew this project.'],
-      REJECTED: ['Not published', 'We could not publish this project. Please WhatsApp us on 0702 468 500.'], AWARDED: ['Awarded', 'You chose a bidder.'] };
+      REJECTED: ['Not published', 'We could not publish this project. Please WhatsApp us on 0702 468 500.'], AWARDED: ['Bidder chosen', 'You chose a bidder. Their contacts are below, and they have your contacts too.'],
+      CLOSED: ['Closed for offers', 'The offer period has ended. You can still choose one of the offers below.'], EXPIRED: ['Expired', 'No bidder was chosen in time.'] };
     function renderMy(res) {
       if (!res.ok) { my.innerHTML = '<p>' + esc(res.error) + '</p>'; return; }
-      var p = res.project, s = STATUS[p.status] || [p.status, ''];
+      var p = res.project, s = STATUS[p.status] || [p.status, ''], canChoose = (p.status === 'OPEN' || p.status === 'CLOSED') && (p.offers || []).length > 0;
       my.innerHTML = '<p class="hint" style="margin:0">Hello ' + esc(String(p.myName).split(' ')[0]) + ' · Ref ' + esc(p.ref) + '</p><h2 style="margin:6px 0 10px">' + esc(p.title) + '</h2>' +
-        '<div class="msg ' + (p.status === 'OPEN' ? 'ok' : p.status === 'PENDING' ? 'info' : 'err') + '" style="display:block"><b>' + s[0] + '.</b> ' + s[1] + '</div>' + meta(p) +
+        '<div class="msg ' + (p.status === 'OPEN' || p.status === 'AWARDED' ? 'ok' : p.status === 'PENDING' ? 'info' : 'err') + '" style="display:block"><b>' + s[0] + '.</b> ' + s[1] + '</div>' + meta(p) +
         '<h3 style="margin:18px 0 6px">Offers (' + (p.offers || []).length + ')</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
           var bz = o.business;
           return '<div class="offer"><div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
             '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
             '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
             '<p style="white-space:pre-wrap;margin:10px 0">' + esc(o.proposal) + '</p>' +
+            (o.status === 'CHOSEN' ? '<div class="msg ok" style="display:block;margin:0 0 10px"><b>✔ You chose this bidder.</b><br>' + esc(bz.contact || bz.name) + ' · <a href="tel:' + esc(bz.phone) + '"><b>' + esc(bz.phone) + '</b></a>' + (bz.email ? ' · ' + esc(bz.email) : '') +
+              '<br><a class="btn" href="tel:' + esc(bz.phone) + '" style="margin:8px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(bz.whatsapp) + '" target="_blank" rel="noopener" style="margin:8px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a></div>' : '') +
             (o.hasFile ? '<button type="button" class="btn ghost ofile" data-bid="' + esc(o.ref) + '" style="padding:6px 12px">📎 Open their quotation</button> ' : '') +
             (bz.about ? '<details style="margin-top:8px"><summary>About ' + esc(bz.name) + '</summary><p>' + esc(bz.about) + '</p>' + (bz.services ? '<p><b>Services:</b> ' + esc(bz.services) + '</p>' : '') + (bz.web ? '<p><b>Website:</b> ' + esc(bz.web) + '</p>' : '') + '</details>' : '') +
+            (canChoose ? '<button type="button" class="btn choose" data-bid="' + esc(o.ref) + '" data-name="' + esc(bz.name) + '" style="width:100%;margin-top:10px">Choose this bidder</button>' : '') +
             '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
-        }).join('') + '<div class="card" style="background:var(--soft);margin-top:10px">Choosing a bidder from this page is opening very soon. Meanwhile, WhatsApp us on 0702 468 500 with the name of the bidder you like and we will connect you.</div>'
+        }).join('') + (canChoose ? '<div class="card" style="background:var(--soft);margin-top:10px"><b>How choosing works:</b> when you choose a bidder, you get their phone and email, and they get yours. The other bidders are told. ' +
+            'Agree the contract and payment directly with them. CallFundi connects you but does not manage the work. You can choose until <b>' + esc(p.chooseUntil) + '</b>.</div>' : '')
           : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or professional sends an offer.</div>') +
         '<details style="margin-top:14px"><summary>Your project details</summary><p style="white-space:pre-wrap">' + esc(p.scope) + '</p></details>' +
         (p.status === 'OPEN' ? '<p style="margin-top:14px"><a href="' + esc(p.public) + '">See how it looks on the public board</a></p>' : '') +
-        (p.status === 'OPEN' || p.status === 'PENDING' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
+        (p.status === 'OPEN' || p.status === 'PENDING' || p.status === 'CLOSED' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
       my.querySelectorAll('.ofile').forEach(function (b) { b.addEventListener('click', function () { openFile('t=' + encodeURIComponent(t) + '&bid=' + encodeURIComponent(b.dataset.bid), b); }); });
+      my.querySelectorAll('.choose').forEach(function (b) { b.addEventListener('click', function () {
+        if (!confirm('Choose ' + b.dataset.name + '?\n\nYou will get their phone and email, and they will get yours. This closes your project to other offers.')) return;
+        my.querySelectorAll('.choose').forEach(function (x) { x.disabled = true; }); b.textContent = 'Please wait…';
+        api({ kind: 'choose', t: t, bid: b.dataset.bid }).then(function (r) { if (!r.ok) { alert(r.error); location.reload(); return; } renderMy(r); window.scrollTo(0, 0); })
+          .catch(function () { alert('Could not connect. Please try again.'); location.reload(); });
+      }); });
       var w = $('withdraw');
       if (w) w.addEventListener('click', function () {
-        if (!confirm('Withdraw this project? It will be removed from the board.')) return;
+        if (!confirm('Withdraw this project? It will be removed from the board' + ((p.offers || []).length ? ' and the bidders will get their credits back' : '') + '.')) return;
         w.disabled = true; api({ kind: 'pwithdraw', t: t }).then(renderMy).catch(function () { w.disabled = false; alert('Could not connect. Please try again.'); });
       });
     }
