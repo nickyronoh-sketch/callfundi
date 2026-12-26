@@ -16,6 +16,62 @@
       sel.appendChild(og);
     });
   }
+  var BKEY = 'callfundi-business-session';
+  function bizS() { try { return sessionStorage.getItem(BKEY) || localStorage.getItem(BKEY); } catch (e) { return null; } }
+  function money(n) { return 'KES ' + Number(n || 0).toLocaleString('en-KE'); }
+  function readFile(input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return Promise.resolve('');
+    if (f.type === 'application/pdf') {
+      if (f.size > 3000000) return Promise.reject('"' + f.name + '" is larger than 3 MB. Please send a smaller file or a photo.');
+      return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no('Could not read ' + f.name); }; r.readAsDataURL(f); });
+    }
+    if (!/^image\//.test(f.type)) return Promise.reject('Please attach a photo or a PDF.');
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { no('Could not read ' + f.name); }; img.src = url;
+    });
+  }
+  /** Opens a private file (served by the backend) in a new tab. */
+  function openFile(query, btn) {
+    var w = window.open('', '_blank'); if (btn) btn.disabled = true;
+    get('action=pfile&' + query).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (!r.ok) { if (w) w.close(); alert(r.error || 'Could not open the file.'); return; }
+      var bin = atob(r.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: r.mime }));
+      if (w) w.location = url; else location.href = url;
+    }).catch(function () { if (btn) btn.disabled = false; if (w) w.close(); alert('Could not connect. Please try again.'); });
+  }
+  /** Buy-credits box (used on project.html and business.html). onDone(newCredits) runs once credits arrive. */
+  window.cfTopup = function (box, session, packs, phone, onDone) {
+    box.innerHTML = '<div class="topup"><p style="margin:0 0 8px"><b>Buy credits by M-Pesa</b></p><div class="packs">' + (packs || []).map(function (k, i) {
+      return '<label class="pack"><input type="radio" name="tuPack" value="' + esc(k.id) + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + k.credits + ' credits</b><small>' + money(k.price) + '</small></span></label>';
+    }).join('') + '</div><label style="display:block;margin:10px 0">M-Pesa number<input class="tuPhone" type="tel" inputmode="tel" value="' + esc(phone || '') + '" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></label>' +
+      '<button type="button" class="btn tuGo" style="width:100%">Pay with M-Pesa</button><div class="msg tuMsg" style="margin-top:10px"></div></div>';
+    var m = box.querySelector('.tuMsg'), go = box.querySelector('.tuGo');
+    function say(t, h) { m.className = 'msg tuMsg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+    go.addEventListener('click', function () {
+      var pk = box.querySelector('input[name=tuPack]:checked'); go.disabled = true; say('info', 'Sending the M-Pesa prompt…');
+      api({ kind: 'topup', session: session, pack: pk ? pk.value : '', payphone: box.querySelector('.tuPhone').value }).then(function (r) {
+        if (!r.ok) { go.disabled = false; return say('err', esc(r.error)); }
+        if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added.'); return onDone && onDone(); }
+        say('info', '📱 Check your phone and enter your M-Pesa PIN to pay ' + money(r.price) + '. Waiting for payment…');
+        var tries = 0, t = setInterval(function () {
+          tries++;
+          get('action=topupstatus&session=' + encodeURIComponent(session) + '&ref=' + encodeURIComponent(r.ref)).then(function (x) {
+            if (x.pay === 'PAID') { clearInterval(t); say('ok', '✔ Paid. ' + r.credits + ' credits added. You now have ' + x.credits + ' credits.'); onDone && onDone(x.credits); }
+            else if (x.pay === 'FAILED' || tries > 24) { clearInterval(t); go.disabled = false; say('err', x.pay === 'FAILED' ? 'The payment was not completed. Please try again.' : 'We have not received the payment yet. If you paid, your credits will show in a few minutes.'); }
+          });
+        }, 5000);
+      }).catch(function () { go.disabled = false; say('err', 'Could not connect. Please try again.'); });
+    });
+  };
   function where(p) { return [p.town, p.subcounty, p.county].filter(Boolean).join(', '); }
   function meta(p) {
     return '<div class="pmeta"><span class="psize ' + esc(String(p.size).toLowerCase()) + '">' + esc(SIZE[p.size] || 'Project') + '</span>' +
@@ -28,24 +84,6 @@
     catOptions($('pCat'), 'Choose…');
     var msg = $('projMsg');
     function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.style.display = 'block'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    function readDoc(input) {
-      var f = input.files && input.files[0];
-      if (!f) return Promise.resolve('');
-      if (f.type === 'application/pdf') {
-        if (f.size > 3000000) return Promise.reject('"' + f.name + '" is larger than 3 MB. Please send a smaller file or a photo.');
-        return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no('Could not read ' + f.name); }; r.readAsDataURL(f); });
-      }
-      if (!/^image\//.test(f.type)) return Promise.reject('Please attach a photo or a PDF.');
-      return new Promise(function (ok, no) {
-        var img = new Image(), url = URL.createObjectURL(f);
-        img.onload = function () {
-          var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8));
-        };
-        img.onerror = function () { no('Could not read ' + f.name); }; img.src = url;
-      });
-    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var d = {}; new FormData(form).forEach(function (v, k) { d[k] = v; });
@@ -61,7 +99,7 @@
       if (d.ward && d.ward !== 'Not sure') d.town = [d.town, d.ward + ' ward'].filter(Boolean).join(', ');
       delete d.ward; d.kind = 'project';
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; show('info', 'Sending… please wait.');
-      Promise.all([readDoc($('file1')), readDoc($('file2'))]).then(function (f) { d.file1 = f[0]; d.file2 = f[1]; return api(d); }).then(function (res) {
+      Promise.all([readFile($('file1')), readFile($('file2'))]).then(function (f) { d.file1 = f[0]; d.file2 = f[1]; return api(d); }).then(function (res) {
         btn.disabled = false;
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
@@ -101,21 +139,60 @@
   if (pview) {
     var id = new URLSearchParams(location.search).get('id');
     if (!id) { pview.innerHTML = '<p>This link is not complete. <a href="projects.html">See all open projects</a>.</p>'; }
-    else get('action=project&id=' + encodeURIComponent(id)).then(function (res) {
+    else get('action=project&id=' + encodeURIComponent(id) + (bizS() ? '&session=' + encodeURIComponent(bizS()) : '')).then(function (res) {
       if (!res.ok) { pview.innerHTML = '<p>' + esc(res.error) + ' <a href="projects.html">See all open projects</a>.</p>'; return; }
       var p = res.project; document.title = p.title + ' — CallFundi';
       pview.innerHTML = '<p class="hint" style="margin:0">' + (GROUP_ICON[p.group] || '🏗️') + ' ' + esc(p.group) + ' → ' + esc(p.category) + ' · Ref ' + esc(p.ref) + '</p>' +
         '<h2 style="margin:6px 0 10px">' + esc(p.title) + '</h2>' + meta(p) +
         '<h3 style="margin:18px 0 6px">What the client needs</h3><p style="white-space:pre-wrap">' + esc(p.scope) + '</p>' +
         '<dl class="jobdl"><dt>Budget</dt><dd>' + esc(p.budget) + '</dd><dt>Posted</dt><dd>' + esc(p.posted) + '</dd><dt>Offers until</dt><dd>' + esc(p.deadline) + '</dd>' +
-        (p.hasFiles ? '<dt>Documents</dt><dd>The client attached drawings or photos. They will be shared with bidders.</dd>' : '') + '</dl>' +
-        (p.status === 'OPEN'
-          ? '<div class="accept-box"><p><b>Want this job?</b> Sending an offer uses <b>' + p.credits + ' credits</b> (' + esc(SIZE[p.size] || '') + ').</p>' +
-            '<p class="hint" style="margin:0 0 10px">Online offers are opening soon. Approved businesses will send their offer right here.</p>' +
-            '<a class="btn" href="business.html">Business login</a> <a class="btn ghost" href="business-join.html">Register your business</a></div>'
-          : '<p class="msg info" style="display:block">This project is closed for offers.</p>') +
-        '<p class="hint" style="margin-top:14px">The client\'s name and contacts are shared only with the bidder they choose. CallFundi does not manage or guarantee the work.</p>';
+        (p.hasFiles ? '<dt>Documents</dt><dd>' + (res.me && res.me.approved ? Array.apply(null, Array(res.me.files || 1)).map(function (_, i) { return '<button type="button" class="btn ghost pfile" data-n="' + i + '" style="padding:6px 12px;margin:0 6px 6px 0">📎 Document ' + (i + 1) + '</button>'; }).join('') : 'The client attached drawings or photos. Approved businesses can open them after logging in.') + '</dd>' : '') + '</dl>' +
+        '<div id="bidArea"></div>' +
+        '<p class="hint" style="margin-top:14px">Offers are sealed: other bidders never see your price. The client\'s name and contacts are shared only with the bidder they choose. CallFundi does not manage or guarantee the work.</p>';
+      pview.querySelectorAll('.pfile').forEach(function (b) { b.addEventListener('click', function () { openFile('session=' + encodeURIComponent(bizS()) + '&id=' + encodeURIComponent(p.ref) + '&n=' + b.dataset.n, b); }); });
+      bidArea(p, res.me);
     }).catch(function () { pview.innerHTML = '<p>Could not load this project. Please check your internet.</p>'; });
+  }
+
+  function bidArea(p, me) {
+    var box = $('bidArea');
+    if (!me) {
+      box.innerHTML = p.status === 'OPEN' ? '<div class="accept-box"><p><b>Want this job?</b> Sending an offer uses <b>' + p.credits + ' credits</b> (' + esc(SIZE[p.size] || '') + ').</p>' +
+        '<p class="hint" style="margin:0 0 10px">Only approved companies and professionals can send offers.</p>' +
+        '<a class="btn" href="business.html?next=' + encodeURIComponent('project.html?id=' + p.ref) + '">Business login</a> <a class="btn ghost" href="business-join.html">Register your business</a></div>'
+        : '<p class="msg info" style="display:block">This project is closed for offers.</p>';
+      return;
+    }
+    if (!me.approved) { box.innerHTML = '<div class="msg info" style="display:block">Your business is waiting for approval. Once approved, you can send offers.</div>'; return; }
+    var b = me.bid, canEdit = me.open;
+    if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
+    var head = b ? '<div class="msg ok" style="display:block"><b>✔ You sent an offer</b> on ' + esc(b.sent) + (b.updated !== b.sent ? ' (updated ' + esc(b.updated) + ')' : '') + ': <b>' + money(b.price) + '</b>, ' + esc(b.duration) + '.' +
+      (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
+      : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · you have <b>' + me.credits + '</b></div>';
+    if (!canEdit) { box.innerHTML = head; return; }
+    var need = !b && me.credits < me.cost;
+    box.innerHTML = head + (need ? '<div class="msg err" style="display:block">You need ' + me.cost + ' credits for this offer. You have ' + me.credits + '. Buy credits below.</div><div id="tuBox" class="card" style="background:var(--soft)"></div>' : '') +
+      '<form class="form" id="bidForm"' + (need ? ' style="display:none"' : '') + '>' +
+      '<label><b>Your total price (KES)</b><input name="price" inputmode="numeric" required value="' + (b ? b.price : '') + '" placeholder="e.g. 450000"></label>' +
+      '<label><b>Time to finish</b><input name="duration" maxlength="60" required value="' + esc(b ? b.duration : '') + '" placeholder="e.g. 3 weeks"></label>' +
+      '<label><b>Your proposal</b><span class="hint">How you will do the work, what is included, and similar jobs you have done.</span><textarea name="proposal" rows="6" maxlength="3000" required>' + esc(b ? b.proposal : '') + '</textarea></label>' +
+      '<label><b>Attach a quotation or past-work photos</b> (optional, photo or PDF, max 3 MB)' + (b && b.hasFile ? '<span class="hint">You already attached a file. Choose a new one only to replace it.</span>' : '') + '<input type="file" name="file" accept="image/*,application/pdf"></label>' +
+      '<button type="submit" class="btn" style="width:100%">' + (b ? 'Save changes' : 'Send offer (' + me.cost + ' credits)') + '</button><div class="msg" id="bidMsg"></div></form>';
+    if (need) window.cfTopup($('tuBox'), bizS(), me.packs, me.phone, function () { location.reload(); });
+    var f = $('bidForm');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = $('bidMsg'), d = { kind: 'bid', session: bizS(), pj: p.ref, price: f.price.value, duration: f.duration.value, proposal: f.proposal.value };
+      function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+      if (!b && !confirm('Send this offer? ' + me.cost + ' credits will be used. You can edit it later but not withdraw it.')) return;
+      var btn = f.querySelector('button'); btn.disabled = true; say('info', 'Sending…');
+      readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) return say('err', esc(r.error));
+        say('ok', r.edited ? '✔ Your offer is updated.' : '✔ Offer sent! ' + me.cost + ' credits used. You have ' + r.credits + ' left. The client has been told.');
+        setTimeout(function () { location.reload(); }, 1800);
+      }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
+    });
   }
 
   // ================= Client's private page =================
@@ -131,11 +208,21 @@
       var p = res.project, s = STATUS[p.status] || [p.status, ''];
       my.innerHTML = '<p class="hint" style="margin:0">Hello ' + esc(String(p.myName).split(' ')[0]) + ' · Ref ' + esc(p.ref) + '</p><h2 style="margin:6px 0 10px">' + esc(p.title) + '</h2>' +
         '<div class="msg ' + (p.status === 'OPEN' ? 'ok' : p.status === 'PENDING' ? 'info' : 'err') + '" style="display:block"><b>' + s[0] + '.</b> ' + s[1] + '</div>' + meta(p) +
-        '<h3 style="margin:18px 0 6px">Offers</h3><div class="card" style="background:var(--soft)"><b>' + (p.bids || 0) + ' offer' + (p.bids === 1 ? '' : 's') + ' so far.</b> ' +
-        'You will compare offers here, with each bidder\'s badges and profile, and choose the one you like. Online offers are opening soon.</div>' +
+        '<h3 style="margin:18px 0 6px">Offers (' + (p.offers || []).length + ')</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
+          var bz = o.business;
+          return '<div class="offer"><div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
+            '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
+            '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
+            '<p style="white-space:pre-wrap;margin:10px 0">' + esc(o.proposal) + '</p>' +
+            (o.hasFile ? '<button type="button" class="btn ghost ofile" data-bid="' + esc(o.ref) + '" style="padding:6px 12px">📎 Open their quotation</button> ' : '') +
+            (bz.about ? '<details style="margin-top:8px"><summary>About ' + esc(bz.name) + '</summary><p>' + esc(bz.about) + '</p>' + (bz.services ? '<p><b>Services:</b> ' + esc(bz.services) + '</p>' : '') + (bz.web ? '<p><b>Website:</b> ' + esc(bz.web) + '</p>' : '') + '</details>' : '') +
+            '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
+        }).join('') + '<div class="card" style="background:var(--soft);margin-top:10px">Choosing a bidder from this page is opening very soon. Meanwhile, WhatsApp us on 0702 468 500 with the name of the bidder you like and we will connect you.</div>'
+          : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or professional sends an offer.</div>') +
         '<details style="margin-top:14px"><summary>Your project details</summary><p style="white-space:pre-wrap">' + esc(p.scope) + '</p></details>' +
         (p.status === 'OPEN' ? '<p style="margin-top:14px"><a href="' + esc(p.public) + '">See how it looks on the public board</a></p>' : '') +
         (p.status === 'OPEN' || p.status === 'PENDING' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
+      my.querySelectorAll('.ofile').forEach(function (b) { b.addEventListener('click', function () { openFile('t=' + encodeURIComponent(t) + '&bid=' + encodeURIComponent(b.dataset.bid), b); }); });
       var w = $('withdraw');
       if (w) w.addEventListener('click', function () {
         if (!confirm('Withdraw this project? It will be removed from the board.')) return;

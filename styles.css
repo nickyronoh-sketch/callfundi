@@ -397,3 +397,15 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .psize { font-weight: 800; padding: 2px 9px; border-radius: 20px; background: #eef1f5; color: var(--navy); }
 .psize.small { background: #e6f4ea; color: #1b5e20; } .psize.medium { background: #fff4e5; color: #8a4b00; } .psize.large { background: #e3f0fb; color: #0a5a8f; }
 @media (max-width: 760px) { .board, .board-filters { grid-template-columns: 1fr; } }
+/* ---------- Offers and credit top-ups ---------- */
+.offer { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #fff; }
+.offer-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.offer-top small { display: block; color: var(--grey); font-size: .85rem; }
+.offer-price { font-weight: 800; font-size: 1.15rem; text-align: right; white-space: nowrap; color: #0a5a8f; }
+.offer-price small { display: block; font-weight: 600; font-size: .82rem; color: var(--grey); }
+.packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pack { display: block; cursor: pointer; }
+.pack input { position: absolute; opacity: 0; }
+.pack span { display: block; border: 2px solid #d6d0c9; border-radius: 12px; padding: 10px; text-align: center; background: #fff; }
+.pack span small { display: block; color: var(--grey); }
+.pack input:checked + span { border-color: #F7941D; background: #fff7ec; }

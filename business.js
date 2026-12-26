@@ -85,6 +85,7 @@
     fetch(ITAFUNDI.ENDPOINT + '?action=business&session=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (res) {
       if (!res.ok) { if (res.expired) setS(null); showForm('login'); lmsg('err', esc(res.error || 'Could not open your dashboard.')); return; }
       data = res; data._s = s; lmsg(''); render();
+      var nx = new URLSearchParams(location.search).get('next'); if (nx && /^project\.html\?id=/.test(nx) && !window._went) { window._went = 1; location.href = nx; }
     }).catch(function () { lmsg('err', 'Could not connect. Please check your internet and try again.'); });
   }
   function render() {
@@ -95,7 +96,7 @@
       (!b.regok && !b.licok ? '<span class="badge reg">Not yet verified</span>' : '');
     $('bMeta').textContent = b.type + ' · ' + b.categories;
     $('bStatus').innerHTML = b.status === 'APPROVED'
-      ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> When the project board opens, you can bid on projects in your categories and counties.</div>'
+      ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> You can send offers on open projects in your categories and counties.</div>'
       : b.status === 'PENDING' ? '<div class="msg info" style="display:block;margin:0"><b>Waiting for approval.</b> We are checking your details' + (b.hasDocs ? '' : '. Tip: send us your registration certificate on WhatsApp (0702 468 500) to be approved faster') + '.</div>'
       : '<div class="msg err" style="display:block;margin:0">This account is not active. Please contact CallFundi on 0702 468 500.</div>';
     $('bCredits').textContent = b.credits;
@@ -105,7 +106,13 @@
         return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(p.ref) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.category) + ' · ' + esc([p.town, p.county].filter(Boolean).join(', ')) +
           ' · ' + esc(SZ[p.size] || '') + ' · offers until ' + esc(p.deadline) + '</span></a>';
       }).join('') : '<p class="note" style="margin:0">No open projects in your categories and counties right now. We will show new ones here.</p>';
-    $('bPrice').textContent = '1 credit = KES ' + data.creditPrice + '. Buying more credits by M-Pesa will be available when online offers open.';
+    $('bPrice').textContent = '';
+    if (b.status === 'APPROVED' && window.cfTopup) window.cfTopup($('bTopup'), data._s, data.packs, b.phone, function () { setTimeout(function () { load(data._s); }, 1500); });
+    var bd = data.bids || [];
+    $('bBids').innerHTML = bd.length ? bd.map(function (x) {
+      return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +
+        ' · ' + (x.projectStatus === 'OPEN' ? 'open until ' + esc(x.deadline) + ' (you can edit)' : esc(String(x.projectStatus).toLowerCase())) + '</span></a>';
+    }).join('') : '<p class="note" style="margin:0">You have not sent any offers yet. Open a project below to send one.</p>';
     $('bLedger').innerHTML = (data.ledger || []).length ? '<details style="margin-top:10px"><summary>Credit history</summary><table class="credit-table">' + data.ledger.map(function (x) {
       return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.reason) + '</td><td><b>' + (x.change > 0 ? '+' : '') + x.change + '</b></td></tr>';
     }).join('') + '</table></details>' : '';
