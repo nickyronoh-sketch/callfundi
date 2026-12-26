@@ -72,7 +72,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Call<span>Fundi</span></b></a>' +
         '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="projects.html">Projects</a><a href="business.html">Businesses</a><a href="partner.html">Partners</a>' +
-        '<a class="cta" href="request.html">Request a fundi</a></nav>' +
+        '<a class="cta" href="request.html">Request a fundi / technician</a></nav>' +
       '</div>';
   }
   var footer = document.getElementById('site-footer');
@@ -82,7 +82,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container foot">' +
         '<div><b style="color:#fff;font-family:Poppins,Arial">CallFundi</b> — trusted fundis for building, repairs, water, sanitation and solar.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
-        '<div><a href="request.html">Request a fundi</a><a href="post-project.html">Post a project</a><a href="join.html">Join as a fundi</a><a href="business-join.html">Register a business</a><a href="business.html">Business login</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
+        '<div><a href="request.html">Request a fundi / technician</a><a href="post-project.html">Post a project</a><a href="join.html">Join as a fundi</a><a href="business-join.html">Register a business</a><a href="business.html">Business login</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' CallFundi</div>';

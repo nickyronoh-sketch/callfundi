@@ -16,7 +16,7 @@
       ? '<h2>Your requests on this phone</h2>' + saved.map(function (x) {
           return '<a class="lead-row" href="track.html?c=' + encodeURIComponent(x.c) + '"><b>' + esc(x.trade) + '</b><span>' + esc(x.ref) + ' · ' + esc(x.date) + '</span></a>';
         }).join('')
-      : '<p>No requests found on this phone. <a href="request.html">Request a fundi</a>.</p>';
+      : '<p>No requests found on this phone. <a href="request.html">Request a fundi / technician</a>.</p>';
     return;
   }
 

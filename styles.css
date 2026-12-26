@@ -154,6 +154,8 @@ a { color: var(--orange-dark); }
 @media (max-width: 560px) {
   .header-inner { padding: 8px 14px; }
   .nav a:not(.cta) { display: none; }
+  .brand { flex-shrink: 0; }
+  .nav a.cta { font-size: .82rem; line-height: 1.2; padding: 7px 11px; text-align: center; max-width: 150px; }
   .row2, .extra-ward { grid-template-columns: 1fr; }
   .hero { padding: 44px 0 50px; }
   .hero h1 { font-size: 1.85rem; }
