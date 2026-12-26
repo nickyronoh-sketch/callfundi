@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register your business — CallFundi</title>
+  <meta name="description" content="Companies, contractors and professionals: register free on CallFundi and bid on projects near you." />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Register your business</h1><p>For companies, contractors and professionals: architects, quantity surveyors, engineers, building contractors, solar, borehole, water, ICT, biogas and more. Registration is free, and approved businesses get 3 free bid credits.</p></div></section>
+  <main class="form-wrap">
+    <div class="msg info" style="display:block;margin-bottom:18px"><b>How it works:</b> clients post projects on CallFundi. Approved businesses bid on the projects in their field and area. Each bid uses credits (small project 2, medium 5, large 10). You get 3 free credits; more cost KES 50 each. Already registered? <a href="business.html">Log in</a>.</div>
+    <form class="form" id="bizForm" novalidate>
+      <fieldset>
+        <legend>Your business</legend>
+        <label><span>Business or company name <span class="req">*</span></span><input name="bname" required maxlength="100" autocomplete="organization" placeholder="e.g. Kiprono Biogas Solutions Ltd" /></label>
+        <label><span>Type of business <span class="req">*</span></span>
+          <select name="btype" required><option value="">Choose…</option><option>Company / contractor</option><option>Professional firm</option><option>Professional (individual)</option><option>Enterprise / specialist service</option></select></label>
+        <div><b>What work do you do?</b> <span class="req">*</span> <span class="hint">Choose all that apply. You will see projects in these categories.</span>
+          <div class="chips" data-pcats="chips" style="margin-top:8px"></div></div>
+        <label>Your main services<span class="hint">For example: "Borehole drilling up to 300 m, solar pumps, hydrogeological surveys".</span><textarea name="services" maxlength="300" autocomplete="off"></textarea></label>
+        <div class="row2">
+          <label><span>Registration number <span class="req">*</span></span><input name="regno" required maxlength="60" autocomplete="off" placeholder="e.g. PVT-ABC123 or BN-XYZ789" /></label>
+          <label>Years in operation<select name="years" autocomplete="off"><option>Less than 1 year</option><option>1–3 years</option><option selected>3–5 years</option><option>5–10 years</option><option>Over 10 years</option></select></label>
+        </div>
+        <div class="row2">
+          <label>Professional licence / registration<select name="licbody" autocomplete="off"><option>None</option><option>NCA (contractors)</option><option>BORAQS (architects / QS)</option><option>EBK (engineers)</option><option>EPRA (solar / electrical)</option><option>WRA (borehole drilling)</option><option>Communications Authority</option><option>Other</option></select></label>
+          <label>Licence number<input name="licno" maxlength="60" autocomplete="off" placeholder="If you have one" /></label>
+        </div>
+        <label>About your business<span class="hint">Experience, past projects, team size. Clients will see this.</span><textarea name="about" maxlength="800" autocomplete="off"></textarea></label>
+        <label>Website or Facebook page (optional)<input name="web" maxlength="120" autocomplete="off" placeholder="https://" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Where you work</legend>
+        <div class="row2">
+          <label><span>Home county <span class="req">*</span></span><select name="county" data-counties required></select></label>
+          <label>Town / office location<input name="town" maxlength="80" autocomplete="off" placeholder="e.g. Bomet town, Kaplong road" /></label>
+        </div>
+        <div><b>Counties you take projects in</b> <span class="req">*</span>
+          <label class="consent" style="margin:8px 0"><input type="checkbox" name="allkenya" value="yes" id="allKenya" /><span><b>All of Kenya</b></span></label>
+          <div class="county-box" id="countyBox"></div></div>
+      </fieldset>
+      <fieldset>
+        <legend>Documents</legend>
+        <p class="hint" style="margin:0 0 8px">Photos or PDFs, up to 3 MB each. We use them only to verify your business, and they are never shown to clients. They speed up your approval.</p>
+        <label>Business registration certificate<input type="file" id="regdoc" accept="image/*,application/pdf" /></label>
+        <label>Professional licence (if any)<input type="file" id="licdoc" accept="image/*,application/pdf" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Contact person and login</legend>
+        <div class="row2">
+          <label><span>Full name <span class="req">*</span></span><input name="contact" required maxlength="80" autocomplete="name" /></label>
+          <label>Title / role<input name="role" maxlength="60" autocomplete="organization-title" placeholder="e.g. Director" /></label>
+        </div>
+        <div class="row2">
+          <label><span>Phone / WhatsApp <span class="req">*</span></span><input name="phone" type="tel" required placeholder="07........" autocomplete="tel" /></label>
+          <label><span>Email <span class="req">*</span></span><input name="email" type="email" required maxlength="100" autocomplete="username" /></label>
+        </div>
+        <div class="row2">
+          <label><span>Create password <span class="req">*</span></span><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
+          <label><span>Confirm password <span class="req">*</span></span><input name="password2" type="password" required minlength="8" autocomplete="new-password" /></label>
+        </div>
+      </fieldset>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required />
+        <span>I confirm these details are true, and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. I understand CallFundi is a networking platform: it shows my business to clients and passes on contacts, but contracts and payments are between me and the client.</span></label>
+      <button class="btn" type="submit" style="width:100%">Register my business</button>
+    </form>
+    <div class="msg" id="bizMsg"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="kenya-locations.js"></script>
+  <script src="app.js"></script>
+  <script src="business.js"></script>
+</body>
+</html>

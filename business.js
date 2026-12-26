@@ -1,0 +1,139 @@
+/* CallFundi — businesses and professionals: sign-up (business-join.html) and dashboard (business.html) */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function api(body) {
+    return fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+
+  // ================= Sign-up =================
+  var form = $('bizForm');
+  if (form) {
+    var box = $('countyBox'), all = $('allKenya');
+    (window.COUNTIES || []).forEach(function (c) {
+      var l = document.createElement('label'); l.innerHTML = '<input type="checkbox" name="areas" value="' + esc(c) + '"> ' + esc(c); box.appendChild(l);
+    });
+    var home = form.querySelector('[name=county]');
+    home.addEventListener('change', function () {                // tick the home county by default
+      var cb = box.querySelector('input[value="' + home.value.replace(/"/g, '') + '"]'); if (cb) cb.checked = true;
+    });
+    all.addEventListener('change', function () { box.style.opacity = all.checked ? .4 : 1; box.querySelectorAll('input').forEach(function (i) { i.disabled = all.checked; }); });
+
+    // Read a file as a data URL; photos are made smaller, PDFs must be under 3 MB.
+    function readDoc(input) {
+      var f = input.files && input.files[0];
+      if (!f) return Promise.resolve('');
+      if (f.type === 'application/pdf') {
+        if (f.size > 3000000) return Promise.reject('The PDF "' + f.name + '" is larger than 3 MB. Please send a smaller file or a photo.');
+        return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no('Could not read ' + f.name); }; r.readAsDataURL(f); });
+      }
+      if (!/^image\//.test(f.type)) return Promise.reject('Please upload a photo or a PDF.');
+      return new Promise(function (ok, no) {
+        var img = new Image(), url = URL.createObjectURL(f);
+        img.onload = function () {
+          var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          ok(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = function () { no('Could not read ' + f.name); };
+        img.src = url;
+      });
+    }
+    var msg = $('bizMsg');
+    function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.style.display = 'block'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(form), d = {};
+      fd.forEach(function (v, k) { if (k === 'categories' || k === 'areas') (d[k] = d[k] || []).push(v); else d[k] = v; });
+      if (d.website) return;
+      if (!String(d.bname || '').trim() || !String(d.contact || '').trim()) return show('err', 'Please enter the business name and the contact person.');
+      if (!d.btype) return show('err', 'Please choose the type of business.');
+      if (!(d.categories || []).length) return show('err', 'Please choose at least one category of work.');
+      if (!String(d.regno || '').trim()) return show('err', 'Please enter your registration number.');
+      if (!d.county) return show('err', 'Please choose your home county.');
+      if (d.allkenya !== 'yes' && !(d.areas || []).length) return show('err', 'Please choose the counties you work in, or tick "All of Kenya".');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.email || '').trim())) return show('err', 'Please enter a valid email address.');
+      if (String(d.password || '').length < 8) return show('err', 'Password must be at least 8 characters.');
+      if (d.password !== d.password2) return show('err', 'The two passwords do not match.');
+      if (d.consent !== 'yes') return show('err', 'Please tick the box to accept the terms.');
+      delete d.password2; d.kind = 'bjoin';
+      var btn = form.querySelector('button[type=submit]'); btn.disabled = true; show('info', 'Sending… please wait.');
+      Promise.all([readDoc($('regdoc')), readDoc($('licdoc'))]).then(function (docs) {
+        d.regdoc = docs[0]; d.licdoc = docs[1];
+        return api(d);
+      }).then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
+        form.hidden = true;
+        show('ok', '<b>Thank you! ' + esc(d.bname) + ' is registered (ref ' + esc(res.id) + ').</b><br>We will check your details and email <b>' + esc(d.email) + '</b> once you are approved. ' +
+          'You can already <a href="business.html">log in</a> to see your status.');
+      }).catch(function (err) { btn.disabled = false; show('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please check your internet and try again.'); });
+    });
+  }
+
+  // ================= Dashboard =================
+  if (!$('bLogin')) return;
+  var KEY = 'callfundi-business-session', data = null;
+  function getS() { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) { return null; } }
+  function setS(s, remember) { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); if (s) (remember ? localStorage : sessionStorage).setItem(KEY, s); } catch (e) {} }
+  function lmsg(type, html) { var m = $('loginMsg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = type ? 'block' : 'none'; }
+  function showForm(w) { $('bLogin').hidden = w !== 'login'; $('bForgot').hidden = w !== 'forgot'; $('bReset').hidden = w !== 'reset'; $('login').hidden = false; $('board').hidden = true; }
+  function load(s) {
+    lmsg('info', 'Loading…');
+    fetch(ITAFUNDI.ENDPOINT + '?action=business&session=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) { if (res.expired) setS(null); showForm('login'); lmsg('err', esc(res.error || 'Could not open your dashboard.')); return; }
+      data = res; data._s = s; lmsg(''); render();
+    }).catch(function () { lmsg('err', 'Could not connect. Please check your internet and try again.'); });
+  }
+  function render() {
+    var b = data.business;
+    $('login').hidden = true; $('board').hidden = false;
+    $('bName').textContent = b.name;
+    $('bBadges').innerHTML = (b.regok ? '<span class="badge id">✔ Registered business</span>' : '') + (b.licok ? '<span class="badge sk">★ ' + esc(String(b.licbody).split(' (')[0]) + ' licence verified</span>' : '') +
+      (!b.regok && !b.licok ? '<span class="badge reg">Not yet verified</span>' : '');
+    $('bMeta').textContent = b.type + ' · ' + b.categories;
+    $('bStatus').innerHTML = b.status === 'APPROVED'
+      ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> When the project board opens, you can bid on projects in your categories and counties.</div>'
+      : b.status === 'PENDING' ? '<div class="msg info" style="display:block;margin:0"><b>Waiting for approval.</b> We are checking your details' + (b.hasDocs ? '' : '. Tip: send us your registration certificate on WhatsApp (0702 468 500) to be approved faster') + '.</div>'
+      : '<div class="msg err" style="display:block;margin:0">This account is not active. Please contact CallFundi on 0702 468 500.</div>';
+    $('bCredits').textContent = b.credits;
+    $('bPrice').textContent = '1 credit = KES ' + data.creditPrice + '. Buying more credits by M-Pesa will be available when the project board opens.';
+    $('bLedger').innerHTML = (data.ledger || []).length ? '<details style="margin-top:10px"><summary>Credit history</summary><table class="credit-table">' + data.ledger.map(function (x) {
+      return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.reason) + '</td><td><b>' + (x.change > 0 ? '+' : '') + x.change + '</b></td></tr>';
+    }).join('') + '</table></details>' : '';
+    $('bProfile').innerHTML = [['Reference', b.ref], ['Contact', b.contact + (b.role ? ' (' + b.role + ')' : '')], ['Phone', b.phone], ['Email', b.email], ['Type', b.type],
+      ['Categories', b.categories], ['Services', b.services], ['Based in', [b.town, b.county].filter(Boolean).join(', ')], ['Works in', b.area],
+      ['Registration no.', b.regno], ['Licence', b.licbody !== 'None' && b.licno ? b.licbody + ' · ' + b.licno : ''], ['Years in operation', b.years], ['Website', b.web], ['About', b.about]]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+  }
+  $('bLogin').addEventListener('submit', function (e) {
+    e.preventDefault(); var btn = this.querySelector('button'); btn.disabled = true; lmsg('info', 'Logging in…');
+    api({ kind: 'blogin', email: $('bEmail').value.trim(), password: $('bPass').value }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) return lmsg('err', esc(res.error));
+      setS(res.session, $('bRemember').checked); $('bPass').value = ''; load(res.session);
+    }).catch(function () { btn.disabled = false; lmsg('err', 'Could not connect. Please try again.'); });
+  });
+  $('toForgot').addEventListener('click', function (e) { e.preventDefault(); $('fEmail').value = $('bEmail').value; showForm('forgot'); lmsg(''); });
+  document.querySelectorAll('.toLogin').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); showForm('login'); lmsg(''); }); });
+  $('bForgot').addEventListener('submit', function (e) {
+    e.preventDefault(); lmsg('info', 'Sending…');
+    api({ kind: 'bforgot', email: $('fEmail').value.trim() }).then(function (res) { lmsg('ok', esc(res.message || 'Done.')); }).catch(function () { lmsg('err', 'Could not connect. Please try again.'); });
+  });
+  var token = new URLSearchParams(location.search).get('reset');
+  $('bReset').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('rPass').value.length < 8) return lmsg('err', 'Password must be at least 8 characters.');
+    if ($('rPass').value !== $('rPass2').value) return lmsg('err', 'The two passwords do not match.');
+    lmsg('info', 'Saving…');
+    api({ kind: 'reset', token: token, password: $('rPass').value }).then(function (res) {
+      if (!res.ok) return lmsg('err', esc(res.error));
+      history.replaceState(null, '', location.pathname); token = null; showForm('login'); lmsg('ok', esc(res.message));
+    }).catch(function () { lmsg('err', 'Could not connect. Please try again.'); });
+  });
+  $('refresh').addEventListener('click', function () { if (data) load(data._s); });
+  $('logout').addEventListener('click', function () { if (data) api({ kind: 'blogout', session: data._s }).catch(function () {}); setS(null); data = null; showForm('login'); lmsg(''); });
+  if (token) showForm('reset'); else { var s = getS(); if (s) load(s); else showForm('login'); }
+})();

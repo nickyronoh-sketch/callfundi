@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Business login — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Business dashboard</h1><p>For companies, contractors and professionals on CallFundi.</p></div></section>
+  <main class="form-wrap">
+    <div id="login">
+      <form class="form" id="bLogin">
+        <label><b>Email</b><input id="bEmail" type="email" required autocomplete="username" /></label>
+        <label><b>Password</b><input id="bPass" type="password" required autocomplete="current-password" /></label>
+        <label class="consent"><input type="checkbox" id="bRemember" checked /><span>Keep me signed in on this device</span></label>
+        <button class="btn" type="submit" style="width:100%">Log in</button>
+        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" id="toForgot">Forgot password?</a> · Not registered? <a href="business-join.html">Register your business</a></p>
+      </form>
+      <form class="form" id="bForgot" hidden>
+        <p style="margin-top:0">Enter your email. We will send you a link to set a new password.</p>
+        <input id="fEmail" type="email" required placeholder="you@company.co.ke" autocomplete="username" />
+        <button class="btn" type="submit" style="width:100%">Send reset link</button>
+        <p style="margin:12px 0 0;font-size:.92rem"><a href="#" class="toLogin">Back to login</a></p>
+      </form>
+      <form class="form" id="bReset" hidden>
+        <h2 style="font-size:1.15rem;margin-top:0">Set your password</h2>
+        <input id="rPass" type="password" minlength="8" required placeholder="New password (at least 8 characters)" autocomplete="new-password" />
+        <input id="rPass2" type="password" minlength="8" required placeholder="Confirm password" autocomplete="new-password" />
+        <button class="btn" type="submit" style="width:100%">Save password</button>
+      </form>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <div id="board" hidden>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <div><h2 id="bName" style="margin:0"></h2><div class="biz-badges" id="bBadges"></div><p class="hint" id="bMeta" style="margin:0"></p></div>
+          <div><button class="btn sm dark" type="button" id="refresh">Refresh</button> <button class="btn sm" type="button" id="logout" style="background:#fff;color:var(--navy);border-color:var(--line)">Log out</button></div>
+        </div>
+        <div id="bStatus" style="margin-top:12px"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="margin-top:0">Bid credits</h2>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="credit-big" id="bCredits">0</span><span>credits</span></div>
+        <table class="credit-table"><tr><td>Small project (under KES 100,000)</td><td><b>2 credits</b></td></tr><tr><td>Medium project (KES 100,000 – 1,000,000)</td><td><b>5 credits</b></td></tr><tr><td>Large project (over KES 1,000,000)</td><td><b>10 credits</b></td></tr></table>
+        <p class="hint" id="bPrice" style="margin:10px 0 0"></p>
+        <div id="bLedger"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="margin-top:0">Projects</h2>
+        <p class="note" style="margin:0">The project board is opening soon. When clients post projects in your categories and counties, you will see them here and can bid.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Your business profile</h2>
+        <dl id="bProfile"></dl>
+        <p class="note">Need to change your details? <a href="https://wa.me/254702468500?text=Hi%20CallFundi%2C%20I%20would%20like%20to%20update%20my%20business%20profile" target="_blank" rel="noopener">WhatsApp us</a>.</p>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script src="business.js"></script>
+</body>
+</html>

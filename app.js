@@ -44,6 +44,15 @@ var WORK_TYPES = [
   ['minor', 'Minor repair / fixing', 'Something small is broken or leaking']
 ];
 var PLAN_TRADE = 'Several fundis / help to plan';
+// Project categories for companies and professionals: [group, icon, [categories], examples]
+var PROJECT_CATS = [
+  ['Design & construction', '🏗️', ['Architecture & design', 'Quantity surveying', 'Structural & civil engineering', 'Building contractor'], 'House and school designs, BQs, construction'],
+  ['Water', '💧', ['Borehole drilling', 'Pumps & water systems', 'Water treatment & purification'], 'Boreholes, solar pumping, tanks, piping'],
+  ['Sanitation & biogas', '♻️', ['Biodigesters & biogas', 'Sanitation works (septic, toilet blocks)'], 'Biodigesters, septic tanks, school toilet blocks'],
+  ['Energy', '☀️', ['Solar systems', 'Electrical contracting'], 'Solar for homes and institutions, wiring'],
+  ['ICT & security', '📶', ['WiFi & networking', 'CCTV & security systems'], 'WiFi, cabling, CCTV, computer labs'],
+  ['Fabrication & outdoor', '🔩', ['Fabrication & fencing', 'Landscaping & paving', 'Roads & drainage'], 'Steel structures, fences, cabro, drainage']
+];
 
 var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
   'Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos',
@@ -62,7 +71,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     header.innerHTML =
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Call<span>Fundi</span></b></a>' +
-        '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="partner.html">Partners</a>' +
+        '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="business.html">Businesses</a><a href="partner.html">Partners</a>' +
         '<a class="cta" href="request.html">Request a fundi</a></nav>' +
       '</div>';
   }
@@ -73,7 +82,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container foot">' +
         '<div><b style="color:#fff;font-family:Poppins,Arial">CallFundi</b> — trusted fundis for building, repairs, water, sanitation and solar.<br>' +
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
-        '<div><a href="request.html">Request a fundi</a><a href="join.html">Join as a fundi</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
+        '<div><a href="request.html">Request a fundi</a><a href="post-project.html">Post a project</a><a href="join.html">Join as a fundi</a><a href="business-join.html">Register a business</a><a href="business.html">Business login</a><a href="fundi.html">Fundi login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' CallFundi</div>';
@@ -131,6 +140,25 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       more.innerHTML = '<span class="ico">➕</span><span><b>See all ' + TRADES.length + ' trades</b><small>Building, roofing, finishing, fencing and more</small></span>';
       box.appendChild(more);
     }
+  });
+
+  // ---------- Project categories (home page cards, business sign-up chips) ----------
+  document.querySelectorAll('[data-pcats]').forEach(function (box) {
+    var kind = box.getAttribute('data-pcats');
+    PROJECT_CATS.forEach(function (g) {
+      if (kind === 'cards') {
+        var a = document.createElement('a'); a.className = 'pcat'; a.href = 'post-project.html';
+        a.innerHTML = '<span class="ico">' + g[1] + '</span><h3>' + tradeEsc(g[0]) + '</h3><p>' + tradeEsc(g[3]) + '</p>';
+        box.appendChild(a);
+      } else if (kind === 'chips') {
+        var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1] + ' ' + g[0]; box.appendChild(h);
+        g[2].forEach(function (c) {
+          var l = document.createElement('label');
+          l.innerHTML = '<input type="checkbox" name="categories" value="' + tradeEsc(c) + '"> ' + tradeEsc(c);
+          box.appendChild(l);
+        });
+      }
+    });
   });
 
   // ---------- Request form: type of work filters the trade list ----------

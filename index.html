@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>CallFundi — Find a trusted fundi near you</title>
+  <title>CallFundi — Fundis, companies and professionals near you</title>
   <meta name="description" content="Request a trusted fundi near you in Kenya: plumbers, masons, electricians, roofers, tilers, welders and more. A service by NyumbHUTni." />
   <meta name="theme-color" content="#1E2A3A" />
   <link rel="manifest" href="manifest.json" />
@@ -20,22 +20,46 @@
   <header id="site-header"></header>
 
   <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="kicker">Building · Renovation · Repairs</span>
-          <h1>Something broken? <em>Call Fundi.</em></h1>
-          <p>Building, renovating or fixing something? Tell us the job and where you are. We connect you with a verified, reliable fundi near you, fast.</p>
-          <div class="btns">
-            <a class="btn" href="request.html">Request a fundi</a>
-            <a class="btn ghost" href="fundi.html">I am a fundi</a>
-            <a class="btn ghost" href="partner.html">Partner login</a>
-          </div>
+    <section class="hero hero-doors">
+      <div class="container">
+        <h1 class="doors-title">Find the right person for <em>any job, big or small.</em></h1>
+        <p class="doors-sub">Verified fundis for quick jobs. Companies and professionals for projects. Free for clients.</p>
+
+        <h2 class="doors-h">I need work done</h2>
+        <div class="doors">
+          <a class="door fix" href="request.html">
+            <span class="door-ico">🔧</span>
+            <b>Fix or small job</b>
+            <span>A leak, a fault, a small repair or installation.</span>
+            <small>A nearby fundi calls you. Free.</small>
+            <span class="door-btn">Get a fundi →</span>
+          </a>
+          <a class="door project" href="post-project.html">
+            <span class="door-ico">🏗️</span>
+            <b>Project</b>
+            <span>Building, borehole, solar system, biogas, WiFi, school works.</span>
+            <small>Post it. Companies and professionals send you offers. Free.</small>
+            <span class="door-btn">Post a project →</span>
+          </a>
         </div>
-        <div class="hero-card">
-          <h3>What do you need fixed?</h3>
-          <div class="mini-trades" data-trades="mini"></div>
+        <p class="doors-help"><b>Not sure which?</b> If one person can do it in a day or two, it is a <b>fix</b>. If it needs a plan, a quote or a team, it is a <b>project</b>. Or <a href="https://wa.me/254702468500?text=Hi%20CallFundi%2C%20please%20help%20me%20find%20the%20right%20person%20for%20my%20job." target="_blank" rel="noopener">WhatsApp us</a> and we will guide you.</p>
+
+        <h2 class="doors-h">I offer services</h2>
+        <div class="doors small">
+          <a class="door" href="join.html">
+            <span class="door-ico">👷</span>
+            <b>I am a fundi</b>
+            <span>Plumber, mason, electrician, tiler and more. Get jobs near you.</span>
+            <span class="door-btn">Join free →</span>
+          </a>
+          <a class="door" href="business-join.html">
+            <span class="door-ico">🏢</span>
+            <b>I am a company or professional</b>
+            <span>Contractor, architect, QS, engineer, solar, borehole, ICT, biogas. Bid on projects.</span>
+            <span class="door-btn">Register your business →</span>
+          </a>
         </div>
+        <p class="doors-login">Already registered? <a href="fundi.html">Fundi login</a> · <a href="business.html">Business login</a> · <a href="partner.html">Partner login</a></p>
       </div>
     </section>
 
@@ -58,20 +82,35 @@
     <section class="section" id="how">
       <div class="container">
         <h2 class="section-title">How it works</h2>
-        <p class="section-intro">Three simple steps, no app download needed.</p>
-        <div class="steps">
-          <div class="step"><div class="n">1</div><h3>Tell us the problem</h3><p>Choose the type of fundi, describe the job and share your location. It takes 1 minute.</p></div>
-          <div class="step"><div class="n">2</div><h3>We find a fundi near you</h3><p>Choose a verified fundi near you, for free. We send them your job and they call you.</p></div>
-          <div class="step"><div class="n">3</div><h3>Get it fixed</h3><p>Agree the price with the fundi, get the job done, then tell us how it went.</p></div>
+        <p class="section-intro">No app download needed.</p>
+        <div class="paths">
+          <div class="path">
+            <h3>🔧 Fix or small job</h3>
+            <ol><li><b>Tell us the job</b> and where you are. 1 minute.</li><li><b>Choose a verified fundi</b> near you. Free.</li><li><b>The fundi calls you.</b> Agree the price and get it done.</li></ol>
+            <a class="btn" href="request.html">Get a fundi</a>
+          </div>
+          <div class="path">
+            <h3>🏗️ Project</h3>
+            <ol><li><b>Post your project</b>: what you need, where and your budget.</li><li><b>Companies and professionals bid.</b> Compare their offers and badges.</li><li><b>Choose one.</b> You get each other's contacts and agree the contract directly.</li></ol>
+            <a class="btn dark" href="post-project.html">Post a project</a>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section alt" id="trades">
       <div class="container">
-        <h2 class="section-title">Our fundis</h2>
-        <p class="section-intro">Building, repair, water, sanitation and solar fundis for homes, businesses, schools and farms. Choose a trade to request a fundi.</p>
+        <h2 class="section-title">Fundis for quick jobs</h2>
+        <p class="section-intro">Choose a trade to request a fundi near you.</p>
         <div class="trades" data-trades="cards"></div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <h2 class="section-title">Companies and professionals for projects</h2>
+        <p class="section-intro">Post your project and get offers from verified businesses.</p>
+        <div class="pcats" data-pcats="cards"></div>
       </div>
     </section>
 
@@ -91,26 +130,12 @@
       <div class="container">
         <div class="panel" style="background:var(--soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
           <div style="flex:1 1 420px"><h2 style="margin-bottom:6px">For organisations</h2>
-            <p style="margin:0;color:var(--grey)">Running a sanitation, water or solar programme? Onboard your artisans on CallFundi, connect them to jobs, and track their work on your own dashboard. Customer details always stay private.</p></div>
+            <p style="margin:0;color:var(--grey)">Running a programme, or a hardware shop? Onboard your artisans on CallFundi, connect them to jobs, and track their work on your own dashboard. Customer details always stay private.</p></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="partner-apply.html">Become a partner</a><a class="btn dark" href="partner.html">Partner login</a></div>
         </div>
       </div>
     </section>
 
-    <section class="section alt">
-      <div class="container split">
-        <div class="panel navy">
-          <h2>Need a fundi?</h2>
-          <p>Building, repair, plumbing, sanitation and solar jobs for homes, shops, schools and farms. Request in one minute and we will get back to you.</p>
-          <a class="btn" href="request.html">Request a fundi</a>
-        </div>
-        <div class="panel orange">
-          <h2>Are you a fundi?</h2>
-          <ul><li>Get more jobs near you</li><li>Build your reputation with customer ratings</li><li>Always free to register</li></ul>
-          <a class="btn dark" href="join.html">Join CallFundi</a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer id="site-footer"></footer>

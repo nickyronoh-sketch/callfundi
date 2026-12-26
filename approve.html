@@ -34,6 +34,8 @@
     function fail(t) { view.innerHTML = '<h2>Something went wrong</h2><p>' + esc(t) + '</p>'; }
     var pid = q.get('p');
     if (pid && c) { partnerMode(); return; }
+    var bid = q.get('b');
+    if (bid && c) { bizMode(); return; }
     if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }
     call(false).then(function (d) {
       if (!d.ok) { fail(d.error); return; }
@@ -67,6 +69,33 @@
         }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
       });
     }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    // ---- Businesses and professionals (?b=…) ----
+    function bizMode() {
+      var bact = ['approve', 'approvelic', 'lic', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
+      var BA = { approve: ['Approve business ', '✔ Yes, approve', '#2e7d32'], approvelic: ['Approve and verify licence of ', '✔ Yes, approve + licence verified', '#1b5e20'],
+        lic: ['Verify licence of ', '★ Yes, licence verified', '#1b5e20'], reject: ['Reject business ', '✖ Yes, reject', '#b71c1c'] }[bact];
+      function bcall(confirm) {
+        return fetch(ITAFUNDI.ENDPOINT + '?action=bizapprove&b=' + encodeURIComponent(bid) + '&k=' + encodeURIComponent(c) + '&do=' + bact + (confirm ? '&confirm=1' : ''))
+          .then(function (r) { return r.json(); });
+      }
+      bcall(false).then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        view.innerHTML = '<h2>' + BA[0] + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' +
+          (d.status !== 'PENDING' ? '<p class="hint">Currently: <b>' + esc(d.status.toLowerCase()) + '</b></p>' : '') +
+          (bact === 'approve' || bact === 'approvelic' ? '<p class="hint">Check the registration certificate in the email first. Approval gives 3 free bid credits and emails them their login.</p>' : '') +
+          '<button type="button" class="btn" id="go" style="width:100%;background:' + BA[2] + ';border-color:' + BA[2] + '">' + BA[1] + '</button>';
+        document.getElementById('go').addEventListener('click', function () {
+          this.disabled = true; this.textContent = 'Please wait…';
+          bcall(true).then(function (r) {
+            if (!r.ok) { fail(r.error); return; }
+            if (r.done === 'rejected') { view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They cannot log in. You can change this later in the Businesses tab.</p>'; return; }
+            view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + (r.done === 'licence' ? ': licence verified' : ' is approved') + '</h2>' +
+              '<p>' + (r.licok ? '★ Licence verified. ' : '') + 'Credits: <b>' + r.credits + '</b>.' + (r.emailed ? ' We emailed them their login.' : '') + '</p>' +
+              (r.whatsapp ? '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>' : '');
+          }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+        });
+      }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
+    }
     // ---- Partner applications (?p=…) ----
     function partnerMode() {
       var pact = q.get('do') === 'reject' ? 'reject' : 'approve';
