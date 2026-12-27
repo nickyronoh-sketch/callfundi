@@ -169,12 +169,13 @@
       box.innerHTML = '<div class="msg ok" style="display:block"><b>🎉 The client chose your offer</b> (' + money(b.price) + ', ' + esc(b.duration) + ').<br><br><b>' + esc(c.name) + '</b> · <a href="tel:' + esc(c.phone) + '"><b>' + esc(c.phone) + '</b></a>' + (c.email ? ' · ' + esc(c.email) : '') +
         '<br><a class="btn" href="tel:' + esc(c.phone) + '" style="margin:10px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener" style="margin:10px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a>' +
         '<p style="margin:10px 0 0">Please call the client within 24 hours. Agree the contract and payment directly with them.</p></div>'; return; }
-    if (b && b.status === 'NOT CHOSEN') { box.innerHTML = '<div class="msg info" style="display:block">The client chose another offer. Thank you for bidding.</div>'; return; }
+    if (b && b.status === 'NOT CHOSEN') { box.innerHTML = '<div class="msg info" style="display:block">The client chose another offer. Thank you for bidding.' + (me.cost > me.keep ? ' We returned ' + (me.cost - me.keep) + ' of your credits: only ' + me.keep + ' used.' : '') + '</div>'; return; }
     if (b && b.status === 'REFUNDED') { box.innerHTML = '<div class="msg info" style="display:block">This project closed without a choice. Your credits were refunded.</div>'; return; }
     if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
     var head = b ? '<div class="msg ok" style="display:block"><b>✔ You sent an offer</b> on ' + esc(b.sent) + (b.updated !== b.sent ? ' (updated ' + esc(b.updated) + ')' : '') + ': <b>' + money(b.price) + '</b>, ' + esc(b.duration) + '.' +
       (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
-      : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · you have <b>' + me.credits + '</b></div>';
+      : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · you have <b>' + me.credits + '</b>' +
+        (me.cost > me.keep ? '<br><small>If the client chooses someone else, you get ' + (me.cost - me.keep) + ' credits back (only ' + me.keep + ' used). If the client never chooses or withdraws, you get all ' + me.cost + ' back.</small>' : '<br><small>If the client never chooses or withdraws, you get your credits back.</small>') + '</div>';
     if (!canEdit) { box.innerHTML = head; return; }
     var need = !b && me.credits < me.cost;
     box.innerHTML = head + (need ? '<div class="msg err" style="display:block">You need ' + me.cost + ' credits for this offer. You have ' + me.credits + '. Buy credits below.</div><div id="tuBox" class="card" style="background:var(--soft)"></div>' : '') +
@@ -190,7 +191,7 @@
       e.preventDefault();
       var m = $('bidMsg'), d = { kind: 'bid', session: bizS(), pj: p.ref, price: f.price.value, duration: f.duration.value, proposal: f.proposal.value };
       function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
-      if (!b && !confirm('Send this offer? ' + me.cost + ' credits will be used. You can edit it later but not withdraw it.')) return;
+      if (!b && !confirm('Send this offer? ' + me.cost + ' credits will be used' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' come back if you are not chosen)' : '') + '. You can edit it later but not withdraw it.')) return;
       var btn = f.querySelector('button'); btn.disabled = true; say('info', 'Sending…');
       readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {
         btn.disabled = false;
