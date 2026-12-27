@@ -19,19 +19,19 @@
 <body>
   <header id="site-header"></header>
 
-  <section class="page-head"><div class="container"><h1>Request a fundi / technician</h1><p>Tell us about your job, whether it's a new building, a renovation or a small repair. Choose a verified fundi near you for free, and they will call you. Not sure who you need? Send your request and we will help.</p></div></section>
+  <section class="page-head"><div class="container"><h1>Request a fundi / technician</h1><p>For repairs and small jobs: something broken, leaking, not working, or a small installation. Choose a verified fundi or technician near you for free, and they will call you.</p></div></section>
   <main class="form-wrap">
     <form class="form" data-kind="request" novalidate>
       <fieldset>
         <legend>The job</legend>
-        <div><b>What type of work is it?</b> <span class="req">*</span>
-          <div class="work-types" data-work></div></div>
-        <label><span>What kind of fundi do you need? <span class="req">*</span></span>
-          <span class="hint">Not sure, or need more than one fundi (for example a whole house)? Choose "I need several fundis / help to plan" at the bottom of the list and we will help you.</span>
+        <input type="hidden" name="work" value="Minor repair / fixing" />
+        <div class="msg info" style="display:block;margin:0 0 6px">🏗️ <b>Building new, renovating, or a bigger job?</b> <a href="post-project.html">Post a project</a> instead. Verified companies and professionals will send you offers. It is free.</div>
+        <label><span>What kind of fundi / technician do you need? <span class="req">*</span></span>
+          <span class="hint">Not sure? Choose "Not sure which fundi / technician I need" at the bottom of the list and we will help you.</span>
           <select name="trade" data-trades="select" required></select></label>
         <button type="button" class="link-btn" id="showAllTrades" hidden>Show all trades</button>
         <label><span>Describe the problem <span class="req">*</span></span>
-          <span class="hint">For example: "Kitchen tap leaking", "Roof leaking in two rooms", "Build a 3-bedroom house" or "Solar panel not charging".</span>
+          <span class="hint">For example: "Kitchen tap leaking", "Roof leaking in two rooms", "Socket not working" or "Solar panel not charging".</span>
           <textarea name="details" required minlength="20" maxlength="800"></textarea></label>
         <div class="row2">
           <label>Where is the job?

@@ -13,7 +13,7 @@ var ITAFUNDI = {
 // Trades: [id, name, icon, short description, group, work types it is NOT shown for]
 // Work types: new = New building project, reno = Renovation or major repair, minor = Minor repair / fixing
 var TRADE_GROUPS = [
-  ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical & energy'], ['structure', 'Structure & masonry'],
+  ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical, energy & networks'], ['structure', 'Structure & masonry'],
   ['roof', 'Roofing & carpentry'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
 ];
 var TRADES = [
@@ -23,6 +23,7 @@ var TRADES = [
   ['biogas', 'Biodigester & biogas installation', '♻️', 'Biodigester toilets, biogas plants, gas piping and cookers, repairs', 'water', []],
   ['electrical', 'Electrical wiring', '💡', 'House wiring, sockets, lights, faults and power connections', 'power', []],
   ['solar', 'Solar installation', '☀️', 'Solar panels, batteries, inverters, solar lights and pumps', 'power', []],
+  ['networking', 'WiFi, networking & CCTV', '📶', 'WiFi and internet setup, network cables, CCTV cameras, TV and decoder installation', 'power', []],
   ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, fridges, cookers, washing machines, microwaves and other appliances', 'power', ['new']],
   ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
   ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
@@ -110,7 +111,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         box.appendChild(og);
       });
       var pg = document.createElement('optgroup'); pg.label = 'Not sure?';
-      var po = document.createElement('option'); po.value = PLAN_TRADE; po.textContent = '👷  I need several fundis / help to plan'; po.dataset.id = 'plan';
+      var po = document.createElement('option'); po.value = PLAN_TRADE; po.textContent = '🤔  Not sure which fundi / technician I need'; po.dataset.id = 'plan';
       pg.appendChild(po); box.appendChild(pg);
     } else if (kind === 'chips') {
       TRADE_GROUPS.forEach(function (g) {
@@ -163,7 +164,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
 
   // ---------- Request form: type of work filters the trade list ----------
   var workBox = $('[data-work]'), tradeList = $('select[data-trades="select"]');
-  if (workBox && tradeList) {
+  if (workBox && tradeList && workBox.hasAttribute('data-choose')) {
     workBox.innerHTML = WORK_TYPES.map(function (w) {
       return '<label class="work-opt"><input type="radio" name="work" value="' + tradeEsc(w[1]) + '" data-id="' + w[0] + '" required>' +
         '<span><b>' + tradeEsc(w[1]) + '</b><small>' + tradeEsc(w[2]) + '</small></span></label>';
