@@ -464,3 +464,13 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tile-count[hidden] { display: none; }
 .cross-invite { margin-top: 14px; padding: 14px; border-radius: 12px; background: #fff; border: 1.5px dashed #0b88d1; color: var(--navy); }
 .cross-invite .btn { margin-top: 10px; }
+
+/* ---------- Reviews ---------- */
+.stars-line { color: #c77700; font-weight: 800; margin: 4px 0 2px; } .stars-line small { color: var(--grey); font-weight: 600; } .stars-line.new { color: var(--grey); font-weight: 600; font-size: .85rem; }
+.rev { padding: 8px 0; border-bottom: 1px solid var(--line); } .rev p { margin: 4px 0 0; } .rev small { color: var(--grey); }
+.rev-stars { color: #f5a623; letter-spacing: 1px; } .rev-stars i { color: #ddd; font-style: normal; }
+.rev-reply { background: var(--soft); padding: 6px 10px; border-radius: 8px; font-size: .92rem; }
+.star-pick { display: flex; gap: 4px; flex-direction: row-reverse; justify-content: flex-end; }
+.star-pick input { position: absolute; opacity: 0; } .star-pick span { font-size: 2.1rem; color: #ddd; cursor: pointer; line-height: 1; }
+.star-pick label:hover span, .star-pick label:hover ~ label span, .star-pick input:checked + span, .star-pick label:has(input:checked) ~ label span { color: #f5a623; }
+.reply-box { margin: 4px 0 10px; } .reply-box .btn { margin-top: 6px; }

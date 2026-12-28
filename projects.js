@@ -72,6 +72,11 @@
       }).catch(function () { go.disabled = false; say('err', 'Could not connect. Please try again.'); });
     });
   };
+  function revHtml(r) {
+    return '<div class="rev"><span class="rev-stars">' + '★★★★★'.slice(0, r.stars) + '<i>' + '★★★★★'.slice(r.stars) + '</i></span> <small>' + esc(r.client) + ' · ' + esc(r.date) + '</small>' +
+      (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + (r.reply ? '<p class="rev-reply"><b>Reply:</b> ' + esc(r.reply) + '</p>' : '') + '</div>';
+  }
+  window.cfRevHtml = revHtml;
   function where(p) { return [p.town, p.subcounty, p.county].filter(Boolean).join(', '); }
   function meta(p) {
     return '<div class="pmeta"><span class="psize ' + esc(String(p.size).toLowerCase()) + '">' + esc(SIZE[p.size] || 'Project') + '</span>' +
@@ -219,18 +224,25 @@
         '<h3 style="margin:18px 0 6px">Offers (' + (p.offers || []).length + ')</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
           var bz = o.business;
           return '<div class="offer"><div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
+            (bz.rating && bz.rating.count ? '<div class="stars-line">★ ' + bz.rating.avg + ' <small>(' + bz.rating.count + ' review' + (bz.rating.count > 1 ? 's' : '') + ')</small></div>' : '<div class="stars-line new">New on CallFundi</div>') +
             '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
             '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
             '<p style="white-space:pre-wrap;margin:10px 0">' + esc(o.proposal) + '</p>' +
             (o.status === 'CHOSEN' ? '<div class="msg ok" style="display:block;margin:0 0 10px"><b>✔ You chose this bidder.</b><br>' + esc(bz.contact || bz.name) + ' · <a href="tel:' + esc(bz.phone) + '"><b>' + esc(bz.phone) + '</b></a>' + (bz.email ? ' · ' + esc(bz.email) : '') +
               '<br><a class="btn" href="tel:' + esc(bz.phone) + '" style="margin:8px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(bz.whatsapp) + '" target="_blank" rel="noopener" style="margin:8px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a></div>' : '') +
             (o.hasFile ? '<button type="button" class="btn ghost ofile" data-bid="' + esc(o.ref) + '" style="padding:6px 12px">📎 Open their quotation</button> ' : '') +
+            (bz.rating && bz.rating.count ? '<details style="margin-top:8px"><summary>What clients say</summary>' + bz.rating.recent.map(revHtml).join('') + '</details>' : '') +
             (bz.about ? '<details style="margin-top:8px"><summary>About ' + esc(bz.name) + '</summary><p>' + esc(bz.about) + '</p>' + (bz.services ? '<p><b>Services:</b> ' + esc(bz.services) + '</p>' : '') + (bz.web ? '<p><b>Website:</b> ' + esc(bz.web) + '</p>' : '') + '</details>' : '') +
             (canChoose ? '<button type="button" class="btn choose" data-bid="' + esc(o.ref) + '" data-name="' + esc(bz.name) + '" style="width:100%;margin-top:10px">Choose this bidder</button>' : '') +
             '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
         }).join('') + (canChoose ? '<div class="card" style="background:var(--soft);margin-top:10px"><b>How choosing works:</b> when you choose a bidder, you get their phone and email, and they get yours. The other bidders are told. ' +
             'Agree the contract and payment directly with them. CallFundi connects you but does not manage the work. You can choose until <b>' + esc(p.chooseUntil) + '</b>.</div>' : '')
           : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or consultant sends an offer.</div>') +
+        (p.canReview ? '<div class="card review-box" id="review" style="margin-top:14px"><h3 style="margin:0 0 6px">⭐ Rate the business you chose</h3><p class="hint" style="margin:0 0 8px">Your review helps other clients choose well. Your first name and type of client are shown.</p>' +
+          '<div class="star-pick">' + [5, 4, 3, 2, 1].map(function (n) { return '<label><input type="radio" name="rstars" value="' + n + '"><span>★</span></label>'; }).join('') + '</div>' +
+          '<textarea id="rcomment" rows="3" maxlength="600" placeholder="How was the work, the timing and the communication?" style="width:100%;margin-top:8px;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></textarea>' +
+          '<button type="button" class="btn" id="rsend" style="margin-top:8px">Send review</button><div class="msg" id="rmsg"></div></div>'
+          : p.review ? '<div class="card" style="margin-top:14px"><b>Your review:</b> ' + revHtml(p.review) + '</div>' : '') +
         '<details style="margin-top:14px"><summary>Your project details</summary><p style="white-space:pre-wrap">' + esc(p.scope) + '</p></details>' +
         (p.status === 'OPEN' ? '<p style="margin-top:14px"><a href="' + esc(p.public) + '">See how it looks on the public board</a></p>' : '') +
         (p.status === 'OPEN' || p.status === 'PENDING' || p.status === 'CLOSED' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
@@ -241,6 +253,19 @@
         api({ kind: 'choose', t: t, bid: b.dataset.bid }).then(function (r) { if (!r.ok) { alert(r.error); location.reload(); return; } renderMy(r); window.scrollTo(0, 0); })
           .catch(function () { alert('Could not connect. Please try again.'); location.reload(); });
       }); });
+      var rs = $('rsend');
+      if (rs) {
+        if (location.hash === '#review') $('review').scrollIntoView({ behavior: 'smooth' });
+        rs.addEventListener('click', function () {
+          var st = my.querySelector('input[name=rstars]:checked'), m = $('rmsg');
+          function say(c, h) { m.className = 'msg ' + c; m.innerHTML = h; m.style.display = 'block'; }
+          if (!st) return say('err', 'Please choose 1 to 5 stars.');
+          rs.disabled = true; say('info', 'Sending…');
+          api({ kind: 'review', t: t, stars: st.value, comment: $('rcomment').value }).then(function (r) {
+            if (!r.ok) { rs.disabled = false; return say('err', esc(r.error)); } renderMy(r);
+          }).catch(function () { rs.disabled = false; say('err', 'Could not connect. Please try again.'); });
+        });
+      }
       var w = $('withdraw');
       if (w) w.addEventListener('click', function () {
         if (!confirm('Withdraw this project? It will be removed from the board' + ((p.offers || []).length ? ' and the bidders will get their credits back' : '') + '.')) return;

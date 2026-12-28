@@ -138,6 +138,16 @@
         $('alertText').innerHTML = 'We email you when a project in your categories (<b>' + esc(b.categories) + '</b>) is posted in ' + (b.area === 'All of Kenya' ? '<b>any county</b>' : 'the counties you work in (<b>' + esc(b.area) + '</b>)') + '.';
       }
     }
+    var rt = data.rating || { count: 0, recent: [] };
+    if ($('revCard')) {
+      $('revCard').hidden = b.status !== 'APPROVED';
+      $('bReviews').innerHTML = rt.count ? '<p style="margin:0 0 8px"><span class="credit-big" style="font-size:2rem">★ ' + rt.avg + '</span> from ' + rt.count + ' review' + (rt.count > 1 ? 's' : '') + '</p>' +
+        rt.recent.map(function (r) {
+          return (window.cfRevHtml ? cfRevHtml(r) : '') + (r.reply ? '' : '<div class="reply-box" data-ref="' + esc(r.ref) + '"><button type="button" class="link-btn rp-open">Reply once to this review</button>' +
+            '<div hidden><textarea rows="2" maxlength="400" style="width:100%;padding:8px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit" placeholder="Thank the client, or explain politely"></textarea><button type="button" class="btn sm rp-send">Send reply</button><div class="msg"></div></div></div>');
+        }).join('')
+        : '<p class="note" style="margin:0">No reviews yet. When a client chooses you, they can rate your work here. Good reviews help you win more projects.</p>';
+    }
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
       return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +
@@ -191,5 +201,20 @@
       aon.disabled = false; if (!r.ok) { aon.checked = !aon.checked; return say('err', esc(r.error)); }
       data.alerts = r.alerts; say('ok', r.alerts.on ? '✔ Alerts are on.' : '✔ Alerts are off. You can still see projects on your dashboard and the Projects board.');
     }).catch(function () { aon.disabled = false; aon.checked = !aon.checked; say('err', 'Could not connect. Please try again.'); });
+  });
+
+  // ---------- Reply once to a review ----------
+  var rvb = $('bReviews');
+  if (rvb) rvb.addEventListener('click', function (e) {
+    var box = e.target.closest('.reply-box'); if (!box) return;
+    if (e.target.classList.contains('rp-open')) { box.querySelector('div').hidden = false; e.target.hidden = true; return; }
+    if (!e.target.classList.contains('rp-send')) return;
+    var m = box.querySelector('.msg'), btn = e.target;
+    function say(c, h) { m.className = 'msg ' + c; m.innerHTML = h; m.style.display = 'block'; }
+    btn.disabled = true; say('info', 'Sending…');
+    api({ kind: 'breply', session: data._s, ref: box.getAttribute('data-ref'), reply: box.querySelector('textarea').value }).then(function (r) {
+      btn.disabled = false; if (!r.ok) return say('err', esc(r.error));
+      data.rating = r.rating; render();
+    }).catch(function () { btn.disabled = false; say('err', 'Could not connect. Please try again.'); });
   });
 })();
