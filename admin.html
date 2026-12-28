@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Management — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>Management dashboard</h1><p>Everything waiting for you, and how CallFundi is doing.</p></div></section>
+  <main class="container" style="padding:24px 16px 48px">
+    <div id="login" class="card" style="max-width:420px;margin:0 auto">
+      <form class="form" id="aLogin">
+        <label><b>Admin email</b><input id="aEmail" type="email" required autocomplete="username" /></label>
+        <label><b>Password</b><input id="aPass" type="password" required autocomplete="current-password" /></label>
+        <label class="consent"><input type="checkbox" id="aRemember" /><span>Keep me signed in on this device</span></label>
+        <button class="btn" type="submit" style="width:100%">Log in</button>
+      </form>
+      <div class="msg" id="aMsg"></div>
+      <p class="hint">Forgot it? In the Google Sheet: CallFundi → Set admin password.</p>
+    </div>
+    <div id="dash" hidden>
+      <div class="admin-bar"><span class="hint" id="aUpdated"></span><span><button class="btn sm" id="aRefresh" type="button">↻ Refresh</button> <button class="btn sm ghost" id="aOut" type="button">Log out</button></span></div>
+      <h2 class="admin-h">📋 To do <span class="count" id="todoCount">0</span></h2>
+      <div id="todoTabs" class="tags" style="margin-bottom:12px"></div>
+      <div id="todo"></div>
+      <h2 class="admin-h">📊 Overview</h2>
+      <div class="kpi-grid" id="kpis"></div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
