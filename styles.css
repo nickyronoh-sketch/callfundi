@@ -455,3 +455,6 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tiles + .doors-login { margin-top: 20px; }
 .tiles-h { grid-column: 1 / -1; color: #fff; font-size: 1.15rem; margin: 6px 0 -2px; letter-spacing: .02em; }
 .tiles-h:not(:first-child) { margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.25); }
+.tile-btn { display: block; margin-top: 2px; padding: 8px 10px; border-radius: 10px; color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.2; width: 100%; max-width: 220px; }
+.tile.fix .tile-btn { background: var(--orange); }
+.tile.project .tile-btn { background: #0b88d1; }
