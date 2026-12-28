@@ -131,6 +131,13 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           box.appendChild(a);
         });
       });
+    } else if (kind === 'tags') {
+      TRADES.forEach(function (t, i) {
+        var a = document.createElement('a'); a.className = 'tag' + (HOME_PICKS.indexOf(t[0]) < 0 ? ' tag-more' : ''); a.href = 'request.html?trade=' + t[0];
+        a.innerHTML = t[2] + ' ' + tradeEsc(t[1]); box.appendChild(a);
+      });
+      var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'tag tag-toggle'; mb.textContent = '+ ' + (TRADES.length - HOME_PICKS.length) + ' more';
+      mb.addEventListener('click', function () { box.classList.add('open'); mb.remove(); }); box.appendChild(mb);
     } else if (kind === 'mini') {
       TRADES.filter(function (t) { return HOME_PICKS.indexOf(t[0]) >= 0; }).forEach(function (t) {
         var m = document.createElement('a'); m.href = 'request.html?trade=' + t[0];
@@ -151,6 +158,8 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         var a = document.createElement('a'); a.className = 'pcat'; a.href = 'post-project.html';
         a.innerHTML = '<span class="ico">' + g[1] + '</span><h3>' + tradeEsc(g[0]) + '</h3><p>' + tradeEsc(g[3]) + '</p>';
         box.appendChild(a);
+      } else if (kind === 'tags') {
+        var t = document.createElement('a'); t.className = 'tag'; t.href = 'post-project.html'; t.innerHTML = g[1] + ' ' + tradeEsc(g[0]); box.appendChild(t);
       } else if (kind === 'chips') {
         var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1] + ' ' + g[0]; box.appendChild(h);
         g[2].forEach(function (c) {
