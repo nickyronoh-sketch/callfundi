@@ -55,7 +55,7 @@ var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation
 var CF_PREFILL = 'cf-prefill';
 function cfSavePrefill(o) { try { sessionStorage.setItem(CF_PREFILL, JSON.stringify(o)); } catch (e) {} }
 function cfTakePrefill() { try { var x = JSON.parse(sessionStorage.getItem(CF_PREFILL) || 'null'); return x; } catch (e) { return null; } }
-// Project categories for companies and professionals: [group, icon, [categories], examples]
+// Project categories for companies and consultants: [group, icon, [categories], examples]
 var PROJECT_CATS = [
   ['Design & construction', '🏗️', ['Architecture & design', 'Quantity surveying', 'Structural & civil engineering', 'Building contractor'], 'House and school designs, BQs, construction'],
   ['Water', '💧', ['Borehole drilling', 'Pumps & water systems', 'Water treatment & purification'], 'Boreholes, solar pumping, tanks, piping'],

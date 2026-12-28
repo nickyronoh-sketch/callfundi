@@ -1,4 +1,4 @@
-/* CallFundi — businesses and professionals: sign-up (business-join.html) and dashboard (business.html) */
+/* CallFundi — businesses and consultants: sign-up (business-join.html) and dashboard (business.html) */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

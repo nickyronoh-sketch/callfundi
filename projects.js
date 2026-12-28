@@ -104,7 +104,7 @@
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
         show('ok', '<b>Thank you! Your project has been sent (ref ' + esc(res.id) + ').</b><br>We will check it and put it on the Projects board, usually within a day. ' +
-          'We have emailed you, and will email you again when it is live. Companies and professionals will then send you offers.<br><br><b>Save your private link</b> to follow your project:<br><a href="' + esc(res.link) + '">' + esc(res.link) + '</a>' +
+          'We have emailed you, and will email you again when it is live. Companies and consultants will then send you offers.<br><br><b>Save your private link</b> to follow your project:<br><a href="' + esc(res.link) + '">' + esc(res.link) + '</a>' +
           '<br><br><a class="btn" href="https://wa.me/?text=' + encodeURIComponent('My CallFundi project link: ' + res.link) + '" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">Save the link on WhatsApp</a>');
       }).catch(function (err) { btn.disabled = false; show('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please check your internet and try again.'); });
     });
@@ -158,7 +158,7 @@
     var box = $('bidArea');
     if (!me) {
       box.innerHTML = p.status === 'OPEN' ? '<div class="accept-box"><p><b>Want this job?</b> Sending an offer uses <b>' + p.credits + ' credits</b> (' + esc(SIZE[p.size] || '') + ').</p>' +
-        '<p class="hint" style="margin:0 0 10px">Only approved companies and professionals can send offers.</p>' +
+        '<p class="hint" style="margin:0 0 10px">Only approved companies and consultants can send offers.</p>' +
         '<a class="btn" href="business.html?next=' + encodeURIComponent('project.html?id=' + p.ref) + '">Business login</a> <a class="btn ghost" href="business-join.html">Register your business</a></div>'
         : '<p class="msg info" style="display:block">This project is closed for offers.</p>';
       return;
@@ -207,7 +207,7 @@
   if (my) {
     var t = new URLSearchParams(location.search).get('t');
     var STATUS = { PENDING: ['⏳ Being checked', 'We are checking your project. It will appear on the Projects board soon, usually within a day.'],
-      OPEN: ['✔ Live on the board', 'Companies and professionals can now see your project and send offers.'],
+      OPEN: ['✔ Live on the board', 'Companies and consultants can now see your project and send offers.'],
       CLOSED: ['Closed for offers', 'The offer period has ended.'], WITHDRAWN: ['Withdrawn', 'You withdrew this project.'],
       REJECTED: ['Not published', 'We could not publish this project. Please WhatsApp us on 0702 468 500.'], AWARDED: ['Bidder chosen', 'You chose a bidder. Their contacts are below, and they have your contacts too.'],
       CLOSED: ['Closed for offers', 'The offer period has ended. You can still choose one of the offers below.'], EXPIRED: ['Expired', 'No bidder was chosen in time.'] };
@@ -230,7 +230,7 @@
             '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
         }).join('') + (canChoose ? '<div class="card" style="background:var(--soft);margin-top:10px"><b>How choosing works:</b> when you choose a bidder, you get their phone and email, and they get yours. The other bidders are told. ' +
             'Agree the contract and payment directly with them. CallFundi connects you but does not manage the work. You can choose until <b>' + esc(p.chooseUntil) + '</b>.</div>' : '')
-          : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or professional sends an offer.</div>') +
+          : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or consultant sends an offer.</div>') +
         '<details style="margin-top:14px"><summary>Your project details</summary><p style="white-space:pre-wrap">' + esc(p.scope) + '</p></details>' +
         (p.status === 'OPEN' ? '<p style="margin-top:14px"><a href="' + esc(p.public) + '">See how it looks on the public board</a></p>' : '') +
         (p.status === 'OPEN' || p.status === 'PENDING' || p.status === 'CLOSED' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');

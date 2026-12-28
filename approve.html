@@ -98,7 +98,7 @@
         });
       }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
     }
-    // ---- Businesses and professionals (?b=…) ----
+    // ---- Businesses and consultants (?b=…) ----
     function bizMode() {
       var bact = ['approve', 'approvelic', 'lic', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
       var BA = { approve: ['Approve business ', '✔ Yes, approve', '#2e7d32'], approvelic: ['Approve and verify licence of ', '✔ Yes, approve + licence verified', '#1b5e20'],
