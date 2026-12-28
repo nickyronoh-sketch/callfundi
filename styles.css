@@ -459,3 +459,6 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tile.fix .tile-btn { background: var(--orange); }
 .tile.project .tile-btn { background: #0b88d1; }
 .tile-count { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #e3f0fb; color: #0a5a8f; font-weight: 700; font-size: .82rem; }
+.tile.wide { grid-column: 1 / -1; }
+.tile-sub { color: var(--grey); font-weight: 600; font-size: .95rem; }
+.tile-count[hidden] { display: none; }
