@@ -73,7 +73,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '<div class="container header-inner">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt=""><b>Call<span>Fundi</span></b></a>' +
         '<nav class="nav"><a href="index.html#how">How it works</a><a href="fundi.html">Fundis</a><a href="projects.html">Projects</a><a href="business.html">Businesses</a><a href="partner.html">Partners</a>' +
-        '<a class="cta cta2" href="post-project.html">Post a project</a><a class="cta" href="request.html">Request a fundi / technician</a></nav>' +
+        (document.body.hasAttribute('data-home') ? '' : '<a class="cta cta2" href="post-project.html">Post a project</a><a class="cta" href="request.html">Request a fundi / technician</a>') + '</nav>' +
       '</div>';
   }
   var footer = document.getElementById('site-footer');

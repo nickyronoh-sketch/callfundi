@@ -453,3 +453,5 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tiles-line { grid-column: 1 / -1; height: 1px; background: rgba(255,255,255,.25); margin: 4px 0; }
 @media (max-width: 560px) { .tile { min-height: 128px; } .tile-ico { font-size: 2.2rem; } .tile b { font-size: 1rem; } }
 .tiles + .doors-login { margin-top: 20px; }
+.tiles-h { grid-column: 1 / -1; color: #fff; font-size: 1.15rem; margin: 6px 0 -2px; letter-spacing: .02em; }
+.tiles-h:not(:first-child) { margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.25); }
