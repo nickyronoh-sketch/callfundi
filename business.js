@@ -130,6 +130,14 @@
       }).join('') : '<p class="note" style="margin:0">No open projects in your categories and counties right now. We will show new ones here.</p>';
     $('bPrice').textContent = '';
     if (b.status === 'APPROVED' && window.cfTopup) window.cfTopup($('bTopup'), data._s, data.packs, b.phone, function () { setTimeout(function () { load(data._s); }, 1500); });
+    var al = data.alerts, ac = $('alertCard');
+    if (ac) {
+      ac.hidden = b.status !== 'APPROVED' || !al;
+      if (al) {
+        $('alertOn').checked = al.on;
+        $('alertText').innerHTML = 'We email you when a project in your categories (<b>' + esc(b.categories) + '</b>) is posted in ' + (b.area === 'All of Kenya' ? '<b>any county</b>' : 'the counties you work in (<b>' + esc(b.area) + '</b>)') + '.';
+      }
+    }
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
       return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +
@@ -172,4 +180,16 @@
   $('refresh').addEventListener('click', function () { if (data) load(data._s); });
   $('logout').addEventListener('click', function () { if (data) api({ kind: 'blogout', session: data._s }).catch(function () {}); setS(null); data = null; showForm('login'); lmsg(''); });
   if (token) showForm('reset'); else { var s = getS(); if (s) load(s); else showForm('login'); }
+
+  // ---------- New-project alert setting (on / off) ----------
+  var aon = $('alertOn');
+  if (aon) aon.addEventListener('change', function () {
+    var m = $('alertMsg');
+    function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+    aon.disabled = true; say('info', 'Saving…');
+    api({ kind: 'balerts', session: data._s, on: aon.checked ? 'yes' : 'no' }).then(function (r) {
+      aon.disabled = false; if (!r.ok) { aon.checked = !aon.checked; return say('err', esc(r.error)); }
+      data.alerts = r.alerts; say('ok', r.alerts.on ? '✔ Alerts are on.' : '✔ Alerts are off. You can still see projects on your dashboard and the Projects board.');
+    }).catch(function () { aon.disabled = false; aon.checked = !aon.checked; say('err', 'Could not connect. Please try again.'); });
+  });
 })();

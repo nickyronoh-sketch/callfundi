@@ -93,6 +93,7 @@
             view.innerHTML = r.done === 'rejected'
               ? '<h2 style="color:#b71c1c">✖ Project not published</h2><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell the client on WhatsApp</a>'
               : '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is live</h2><p>Published as a <b>' + esc(String(r.size).toLowerCase()) + '</b> project. <a href="' + esc(r.public) + '" target="_blank" rel="noopener">See it on the board</a>.</p>' +
+                (r.alerted !== undefined ? '<p class="hint">🔔 Alert emailed to <b>' + r.alerted + '</b> matching business' + (r.alerted === 1 ? '' : 'es') + '.</p>' : '') +
                 (r.whatsapp ? '<p>✉ The client has been emailed their private link. <b>Now send it on WhatsApp too:</b></p><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send the client the live message on WhatsApp</a>' : '');
           }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
         });
