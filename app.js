@@ -428,7 +428,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
       var basicPh = kind === 'join' && data.basic === 'yes';
-      if (kind === 'join' && !basicPh && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email || '').trim())) { show('err', 'Please enter your email address (the Gmail on your phone). We only use it if you forget your password.'); return; }
+      if (kind === 'join' && String(data.email || '').trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email).trim())) { show('err', 'Please check your email address, or leave it empty.'); return; }
       if (kind === 'join') {
         if (basicPh) { delete data.password; delete data.password2; }
         else {
