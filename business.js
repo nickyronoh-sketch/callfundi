@@ -48,12 +48,17 @@
         set('contact', pf.name); set('phone', pf.phone); set('email', pf.email); set('bname', pf.business);
         var cs = form.querySelector('select[name="county"]'); if (cs && pf.county) cs.value = pf.county;
         var want = []; (pf.trades || []).forEach(function (t) { (TRADE_TO_CATS[t] || []).forEach(function (c) { if (want.indexOf(c) < 0) want.push(c); }); });
+        want = want.slice(0, 4);
         setTimeout(function () { form.querySelectorAll('input[name="categories"]').forEach(function (c) { if (want.indexOf(c.value) >= 0) c.checked = true; }); }, 0);
         var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
         nb.innerHTML = 'We filled in your details from your fundi account. Add your business name, registration and the counties you work in.';
         form.insertBefore(nb, form.firstChild);
       }
     }
+    form.addEventListener('change', function (e) {
+      if (e.target.name !== 'categories' || !e.target.checked) return;
+      if (form.querySelectorAll('input[name="categories"]:checked').length > 4) { e.target.checked = false; alert('You can choose up to 4 categories: the work you do best.'); }
+    });
     var msg = $('bizMsg');
     function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.style.display = 'block'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     form.addEventListener('submit', function (e) {
@@ -64,6 +69,7 @@
       if (!String(d.bname || '').trim() || !String(d.contact || '').trim()) return show('err', 'Please enter the business name and the contact person.');
       if (!d.btype) return show('err', 'Please choose the type of business.');
       if (!(d.categories || []).length) return show('err', 'Please choose at least one category of work.');
+      if ((d.categories || []).length > 4) return show('err', 'Please choose up to 4 categories: the work you do best. Large firms that do more can WhatsApp us on 0702 468 500.');
       if (!String(d.regno || '').trim()) return show('err', 'Please enter your registration number.');
       if (!d.county) return show('err', 'Please choose your home county.');
       if (d.allkenya !== 'yes' && !(d.areas || []).length) return show('err', 'Please choose the counties you work in, or tick "All of Kenya".');

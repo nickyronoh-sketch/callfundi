@@ -123,6 +123,13 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       var pg = document.createElement('optgroup'); pg.label = 'Not sure?';
       var po = document.createElement('option'); po.value = PLAN_TRADE; po.textContent = '🤔  Not sure which fundi / technician I need'; po.dataset.id = 'plan';
       pg.appendChild(po); box.appendChild(pg);
+    } else if (kind === 'main') {
+      box.innerHTML = '<option value="">Choose your main trade…</option>';
+      TRADE_GROUPS.forEach(function (g) {
+        var og = document.createElement('optgroup'); og.label = g[1];
+        TRADES.filter(function (t) { return t[4] === g[0]; }).forEach(function (t) { var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; og.appendChild(o); });
+        box.appendChild(og);
+      });
     } else if (kind === 'chips') {
       TRADE_GROUPS.forEach(function (g) {
         var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1]; box.appendChild(h);
@@ -303,6 +310,22 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     Array.prototype.forEach.call(tradeSel.options, function (o) { if (o.dataset.id === tradeParam) tradeSel.value = o.value; });
   }
 
+  // ---------- Fundi sign-up: main trade + up to 2 others ----------
+  var mainSel = $('select[data-trades="main"]'), extraBox = $('[data-trades="chips"][data-max]');
+  if (mainSel && extraBox) {
+    var maxX = Number(extraBox.getAttribute('data-max')) || 2;
+    var syncX = function (changed) {
+      extraBox.querySelectorAll('input[name="trades"]').forEach(function (c) {
+        var isMain = c.value === mainSel.value; if (isMain) c.checked = false;
+        c.disabled = isMain; c.parentNode.style.display = isMain ? 'none' : '';
+      });
+      var on = extraBox.querySelectorAll('input[name="trades"]:checked');
+      if (on.length > maxX && changed) { changed.checked = false; alert('You can choose up to ' + maxX + ' other trades. You can ask to add more later from your dashboard.'); }
+    };
+    mainSel.addEventListener('change', function () { syncX(); });
+    extraBox.addEventListener('change', function (e) { if (e.target.name === 'trades') syncX(e.target); });
+  }
+
   // ---------- Coming from a business sign-up: pre-fill the fundi form ----------
   var joinForm = $('form[data-kind="join"]');
   if (joinForm && new URLSearchParams(location.search).get('from') === 'business') {
@@ -311,7 +334,9 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       ['name', 'phone', 'email', 'business'].forEach(function (k) { var el = joinForm.querySelector('[name="' + k + '"]'); if (el && pf[k]) el.value = pf[k]; });
       var cs = joinForm.querySelector('select[name="county"]'); if (cs && pf.county) { cs.value = pf.county; cs.dispatchEvent(new Event('change')); }
       var cats = pf.categories || [];
-      joinForm.querySelectorAll('input[name="trades"]').forEach(function (c) { if ((TRADE_TO_CATS[c.value] || []).some(function (x) { return cats.indexOf(x) >= 0; })) c.checked = true; });
+      var fit = TRADES.map(function (t) { return t[1]; }).filter(function (t) { return (TRADE_TO_CATS[t] || []).some(function (x) { return cats.indexOf(x) >= 0; }); });
+      if (mainSel && fit[0]) { mainSel.value = fit[0]; mainSel.dispatchEvent(new Event('change')); }
+      joinForm.querySelectorAll('input[name="trades"]').forEach(function (c) { if (fit.slice(1, 3).indexOf(c.value) >= 0) c.checked = true; });
       var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
       nb.innerHTML = 'We filled in your details from <b>' + tradeEsc(pf.business || 'your business') + '</b>. Check your trades, then add your wards and the rest.';
       joinForm.insertBefore(nb, joinForm.firstChild);
@@ -372,6 +397,11 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     new FormData(form).forEach(function (v, k) {
       if (data[k]) data[k] = [].concat(data[k], v); else data[k] = v;
     });
+    if (data.maintrade !== undefined) {                            // fundi sign-up: main trade first, then up to 2 more
+      var ex = [].concat(data.trades || []).filter(function (t) { return t && t !== data.maintrade; });
+      data.trades = [data.maintrade].concat(ex).filter(Boolean);
+      delete data.maintrade;
+    }
     if (Array.isArray(data.trades)) data.trades = data.trades.join(', ');
     return data;
   }
@@ -426,7 +456,8 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         data.town = list.join('; ');                               // summary of wards for the Areas column
       }
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
-      if (kind === 'join' && !data.trades) { show('err', 'Please choose at least one trade.'); return; }
+      if (kind === 'join' && !data.trades) { show('err', 'Please choose your main trade.'); return; }
+      if (kind === 'join' && String(data.trades).split(/,\s*/).length > 3) { show('err', 'Please choose your main trade and up to 2 other trades.'); return; }
       var basicPh = kind === 'join' && data.basic === 'yes';
       if (kind === 'join' && String(data.email || '').trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.email).trim())) { show('err', 'Please check your email address, or leave it empty.'); return; }
       if (kind === 'join') {

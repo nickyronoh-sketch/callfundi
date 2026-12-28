@@ -62,6 +62,13 @@
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
     $('emailCard').hidden = !!f.email;
+    var tr = $('tradeReq');
+    if (tr) {
+      tr.hidden = f.verified !== 'YES';
+      var have = String(f.trades || ''), sel = $('newTrade');
+      sel.innerHTML = '<option value="">Choose a trade…</option>' + TRADES.filter(function (t) { return have.indexOf(t[1]) < 0; })
+        .map(function (t) { return '<option value="' + esc(t[1]) + '">' + t[2] + '  ' + esc(t[1]) + '</option>'; }).join('');
+    }
     renderVerify();
   }
 
@@ -252,4 +259,21 @@
 
   if (resetToken) showForm('reset');
   else { var s = getSession(); if (s) load(s); }
+
+  // ---------- Ask to add a trade (checked by CallFundi) ----------
+  var atb = $('addTradeBtn');
+  if (atb) {
+    atb.addEventListener('click', function () { $('tradeBox').hidden = !$('tradeBox').hidden; });
+    $('sendTrade').addEventListener('click', function () {
+      var m = $('tradeMsg'), b = this;
+      function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+      if (!$('newTrade').value) return say('err', 'Please choose a trade.');
+      b.disabled = true; say('info', 'Sending…');
+      api({ kind: 'ftrade', session: data._session, trade: $('newTrade').value, why: $('tradeWhy').value }).then(function (r) {
+        b.disabled = false;
+        if (!r.ok) return say('err', esc(r.error));
+        say('ok', '✔ Request sent. We will check it and let you know on WhatsApp. We may ask for photos of your work.'); $('tradeWhy').value = '';
+      }).catch(function () { b.disabled = false; say('err', 'Could not connect. Please try again.'); });
+    });
+  }
 })();

@@ -125,6 +125,15 @@
           <button type="button" class="btn sm" id="editWards">📍 Edit my wards</button>
           <div id="wardsBox" hidden></div>
         </div>
+        <div class="wards-edit" id="tradeReq" hidden>
+          <button type="button" class="btn sm" id="addTradeBtn">🧰 Ask to add a trade</button>
+          <div id="tradeBox" hidden style="margin-top:10px">
+            <label>Trade<select id="newTrade" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></select></label>
+            <label style="display:block;margin-top:8px">Your experience in this trade<textarea id="tradeWhy" rows="3" maxlength="300" placeholder="e.g. 4 years installing solar for homes around Bomet" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></textarea></label>
+            <button type="button" class="btn sm" id="sendTrade" style="margin-top:8px">Send request</button>
+            <div class="msg" id="tradeMsg"></div>
+          </div>
+        </div>
         <p class="note">Need to change your details? <a href="https://wa.me/254702468500?text=Hi%20CallFundi%2C%20I%20would%20like%20to%20update%20my%20fundi%20profile" target="_blank" rel="noopener">WhatsApp us</a>.</p>
       </div>
     </div>
