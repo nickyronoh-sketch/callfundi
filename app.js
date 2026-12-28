@@ -45,6 +45,16 @@ var WORK_TYPES = [
   ['minor', 'Minor repair / fixing', 'Something small is broken or leaking']
 ];
 var PLAN_TRADE = 'Several fundis / help to plan';
+// Fundi trade → matching project categories (used to pre-fill one account from the other)
+var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation (masons & plumbers)': ['Sanitation works (septic, toilet blocks)'],
+  'Water tanks & towers': ['Pumps & water systems'], 'Biodigester & biogas installation': ['Biodigesters & biogas'], 'Electrical wiring': ['Electrical contracting'],
+  'Solar installation': ['Solar systems'], 'WiFi, networking & CCTV': ['WiFi & networking', 'CCTV & security systems'], 'Masonry': ['Building contractor'],
+  'Concrete & steel fixing': ['Building contractor'], 'Plastering & screeding': ['Building contractor'], 'Roofing & gutters': ['Building contractor'],
+  'Carpentry & joinery': ['Building contractor'], 'Ceiling installation': ['Building contractor'], 'Tiling': ['Building contractor'], 'Painting & decorating': ['Building contractor'],
+  'Glass & aluminium': ['Building contractor'], 'Welding & metal fabrication': ['Fabrication & fencing'], 'Fencing': ['Fabrication & fencing'], 'Paving & cabro': ['Landscaping & paving'] };
+var CF_PREFILL = 'cf-prefill';
+function cfSavePrefill(o) { try { sessionStorage.setItem(CF_PREFILL, JSON.stringify(o)); } catch (e) {} }
+function cfTakePrefill() { try { var x = JSON.parse(sessionStorage.getItem(CF_PREFILL) || 'null'); return x; } catch (e) { return null; } }
 // Project categories for companies and professionals: [group, icon, [categories], examples]
 var PROJECT_CATS = [
   ['Design & construction', '🏗️', ['Architecture & design', 'Quantity surveying', 'Structural & civil engineering', 'Building contractor'], 'House and school designs, BQs, construction'],
@@ -293,6 +303,21 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     Array.prototype.forEach.call(tradeSel.options, function (o) { if (o.dataset.id === tradeParam) tradeSel.value = o.value; });
   }
 
+  // ---------- Coming from a business sign-up: pre-fill the fundi form ----------
+  var joinForm = $('form[data-kind="join"]');
+  if (joinForm && new URLSearchParams(location.search).get('from') === 'business') {
+    var pf = cfTakePrefill();
+    if (pf && pf.from === 'business') {
+      ['name', 'phone', 'email', 'business'].forEach(function (k) { var el = joinForm.querySelector('[name="' + k + '"]'); if (el && pf[k]) el.value = pf[k]; });
+      var cs = joinForm.querySelector('select[name="county"]'); if (cs && pf.county) { cs.value = pf.county; cs.dispatchEvent(new Event('change')); }
+      var cats = pf.categories || [];
+      joinForm.querySelectorAll('input[name="trades"]').forEach(function (c) { if ((TRADE_TO_CATS[c.value] || []).some(function (x) { return cats.indexOf(x) >= 0; })) c.checked = true; });
+      var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
+      nb.innerHTML = 'We filled in your details from <b>' + tradeEsc(pf.business || 'your business') + '</b>. Check your trades, then add your wards and the rest.';
+      joinForm.insertBefore(nb, joinForm.firstChild);
+    }
+  }
+
   // ---------- Partner organisation links (join.html?org=CODE, request.html?org=CODE) ----------
   var orgCode = (new URLSearchParams(location.search).get('org') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   document.querySelectorAll('form[data-kind]').forEach(function (form) {
@@ -445,7 +470,10 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
-            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review and verify your details before you can be matched with clients. We will let you know on WhatsApp once you are approved. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.');
+            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review and verify your details before you can be matched with clients. We will let you know on WhatsApp once you are approved. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.' +
+              '<div class="cross-invite">🏢 <b>Do you also have a registered business?</b> Register it too, and bid on bigger projects such as buildings, boreholes and solar for schools. We will fill in your details for you.' +
+              '<br><a class="btn" href="business-join.html?from=fundi">Register my business too</a></div>');
+          if (kind === 'join') cfSavePrefill({ from: 'fundi', name: data.name, phone: data.phone, email: data.email, county: data.county, business: data.business, trades: String(data.trades || '').split(/,\s*/).filter(Boolean) });
         })
         .catch(function (err) {
           btn.disabled = false; btn.textContent = btn.getAttribute('data-label');

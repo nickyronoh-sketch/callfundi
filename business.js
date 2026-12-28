@@ -41,6 +41,19 @@
         img.src = url;
       });
     }
+    if (new URLSearchParams(location.search).get('from') === 'fundi' && window.cfTakePrefill) {
+      var pf = cfTakePrefill();
+      if (pf && pf.from === 'fundi') {
+        var set = function (n, v) { var el = form.querySelector('[name="' + n + '"]'); if (el && v) el.value = v; };
+        set('contact', pf.name); set('phone', pf.phone); set('email', pf.email); set('bname', pf.business);
+        var cs = form.querySelector('select[name="county"]'); if (cs && pf.county) cs.value = pf.county;
+        var want = []; (pf.trades || []).forEach(function (t) { (TRADE_TO_CATS[t] || []).forEach(function (c) { if (want.indexOf(c) < 0) want.push(c); }); });
+        setTimeout(function () { form.querySelectorAll('input[name="categories"]').forEach(function (c) { if (want.indexOf(c.value) >= 0) c.checked = true; }); }, 0);
+        var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
+        nb.innerHTML = 'We filled in your details from your fundi account. Add your business name, registration and the counties you work in.';
+        form.insertBefore(nb, form.firstChild);
+      }
+    }
     var msg = $('bizMsg');
     function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.style.display = 'block'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     form.addEventListener('submit', function (e) {
@@ -68,7 +81,10 @@
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
         show('ok', '<b>Thank you! ' + esc(d.bname) + ' is registered (ref ' + esc(res.id) + ').</b><br>We will check your details and email <b>' + esc(d.email) + '</b> once you are approved. ' +
-          'You can already <a href="business.html">log in</a> to see your status.');
+          'You can already <a href="business.html">log in</a> to see your status.' +
+          '<div class="cross-invite">👷 <b>Do you also do repairs and small jobs yourself?</b> Create a fundi / technician account too, and clients near you can request you for quick jobs. We will fill in your details for you.' +
+          '<br><a class="btn" href="join.html?from=business">Create my fundi / technician account</a></div>');
+        if (window.cfSavePrefill) cfSavePrefill({ from: 'business', name: d.contact, phone: d.phone, email: d.email, county: d.county, business: d.bname, categories: d.categories || [] });
       }).catch(function (err) { btn.disabled = false; show('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please check your internet and try again.'); });
     });
   }

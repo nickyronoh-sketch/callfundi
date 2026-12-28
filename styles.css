@@ -462,3 +462,5 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tile.wide { grid-column: 1 / -1; }
 .tile-sub { color: var(--grey); font-weight: 600; font-size: .95rem; }
 .tile-count[hidden] { display: none; }
+.cross-invite { margin-top: 14px; padding: 14px; border-radius: 12px; background: #fff; border: 1.5px dashed #0b88d1; color: var(--navy); }
+.cross-invite .btn { margin-top: 10px; }
