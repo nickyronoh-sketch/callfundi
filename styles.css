@@ -489,3 +489,11 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .kpi2 { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; } .kpi2 b { display: block; font-size: 1.5rem; font-family: Poppins, Arial, sans-serif; }
 .kpi2 span { display: block; font-weight: 700; } .kpi2 small { color: var(--grey); }
 @media (max-width: 700px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; } button.kpi2:hover { border-color: var(--orange); }
+.lrow { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.lrow summary { cursor: pointer; list-style: none; } .lrow summary b { display: block; } .lrow summary small { color: var(--grey); }
+.lrow dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: .92rem; } .lrow dt { color: var(--grey); } .lrow dd { margin: 0; word-break: break-word; }
+.ltag { float: right; font-size: .75rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; background: #eef1f5; color: var(--navy); margin-left: 8px; }
+.ltag.t-open, .ltag.t-approved, .ltag.t-shown, .ltag.t-chosen, .ltag.t-done, .ltag.t-awarded, .ltag.t-fundi-assigned { background: #e6f4ea; color: #1b5e20; }
+.ltag.t-pending, .ltag.t-waiting, .ltag.t-sent { background: #fff4e5; color: #8a4b00; }
+.ltag.t-rejected, .ltag.t-hidden, .ltag.t-withdrawn, .ltag.t-expired { background: #fdecea; color: #b71c1c; }

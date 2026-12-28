@@ -31,8 +31,14 @@
       <h2 class="admin-h">📋 To do <span class="count" id="todoCount">0</span></h2>
       <div id="todoTabs" class="tags" style="margin-bottom:12px"></div>
       <div id="todo"></div>
-      <h2 class="admin-h">📊 Overview</h2>
+      <h2 class="admin-h">📊 Overview <small class="hint" style="font-weight:400">Tap a number to see the details</small></h2>
       <div class="kpi-grid" id="kpis"></div>
+      <div id="listPanel" hidden>
+        <div class="admin-bar" style="margin-top:22px"><h2 class="admin-h" style="margin:0" id="listTitle"></h2><button type="button" class="btn sm ghost" id="listClose">✖ Close</button></div>
+        <input type="search" id="listSearch" placeholder="Search name, phone, place, ref…" style="width:100%;padding:11px 12px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit;margin:8px 0" />
+        <div class="tags" id="listTags" style="margin-bottom:10px"></div>
+        <div id="listRows"></div>
+      </div>
     </div>
   </main>
   <footer id="site-footer"></footer>
