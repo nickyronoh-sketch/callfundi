@@ -458,3 +458,4 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 .tile-btn { display: block; margin-top: 2px; padding: 8px 10px; border-radius: 10px; color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.2; width: 100%; max-width: 220px; }
 .tile.fix .tile-btn { background: var(--orange); }
 .tile.project .tile-btn { background: #0b88d1; }
+.tile-count { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #e3f0fb; color: #0a5a8f; font-weight: 700; font-size: .82rem; }

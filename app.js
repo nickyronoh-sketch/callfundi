@@ -171,6 +171,13 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     });
   });
 
+  // ---------- Landing page: number of open projects on the "View posted projects" tile ----------
+  var pc = $('[data-proj-count]');
+  if (pc) fetch(ITAFUNDI.ENDPOINT + '?action=projects').then(function (r) { return r.json(); }).then(function (r) {
+    var n = ((r && r.projects) || []).length; if (!n) return;
+    pc.textContent = n + ' open now'; pc.hidden = false;
+  }).catch(function () {});
+
   // ---------- Request form: type of work filters the trade list ----------
   var workBox = $('[data-work]'), tradeList = $('select[data-trades="select"]');
   if (workBox && tradeList && workBox.hasAttribute('data-choose')) {
