@@ -62,6 +62,34 @@ var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation
   'Carpentry & joinery': ['Building contractor'], 'Ceiling installation': ['Building contractor'], 'Tiling': ['Building contractor'], 'Painting & decorating': ['Building contractor'],
   'Glass & aluminium': ['Building contractor'], 'Welding & metal fabrication': ['Fabrication & fencing'], 'Fencing': ['Fabrication & fencing'], 'Paving & cabro': ['Landscaping & paving'], 'Fridge & AC repair': ['Refrigeration & cold rooms'], 'Weighing scales repair & calibration': ['Weighing & calibration'],
   'Biomedical equipment repair': ['Biomedical equipment'] };
+var CF_SAFETY_TIPS = ['Check their ID or business details when they arrive, and compare them with their CallFundi profile.',
+  'Agree on the price and the work in writing (an SMS or WhatsApp message is fine) before work starts.',
+  'Don\'t pay the full amount upfront. Pay in stages or when the work is done.',
+  'Keep valuables, cash and documents safely away from the work area.'];
+/** Short safety note shown next to a chosen fundi's or bidder's contacts. */
+function cfSafetyNote() {
+  return '<details class="cf-safe"><summary>🛡️ Stay safe: CallFundi only connects you</summary><p>The person you chose is independent, not employed by CallFundi. Agree the price, work and payment directly with them.</p><ul>' +
+    CF_SAFETY_TIPS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>';
+}
+/** "Before you go ahead" box shown when a client picks a fundi or chooses a bidder. Resolves true only after ticking and tapping Continue. */
+function cfSafetyDialog(extra) {
+  return new Promise(function (done) {
+    var w = document.createElement('div'); w.className = 'cf-modal cf-safety';
+    w.innerHTML = '<div class="cf-modal-box" role="dialog" aria-modal="true"><h2>Before you go ahead</h2>' + (extra || '') +
+      '<p>CallFundi only connects you with service providers. Fundis, technicians, companies and consultants on CallFundi are <b>independent</b>. They are not employed by CallFundi, and CallFundi does not supervise or guarantee their work.</p>' +
+      '<p><b>You and the person you choose agree on everything directly:</b> the price, what work will be done, materials, timelines and how payment is made.</p>' +
+      '<p style="margin-bottom:4px"><b>Please stay safe:</b></p><ul>' + CF_SAFETY_TIPS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      '<p class="hint">CallFundi is not responsible for any loss, theft, damage, injury or dispute that comes from work you arrange with a service provider.</p>' +
+      '<label class="consent"><input type="checkbox" class="cf-ok"> I understand that CallFundi is a connecting platform only.</label>' +
+      '<div class="cf-modal-btns"><button type="button" class="btn cf-yes" disabled>Continue</button><button type="button" class="btn ghost cf-no">Go back</button></div></div>';
+    document.body.appendChild(w);
+    var yes = w.querySelector('.cf-yes'), end = function (v) { w.remove(); done(v); };
+    w.querySelector('.cf-ok').onchange = function () { yes.disabled = !this.checked; };
+    yes.onclick = function () { end(true); };
+    w.querySelector('.cf-no').onclick = function () { end(false); };
+    w.addEventListener('click', function (e) { if (e.target === w) end(false); });
+  });
+}
 /** "Delete my account" confirmation box. Resolves true only if the person taps "Yes, delete my account". */
 function cfDeleteDialog(html) {
   return new Promise(function (done) {

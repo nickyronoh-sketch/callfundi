@@ -523,3 +523,13 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 .cf-modal-box h2 { margin: 0 0 8px; color: #b71c1c; }
 .cf-modal-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .cf-modal-btns .cf-yes { background: #b71c1c; border-color: #b71c1c; }
+
+.cf-safety .cf-modal-box { max-height: 90vh; overflow-y: auto; }
+.cf-safety .cf-modal-box h2 { color: #1E2A3A; }
+.cf-safety .cf-modal-btns .cf-yes { background: #F7941D; border-color: #F7941D; }
+.cf-safety .cf-modal-btns .cf-yes:disabled { opacity: .45; cursor: not-allowed; }
+.cf-safety ul, .cf-safe ul { margin: 0 0 10px; padding-left: 20px; }
+.cf-safety li, .cf-safe li { margin-bottom: 4px; }
+.cf-safe { background: #fff8ec; border: 1px solid #f5d8a8; border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
+.cf-safe summary { font-weight: bold; cursor: pointer; }
+.cf-safe p { margin: 8px 0; }

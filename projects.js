@@ -235,7 +235,7 @@
             '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
             '<p style="white-space:pre-wrap;margin:10px 0">' + esc(o.proposal) + '</p>' +
             (o.status === 'CHOSEN' ? '<div class="msg ok" style="display:block;margin:0 0 10px"><b>✔ You chose this bidder.</b><br>' + esc(bz.contact || bz.name) + ' · <a href="tel:' + esc(bz.phone) + '"><b>' + esc(bz.phone) + '</b></a>' + (bz.email ? ' · ' + esc(bz.email) : '') +
-              '<br><a class="btn" href="tel:' + esc(bz.phone) + '" style="margin:8px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(bz.whatsapp) + '" target="_blank" rel="noopener" style="margin:8px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a></div>' : '') +
+              '<br><a class="btn" href="tel:' + esc(bz.phone) + '" style="margin:8px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(bz.whatsapp) + '" target="_blank" rel="noopener" style="margin:8px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a></div>' + cfSafetyNote() : '') +
             (o.hasFile ? '<button type="button" class="btn ghost ofile" data-bid="' + esc(o.ref) + '" style="padding:6px 12px">📎 Open their quotation</button> ' : '') +
             (bz.rating && bz.rating.count ? '<details style="margin-top:8px"><summary>What clients say</summary>' + bz.rating.recent.map(revHtml).join('') + '</details>' : '') +
             (bz.about ? '<details style="margin-top:8px"><summary>About ' + esc(bz.name) + '</summary><p>' + esc(bz.about) + '</p>' + (bz.services ? '<p><b>Services:</b> ' + esc(bz.services) + '</p>' : '') + (bz.web ? '<p><b>Website:</b> ' + esc(bz.web) + '</p>' : '') + '</details>' : '') +
@@ -254,11 +254,13 @@
         (p.status === 'OPEN' || p.status === 'PENDING' || p.status === 'CLOSED' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
       my.querySelectorAll('.ofile').forEach(function (b) { b.addEventListener('click', function () { openFile('t=' + encodeURIComponent(t) + '&bid=' + encodeURIComponent(b.dataset.bid), b); }); });
       my.querySelectorAll('.choose').forEach(function (b) { b.addEventListener('click', function () {
-        if (!confirm('Choose ' + b.dataset.name + '?\n\nYou will get their phone and email, and they will get yours. This closes your project to other offers.')) return;
+        cfSafetyDialog('<p><b>You are choosing ' + esc(b.dataset.name) + '.</b> You will get their phone and email, and they will get yours. This closes your project to other offers.</p>').then(function (ok) { if (ok) choose(b); });
+      }); });
+      function choose(b) {
         my.querySelectorAll('.choose').forEach(function (x) { x.disabled = true; }); b.textContent = 'Please wait…';
         api({ kind: 'choose', t: t, bid: b.dataset.bid }).then(function (r) { if (!r.ok) { alert(r.error); location.reload(); return; } renderMy(r); window.scrollTo(0, 0); })
           .catch(function () { alert('Could not connect. Please try again.'); location.reload(); });
-      }); });
+      }
       var rs = $('rsend');
       if (rs) {
         if (location.hash === '#review') $('review').scrollIntoView({ behavior: 'smooth' });

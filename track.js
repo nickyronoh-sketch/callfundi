@@ -61,7 +61,7 @@
         (st === 'FUNDI ASSIGNED'
           ? '<div class="contact-box"><b>' + first + ' will call you soon on your number</b><div class="ph">' + esc(d.myPhone) + '</div>' +
             '<p style="margin:0">Please keep your phone close and answer calls from new numbers.</p></div>'
-          : '<p>Thank you. Agree the price with ' + first + ' before work starts.</p>');
+          : '<p>Thank you. Agree the price with ' + first + ' before work starts.</p>') + cfSafetyNote();
       if (d.shop) html += '<div class="shop-card"><div class="shop-ico">🛒</div><div><small>Need materials for this job?</small>' +
         '<b>' + esc(d.shop.name) + '</b><span>' + esc(d.shop.location) + (d.shop.county ? ', ' + esc(d.shop.county) : '') + '</span>' +
         '<span class="hint">' + first + ' is registered through this shop.</span>' +
@@ -82,7 +82,11 @@
   view.addEventListener('click', function (e) {
     var p = e.target.closest('[data-pick]'), cf = e.target.closest('[data-confirm]');
     if (!p && !cf) return;
-    var b = p || cf; b.disabled = true;
+    var b = p || cf;
+    (p ? cfSafetyDialog() : Promise.resolve(true)).then(function (ok) { if (ok) run(p, cf, b); });
+  });
+  function run(p, cf, b) {
+    b.disabled = true;
     api(p ? { kind: 'repick', c: c, fundi: p.getAttribute('data-pick') } : { kind: 'confirm', c: c, answer: cf.getAttribute('data-confirm') })
       .then(function (res) {
         b.disabled = false;
@@ -91,6 +95,6 @@
         if (p) msg('ok', 'Request sent. Please wait for a call.');
       })
       .catch(function () { b.disabled = false; msg('err', 'Could not connect. Please try again.'); });
-  });
+  }
   load();
 })();

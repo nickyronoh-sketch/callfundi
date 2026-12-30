@@ -108,6 +108,9 @@
     if (p) { m.className = 'msg err'; m.textContent = p; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     m.className = 'msg';
     var f = chosen();
+    cfSafetyDialog().then(function (ok) { if (ok) go(btn, m, f); });
+  }
+  function go(btn, m, f) {
     btn.disabled = true; btn.textContent = 'Sending…';
     var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
     delete data.pickfundi;
