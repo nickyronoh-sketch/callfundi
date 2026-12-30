@@ -507,3 +507,6 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 .scat.pick { padding: 12px 8px; } .scat.pick b { font-size: .92rem; }
 .scat.on { border-color: var(--orange); background: #fff7ec; box-shadow: 0 0 0 2px rgba(242,140,40,.25); }
 @media (min-width: 900px) { .scats { grid-template-columns: repeat(4, 1fr); } }
+.tfold { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+.tfold summary { cursor: pointer; padding: 12px 14px; font-weight: 700; } .tfold summary span { font-size: 1.2rem; } .tfold-n { color: var(--orange-dark, #c96a12); font-style: normal; font-weight: 700; }
+.tfold .chips { padding: 0 12px 12px; }

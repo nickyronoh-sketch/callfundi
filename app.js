@@ -137,10 +137,26 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     } else if (kind === 'main') {
       box.innerHTML = '<option value="">Choose your main trade…</option>';
       TRADE_GROUPS.forEach(function (g) {
-        var og = document.createElement('optgroup'); og.label = g[1];
+        var og = document.createElement('optgroup'); og.label = g[1]; og.dataset.group = g[0];
         TRADES.filter(function (t) { return t[4] === g[0]; }).forEach(function (t) { var o = document.createElement('option'); o.value = t[1]; o.textContent = t[2] + '  ' + t[1]; og.appendChild(o); });
         box.appendChild(og);
       });
+    } else if (kind === 'chipsfold') {                             // fundi sign-up: other trades, grouped under the big icons (all can be opened)
+      SUPER_CATS.forEach(function (c) {
+        var d = document.createElement('details'); d.className = 'tfold'; d.setAttribute('data-cat', c[0]);
+        d.innerHTML = '<summary><span>' + c[1] + '</span> ' + tradeEsc(c[2]) + ' <em class="tfold-n"></em></summary>';
+        var body = document.createElement('div'); body.className = 'chips';
+        c[4].forEach(function (gid) {
+          var g = TRADE_GROUPS.filter(function (x) { return x[0] === gid; })[0];
+          if (c[4].length > 1) { var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1]; body.appendChild(h); }
+          TRADES.filter(function (t) { return t[4] === gid; }).forEach(function (t) {
+            var l = document.createElement('label'); l.innerHTML = '<input type="checkbox" name="trades" value="' + tradeEsc(t[1]) + '"> ' + t[2] + ' ' + tradeEsc(t[1]); body.appendChild(l);
+          });
+        });
+        d.appendChild(body); box.appendChild(d);
+      });
+      var countF = function () { box.querySelectorAll('details.tfold').forEach(function (d) { var n = d.querySelectorAll('input:checked').length; d.querySelector('.tfold-n').textContent = n ? '(' + n + ' ticked)' : ''; if (n) d.open = true; }); };
+      box.addEventListener('change', countF); box._countF = countF;
     } else if (kind === 'chips') {
       TRADE_GROUPS.forEach(function (g) {
         var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1]; box.appendChild(h);
@@ -319,7 +335,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
 
   // ---------- Request form: choose a big category first, then only its trades show ----------
-  var catBox = $('[data-catpick]'), tSel = $('select[data-trades="select"]');
+  var catBox = $('[data-catpick]'), tSel = catBox ? $(catBox.getAttribute('data-for') || 'select[data-trades="select"]') : null;
   if (catBox && tSel) {
     catBox.innerHTML = SUPER_CATS.map(function (c) {
       return '<button type="button" class="scat pick" data-cat="' + c[0] + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b></button>';
@@ -335,6 +351,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       if (!keepTrade && tSel.selectedOptions[0] && tSel.selectedOptions[0].disabled) tSel.value = '';
       var avail = Array.prototype.filter.call(tSel.querySelectorAll('optgroup:not([hidden]) option'), function (o) { return o.value && o.dataset.id !== 'plan'; });
       if (avail.length === 1 && !keepTrade) { tSel.value = avail[0].value; tSel.dispatchEvent(new Event('change', { bubbles: true })); }
+      var fold = document.querySelector('details.tfold[data-cat="' + id + '"]'); if (fold && !document.querySelector('details.tfold[open]')) fold.open = true;
       if (tradeWrap) tradeWrap.hidden = false;
     };
     catBox.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; pickCat(b.getAttribute('data-cat')); tSel.focus(); });
@@ -351,7 +368,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   }
 
   // ---------- Fundi sign-up: main trade + up to 2 others ----------
-  var mainSel = $('select[data-trades="main"]'), extraBox = $('[data-trades="chips"][data-max]');
+  var mainSel = $('select[data-trades="main"]'), extraBox = $('[data-trades="chips"][data-max], [data-trades="chipsfold"][data-max]');
   if (mainSel && extraBox) {
     var maxX = Number(extraBox.getAttribute('data-max')) || 2;
     var syncX = function (changed) {
@@ -375,8 +392,9 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       var cs = joinForm.querySelector('select[name="county"]'); if (cs && pf.county) { cs.value = pf.county; cs.dispatchEvent(new Event('change')); }
       var cats = pf.categories || [];
       var fit = TRADES.map(function (t) { return t[1]; }).filter(function (t) { return (TRADE_TO_CATS[t] || []).some(function (x) { return cats.indexOf(x) >= 0; }); });
-      if (mainSel && fit[0]) { mainSel.value = fit[0]; mainSel.dispatchEvent(new Event('change')); }
+      if (mainSel && fit[0]) { var mc = (SUPER_CATS.filter(function (c) { var t = TRADES.filter(function (x) { return x[1] === fit[0]; })[0]; return t && c[4].indexOf(t[4]) >= 0; })[0] || [])[0]; var cb = mc && document.querySelector('[data-catpick] [data-cat="' + mc + '"]'); if (cb) cb.click(); mainSel.value = fit[0]; mainSel.dispatchEvent(new Event('change')); }
       joinForm.querySelectorAll('input[name="trades"]').forEach(function (c) { if (fit.slice(1, 3).indexOf(c.value) >= 0) c.checked = true; });
+      var fb = joinForm.querySelector('[data-trades="chipsfold"]'); if (fb && fb._countF) fb._countF();
       var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
       nb.innerHTML = 'We filled in your details from <b>' + tradeEsc(pf.business || 'your business') + '</b>. Check your trades, then add your wards and the rest.';
       joinForm.insertBefore(nb, joinForm.firstChild);
