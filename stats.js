@@ -17,10 +17,13 @@
       countUp(document.getElementById('stFundis'), d.fundis);
       countUp(document.getElementById('stReq'), d.requests);
       countUp(document.getElementById('stMatch'), d.matched);
+      countUp(document.getElementById('stBiz'), d.businesses);
+      countUp(document.getElementById('stProj'), d.projects);
+      countUp(document.getElementById('stAward'), d.awarded);
       document.getElementById('stTable').innerHTML = (d.counties || []).map(function (c) {
-        return '<tr><td>' + esc(c.county) + '</td><td>' + fmt(c.fundis) + '</td><td>' + fmt(c.requests) + '</td><td>' + fmt(c.matched) + '</td></tr>';
-      }).join('') + '<tr class="tot"><td>Total</td><td>' + fmt(d.fundis) + '</td><td>' + fmt(d.requests) + '</td><td>' + fmt(d.matched) + '</td></tr>';
-      document.getElementById('stUpdated').textContent = 'Updated ' + d.updated + '. Fundis onboarded are approved fundis. Jobs matched are jobs a fundi accepted.';
+        return '<tr><td>' + esc(c.county) + '</td><td>' + fmt(c.fundis) + '</td><td>' + fmt(c.requests) + '</td><td>' + fmt(c.matched) + '</td><td>' + fmt(c.businesses) + '</td><td>' + fmt(c.projects) + '</td><td>' + fmt(c.awarded) + '</td></tr>';
+      }).join('') + '<tr class="tot"><td>Total</td><td>' + fmt(d.fundis) + '</td><td>' + fmt(d.requests) + '</td><td>' + fmt(d.matched) + '</td><td>' + fmt(d.businesses) + '</td><td>' + fmt(d.projects) + '</td><td>' + fmt(d.awarded) + '</td></tr>';
+      document.getElementById('stUpdated').textContent = 'Updated ' + d.updated + '. Onboarded and registered mean approved by CallFundi. Jobs matched are jobs a fundi accepted. Projects awarded are projects where the client chose a bidder.';
     })
     .catch(function () {});
 })();

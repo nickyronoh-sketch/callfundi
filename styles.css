@@ -268,6 +268,10 @@ ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0
 #numbers[hidden] { display: none; }
 .stats-sec { padding-top: 34px; padding-bottom: 10px; }
 .stats-title { text-align: center; margin: 0 0 16px; }
+.stats-sub { margin: 18px 0 10px; font-size: 1.05rem; color: var(--navy, #1E2A3A); }
+.stats-sub:first-of-type { margin-top: 0; }
+.stats-counties .tw { overflow-x: auto; }
+.stats-counties th { white-space: nowrap; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 14px; text-align: center; }
 .stat b { display: block; font-family: Poppins, Arial, sans-serif; font-size: 2.4rem; line-height: 1.1; color: var(--orange-dark, #c96a12); }
