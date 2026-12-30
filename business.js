@@ -157,6 +157,20 @@
       if (b.years && [].some.call(f.years.options, function (o) { return o.value === b.years; })) f.years.value = b.years;
       $('vDocs').hidden = b.regok && b.licok; $('vOpen').textContent = done ? '✏️ Edit business profile' : (b.regok ? '★ Add licence / edit profile' : '✅ Get verified / complete profile');
     }
+    var sj = data.smallJobs, sc = $('smallCard');
+    if (sc && sj) {
+      sc.hidden = !sj.eligible || b.status !== 'APPROVED';
+      $('smallBody').innerHTML = sj.linked
+        ? (sj.linked.approved ? '<div class="msg ok" style="display:block;margin:0"><b>✔ Your small-jobs profile is live.</b> Clients near you looking for <b>' + esc(sj.linked.trades) + '</b> can choose you. ' +
+            ((b.regok || b.licok) ? 'They see <b>' + esc(b.name) + '</b> with a 🏢 Verified business badge. The fee per job is KES ' + sj.fee + '.' : 'Get verified to show your business name and the Verified business badge.') + '</div>'
+          : '<div class="msg info" style="display:block;margin:0">⏳ Your small-jobs profile is waiting for approval.</div>') +
+          '<p style="margin:10px 0 0"><a href="fundi.html">Open your small-jobs dashboard (log in with your phone number) →</a></p>'
+        : '<p style="margin:0 0 10px">Clients also search for quick repairs and installations near them. Create a small-jobs profile, and they can choose <b>' + esc(b.name) + '</b> directly. ' +
+          'You pay KES ' + sj.fee + ' only when you accept a job and get the client\'s number.</p>' +
+          '<p class="hint" style="margin:0 0 10px">You choose your trades and the wards you cover. We fill in your details for you.</p><button type="button" class="btn" id="smallGo">Create my small-jobs profile</button>';
+      var sg = $('smallGo');
+      if (sg) sg.onclick = function () { if (window.cfSavePrefill) cfSavePrefill({ from: 'business', name: b.contact, phone: b.phone, email: b.email, county: b.county, business: b.name, categories: String(b.categories || '').split(/,\s*/) }); location.href = 'join.html?from=business'; };
+    }
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
       return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +

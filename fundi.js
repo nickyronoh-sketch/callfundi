@@ -62,6 +62,7 @@
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
     $('emailCard').hidden = !!f.email;
+    if (f.linkedBiz && $('profile')) $('profile').insertAdjacentHTML('afterbegin', '<dt>Business</dt><dd>🏢 ' + esc(f.linkedBiz) + ' (verified) · fee per job KES ' + esc(f.fee) + '</dd>');
     var tr = $('tradeReq');
     if (tr) {
       tr.hidden = f.verified !== 'YES';

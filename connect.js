@@ -34,7 +34,7 @@
 
   function badgeHtml(x) {
     var tv = x.tradeVerified ? '<span class="badge sk">✔ ' + esc(q('trade').value) + ' verified</span>' : '';
-    var b = (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (tv || (x.skillsVerified && !(x.verifiedTrades || []).length ? '<span class="badge sk">★ Skills verified</span>' : ''));
+    var b = (x.verifiedBiz ? '<span class="badge id">🏢 Verified business</span>' : '') + (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (tv || (x.skillsVerified && !(x.verifiedTrades || []).length ? '<span class="badge sk">★ Skills verified</span>' : ''));
     return '<div class="badges">' + (b || '<span class="badge reg">Registered</span>') + '</div>';
   }
   function card(x) {
