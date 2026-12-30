@@ -14,7 +14,7 @@ var ITAFUNDI = {
 // Work types: new = New building project, reno = Renovation or major repair, minor = Minor repair / fixing
 var TRADE_GROUPS = [
   ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical, energy & networks'], ['structure', 'Structure & masonry'],
-  ['roof', 'Roofing & carpentry'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
+  ['roof', 'Roofing & carpentry'], ['equip', 'Appliances & equipment'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
 ];
 var TRADES = [
   ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, pumps, water filters and dispensers', 'water', []],
@@ -23,8 +23,11 @@ var TRADES = [
   ['biogas', 'Biodigester & biogas installation', '♻️', 'Biodigester toilets, biogas plants, gas piping and cookers, repairs', 'water', []],
   ['electrical', 'Electrical wiring', '💡', 'House wiring, sockets, lights, faults and power connections', 'power', []],
   ['solar', 'Solar installation', '☀️', 'Solar panels, batteries, inverters, solar lights and pumps', 'power', []],
-  ['networking', 'WiFi, networking & CCTV', '📶', 'WiFi and internet setup, network cables, CCTV cameras, TV and decoder installation', 'power', []],
-  ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, fridges, cookers, washing machines, microwaves and other appliances', 'power', ['new']],
+  ['networking', 'WiFi & CCTV installation', '📶', 'WiFi and internet setup, network cables, CCTV cameras, TV and decoder installation', 'power', []],
+  ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, cookers, washing machines, microwaves and other home appliances', 'equip', ['new']],
+  ['fridge', 'Fridge & AC repair', '❄️', 'Fridges, freezers, display coolers, cold rooms and air conditioners', 'equip', []],
+  ['scales', 'Weighing scales repair & calibration', '⚖️', 'Digital and mechanical scales for shops, farms, dairies, factories and hospitals', 'equip', []],
+  ['biomedical', 'Biomedical equipment repair', '🩺', 'Hospital and clinic equipment: BP machines, oxygen concentrators, autoclaves, lab and dental equipment', 'equip', []],
   ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
   ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
   ['plaster', 'Plastering & screeding', '🪣', 'Plaster on walls, floor screeds and cracks', 'structure', []],
@@ -46,12 +49,13 @@ var WORK_TYPES = [
 ];
 var PLAN_TRADE = 'Several fundis / help to plan';
 // Fundi trade → matching project categories (used to pre-fill one account from the other)
-var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation (masons & plumbers)': ['Sanitation works (septic, toilet blocks)'],
+var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation (masons & plumbers)': ['Sanitation works (septic & toilet blocks)'],
   'Water tanks & towers': ['Pumps & water systems'], 'Biodigester & biogas installation': ['Biodigesters & biogas'], 'Electrical wiring': ['Electrical contracting'],
-  'Solar installation': ['Solar systems'], 'WiFi, networking & CCTV': ['WiFi & networking', 'CCTV & security systems'], 'Masonry': ['Building contractor'],
+  'Solar installation': ['Solar systems'], 'WiFi & CCTV installation': ['WiFi & networking', 'CCTV & security systems'], 'Masonry': ['Building contractor'],
   'Concrete & steel fixing': ['Building contractor'], 'Plastering & screeding': ['Building contractor'], 'Roofing & gutters': ['Building contractor'],
   'Carpentry & joinery': ['Building contractor'], 'Ceiling installation': ['Building contractor'], 'Tiling': ['Building contractor'], 'Painting & decorating': ['Building contractor'],
-  'Glass & aluminium': ['Building contractor'], 'Welding & metal fabrication': ['Fabrication & fencing'], 'Fencing': ['Fabrication & fencing'], 'Paving & cabro': ['Landscaping & paving'] };
+  'Glass & aluminium': ['Building contractor'], 'Welding & metal fabrication': ['Fabrication & fencing'], 'Fencing': ['Fabrication & fencing'], 'Paving & cabro': ['Landscaping & paving'], 'Fridge & AC repair': ['Refrigeration & cold rooms'], 'Weighing scales repair & calibration': ['Weighing & calibration'],
+  'Biomedical equipment repair': ['Biomedical equipment'] };
 var CF_PREFILL = 'cf-prefill';
 function cfSavePrefill(o) { try { sessionStorage.setItem(CF_PREFILL, JSON.stringify(o)); } catch (e) {} }
 function cfTakePrefill() { try { var x = JSON.parse(sessionStorage.getItem(CF_PREFILL) || 'null'); return x; } catch (e) { return null; } }
@@ -59,9 +63,10 @@ function cfTakePrefill() { try { var x = JSON.parse(sessionStorage.getItem(CF_PR
 var PROJECT_CATS = [
   ['Design & construction', '🏗️', ['Architecture & design', 'Quantity surveying', 'Structural & civil engineering', 'Building contractor'], 'House and school designs, BQs, construction'],
   ['Water', '💧', ['Borehole drilling', 'Pumps & water systems', 'Water treatment & purification'], 'Boreholes, solar pumping, tanks, piping'],
-  ['Sanitation & biogas', '♻️', ['Biodigesters & biogas', 'Sanitation works (septic, toilet blocks)'], 'Biodigesters, septic tanks, school toilet blocks'],
+  ['Sanitation & biogas', '♻️', ['Biodigesters & biogas', 'Sanitation works (septic & toilet blocks)'], 'Biodigesters, septic tanks, school toilet blocks'],
   ['Energy', '☀️', ['Solar systems', 'Electrical contracting'], 'Solar for homes and institutions, wiring'],
   ['ICT & security', '📶', ['WiFi & networking', 'CCTV & security systems'], 'WiFi, cabling, CCTV, computer labs'],
+  ['Equipment & maintenance', '🛠️', ['Biomedical equipment', 'Refrigeration & cold rooms', 'Weighing & calibration'], 'Hospital equipment, cold rooms, scale calibration'],
   ['Fabrication & outdoor', '🔩', ['Fabrication & fencing', 'Landscaping & paving', 'Roads & drainage'], 'Steel structures, fences, cabro, drainage']
 ];
 
@@ -107,7 +112,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
 
   // ---------- Fill trade and county lists ----------
   var tradeEsc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
-  var HOME_PICKS = ['plumbing', 'sanitation', 'electrical', 'solar', 'roofing', 'handyman'];
+  var HOME_PICKS = ['plumbing', 'electrical', 'solar', 'fridge', 'biomedical', 'handyman'];
   document.querySelectorAll('[data-trades]').forEach(function (box) {
     var kind = box.getAttribute('data-trades');
     if (kind === 'select') {
