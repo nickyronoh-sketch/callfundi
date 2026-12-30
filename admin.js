@@ -36,6 +36,7 @@
       '<h3>Projects</h3>' + k(o.projects.open, 'Open projects', o.projects.pending + ' waiting · ' + o.projects.week + ' posted this week', 'projects', 'OPEN') + k(o.offers, 'Offers sent', '', 'offers') +
       k(o.projects.awarded, 'Projects awarded', '', 'projects', 'AWARDED') + k(o.businesses.approved, 'Businesses approved', o.businesses.pending + ' waiting', 'businesses', 'APPROVED') +
       k(o.reviews.count ? '★ ' + o.reviews.avg : '–', 'Business reviews', o.reviews.count + ' review' + (o.reviews.count === 1 ? '' : 's'), 'reviews') +
+      k((o.left ? o.left.fundis + o.left.businesses : 0), 'Left CallFundi', o.left ? o.left.fundis + ' fundis · ' + o.left.businesses + ' businesses · ' + o.left.month + ' this month' : '', 'left') +
       '<h3>Money (real M-Pesa payments)</h3>' + k(money(o.money.leadMonth), 'Lead fees this month', money(o.money.leadTotal) + ' all time', 'payments', 'LEAD FEE', 'month') +
       k(money(o.money.creditsMonth), 'Credits bought this month', money(o.money.creditsTotal) + ' all time', 'payments', 'CREDITS', 'month') +
       k(money(o.money.leadMonth + o.money.creditsMonth), 'Total this month', money(o.money.leadTotal + o.money.creditsTotal) + ' all time', 'payments', '', 'month');
