@@ -179,7 +179,7 @@
     if (b && b.status === 'CHOSEN') { var c = me.client;
       box.innerHTML = '<div class="msg ok" style="display:block"><b>🎉 The client chose your offer</b> (' + money(b.price) + ', ' + esc(b.duration) + ').<br><br><b>' + esc(c.name) + '</b> · <a href="tel:' + esc(c.phone) + '"><b>' + esc(c.phone) + '</b></a>' + (c.email ? ' · ' + esc(c.email) : '') +
         '<br><a class="btn" href="tel:' + esc(c.phone) + '" style="margin:10px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener" style="margin:10px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a>' +
-        '<p style="margin:10px 0 0">Please call the client within 24 hours. Agree the contract and payment directly with them.</p></div>'; return; }
+        '<p style="margin:10px 0 0">Please call the client within 24 hours. Agree the contract and payment directly with them.</p></div>' + cfSafetyNote('biz'); return; }
     if (b && b.status === 'NOT CHOSEN') { box.innerHTML = '<div class="msg info" style="display:block">The client chose another offer. Thank you for bidding.' + (me.cost > me.keep ? ' We returned ' + (me.cost - me.keep) + ' of your credits: only ' + me.keep + ' used.' : '') + '</div>'; return; }
     if (b && b.status === 'REFUNDED') { box.innerHTML = '<div class="msg info" style="display:block">This project closed without a choice. Your credits were refunded.</div>'; return; }
     if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
@@ -202,7 +202,9 @@
       e.preventDefault();
       var m = $('bidMsg'), d = { kind: 'bid', session: bizS(), pj: p.ref, price: f.price.value, duration: f.duration.value, proposal: f.proposal.value };
       function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
-      if (!b && !confirm('Send this offer? ' + me.cost + ' credits will be used' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' come back if you are not chosen)' : '') + '. You can edit it later but not withdraw it.')) return;
+      if (b) return go();
+      cfSafetyDialog('<p><b>Send this offer?</b> ' + me.cost + ' credits will be used from your wallet' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' go back into your wallet if you are not chosen)' : '') + '. You can edit it later but not withdraw it.</p>', 'biz').then(function (ok) { if (ok) go(); });
+      function go() {
       var btn = f.querySelector('button'); btn.disabled = true; say('info', 'Sending…');
       readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {
         btn.disabled = false;
@@ -210,6 +212,7 @@
         say('ok', r.edited ? '✔ Your offer is updated.' : '✔ Offer sent! ' + me.cost + ' credits used. Your wallet has ' + r.credits + ' credits left. The client has been told.');
         setTimeout(function () { location.reload(); }, 1800);
       }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
+      }
     });
   }
 

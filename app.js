@@ -66,20 +66,29 @@ var CF_SAFETY_TIPS = ['Check their ID or business details when they arrive, and 
   'Agree on the price and the work in writing (an SMS or WhatsApp message is fine) before work starts.',
   'Don\'t pay the full amount upfront. Pay in stages or when the work is done.',
   'Keep valuables, cash and documents safely away from the work area.'];
-/** Short safety note shown next to a chosen fundi's or bidder's contacts. */
-function cfSafetyNote() {
-  return '<details class="cf-safe"><summary>🛡️ Stay safe: CallFundi only connects you</summary><p>The person you chose is independent, not employed by CallFundi. Agree the price, work and payment directly with them.</p><ul>' +
-    CF_SAFETY_TIPS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>';
+var CF_PRO_TIPS = ['Call the client first to confirm the job, the exact location and the price range before you travel.',
+  'Agree on the price and the work in writing (an SMS or WhatsApp message is fine) before work starts.',
+  'Ask for a deposit or for money for materials before buying them. Don\'t use your own money unless you have agreed it with the client.',
+  'Keep your tools and phone with you, and keep receipts for materials you buy.',
+  'If anything feels wrong when you arrive, you can politely leave and report the client to CallFundi.'];
+var CF_BIZ_TIP = 'For bigger projects, sign a written contract and agree staged payments linked to the work done.';
+function cfTips(kind) { return kind === 'pro' ? CF_PRO_TIPS : kind === 'biz' ? CF_PRO_TIPS.slice(0, 2).concat([CF_BIZ_TIP], CF_PRO_TIPS.slice(2)) : CF_SAFETY_TIPS; }
+/** Short safety note shown next to contacts. kind: '' (client), 'pro' (fundi) or 'biz' (company/consultant). */
+function cfSafetyNote(kind) {
+  return '<details class="cf-safe"><summary>🛡️ Stay safe: CallFundi only connects you</summary><p>' + (kind ? 'The client is not checked or employed by CallFundi. Agree the price, work and payment directly with them.' : 'The person you chose is independent, not employed by CallFundi. Agree the price, work and payment directly with them.') + '</p><ul>' +
+    cfTips(kind).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>';
 }
 /** "Before you go ahead" box shown when a client picks a fundi or chooses a bidder. Resolves true only after ticking and tapping Continue. */
-function cfSafetyDialog(extra) {
+function cfSafetyDialog(extra, kind) {
   return new Promise(function (done) {
     var w = document.createElement('div'); w.className = 'cf-modal cf-safety';
     w.innerHTML = '<div class="cf-modal-box" role="dialog" aria-modal="true"><h2>Before you go ahead</h2>' + (extra || '') +
-      '<p>CallFundi only connects you with service providers. Fundis, technicians, companies and consultants on CallFundi are <b>independent</b>. They are not employed by CallFundi, and CallFundi does not supervise or guarantee their work.</p>' +
-      '<p><b>You and the person you choose agree on everything directly:</b> the price, what work will be done, materials, timelines and how payment is made.</p>' +
-      '<p style="margin-bottom:4px"><b>Please stay safe:</b></p><ul>' + CF_SAFETY_TIPS.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-      '<p class="hint">CallFundi is not responsible for any loss, theft, damage, injury or dispute that comes from work you arrange with a service provider.</p>' +
+      (kind ? '<p>CallFundi only connects you with clients. Clients are not checked or employed by CallFundi, and CallFundi does not guarantee that a client will pay or that a job will go ahead.</p>' +
+        '<p><b>You and the client agree on everything directly:</b> the price, what work will be done, materials, timelines and how payment is made.</p>'
+      : '<p>CallFundi only connects you with service providers. Fundis, technicians, companies and consultants on CallFundi are <b>independent</b>. They are not employed by CallFundi, and CallFundi does not supervise or guarantee their work.</p>' +
+        '<p><b>You and the person you choose agree on everything directly:</b> the price, what work will be done, materials, timelines and how payment is made.</p>') +
+      '<p style="margin-bottom:4px"><b>Please stay safe:</b></p><ul>' + cfTips(kind).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      '<p class="hint">' + (kind ? 'CallFundi is not responsible for any unpaid work, loss, theft, damage, injury or dispute that comes from work you arrange with a client.' : 'CallFundi is not responsible for any loss, theft, damage, injury or dispute that comes from work you arrange with a service provider.') + '</p>' +
       '<label class="consent"><input type="checkbox" class="cf-ok"> I understand that CallFundi is a connecting platform only.</label>' +
       '<div class="cf-modal-btns"><button type="button" class="btn cf-yes" disabled>Continue</button><button type="button" class="btn ghost cf-no">Go back</button></div></div>';
     document.body.appendChild(w);

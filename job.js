@@ -37,7 +37,7 @@
         details(d) + '<p class="hint">This job is also saved in your <a href="fundi.html">fundi dashboard</a>.</p>' +
         '<p style="margin-top:14px"><a class="btn ghost" target="_blank" rel="noopener" href="send.html?to=' + encodeURIComponent(String(d.fundiPhone || '').replace(/^0/, '254')) + '&m=' +
           encodeURIComponent('CallFundi: job ' + d.ref + ' accepted. Call the client ' + (d.clientName || d.client) + ' on ' + local + (d.landmark ? ' (' + d.landmark + ', ' : ' (') + d.area + '). Work: ' + String(d.problem || '').slice(0, 80)) +
-          '">Send these client details to the fundi by SMS</a></p>' + reportBox(d);
+          '">Send these client details to the fundi by SMS</a></p>' + cfSafetyNote('pro') + reportBox(d);
       bindReport();
       return;
     }
@@ -73,7 +73,7 @@
       '<button type="button" class="btn" id="accept">' + (credit ? 'Accept job (use 1 credit)' : 'Accept job · Pay KES ' + d.fee) + '</button>' +
       '<button type="button" class="btn ghost" id="decline">I can’t take this job</button>' +
       '<p class="hint" style="margin:8px 0 0">Please call the client soon after accepting. If the client is not reachable or not serious, report it on this page and your credit comes back.</p></div>';
-    document.getElementById('accept').addEventListener('click', accept);
+    document.getElementById('accept').addEventListener('click', function () { cfSafetyDialog('', 'pro').then(function (ok) { if (ok) accept(); }); });
     document.getElementById('decline').addEventListener('click', decline);
   }
   function reportBox(d) {
