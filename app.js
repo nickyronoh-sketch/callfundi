@@ -156,7 +156,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         d.appendChild(body); box.appendChild(d);
       });
       var countF = function () { box.querySelectorAll('details.tfold').forEach(function (d) { var n = d.querySelectorAll('input:checked').length; d.querySelector('.tfold-n').textContent = n ? '(' + n + ' ticked)' : ''; if (n) d.open = true; }); };
-      box.addEventListener('change', countF); box._countF = countF;
+      box.addEventListener('change', function () { setTimeout(countF, 0); }); box._countF = countF;
     } else if (kind === 'chips') {
       TRADE_GROUPS.forEach(function (g) {
         var h = document.createElement('div'); h.className = 'chip-group'; h.textContent = g[1]; box.appendChild(h);
@@ -206,6 +206,13 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         var a = document.createElement('a'); a.className = 'pcat'; a.href = 'post-project.html';
         a.innerHTML = '<span class="ico">' + g[1] + '</span><h3>' + tradeEsc(g[0]) + '</h3><p>' + tradeEsc(g[3]) + '</p>';
         box.appendChild(a);
+      } else if (kind === 'folds') {                              // business sign-up: categories under their group icons
+        var d = document.createElement('details'); d.className = 'tfold';
+        d.innerHTML = '<summary><span>' + g[1] + '</span> ' + tradeEsc(g[0]) + ' <em class="tfold-n"></em></summary><div class="chips">' +
+          g[2].map(function (c) { return '<label><input type="checkbox" name="categories" value="' + tradeEsc(c) + '"> ' + tradeEsc(c) + '</label>'; }).join('') + '</div>';
+        box.appendChild(d);
+        if (!box._countF) { box._countF = function () { box.querySelectorAll('details.tfold').forEach(function (x) { var n = x.querySelectorAll('input:checked').length; x.querySelector('.tfold-n').textContent = n ? '(' + n + ' ticked)' : ''; if (n) x.open = true; }); };
+          box.addEventListener('change', function () { setTimeout(box._countF, 0); }); }
       } else if (kind === 'tags') {
         var t = document.createElement('a'); t.className = 'tag'; t.href = 'post-project.html'; t.innerHTML = g[1] + ' ' + tradeEsc(g[0]); box.appendChild(t);
       } else if (kind === 'chips') {

@@ -49,7 +49,7 @@
         var cs = form.querySelector('select[name="county"]'); if (cs && pf.county) cs.value = pf.county;
         var want = []; (pf.trades || []).forEach(function (t) { (TRADE_TO_CATS[t] || []).forEach(function (c) { if (want.indexOf(c) < 0) want.push(c); }); });
         want = want.slice(0, 4);
-        setTimeout(function () { form.querySelectorAll('input[name="categories"]').forEach(function (c) { if (want.indexOf(c.value) >= 0) c.checked = true; }); }, 0);
+        setTimeout(function () { form.querySelectorAll('input[name="categories"]').forEach(function (c) { if (want.indexOf(c.value) >= 0) c.checked = true; }); var fb = form.querySelector('[data-pcats="folds"]'); if (fb && fb._countF) fb._countF(); }, 0);
         var nb = document.createElement('div'); nb.className = 'msg info'; nb.style.display = 'block';
         nb.innerHTML = 'We filled in your details from your fundi account. Add your business name, registration and the counties you work in.';
         form.insertBefore(nb, form.firstChild);
