@@ -62,6 +62,27 @@ var TRADE_TO_CATS = { 'Plumbing & water': ['Pumps & water systems'], 'Sanitation
   'Carpentry & joinery': ['Building contractor'], 'Ceiling installation': ['Building contractor'], 'Tiling': ['Building contractor'], 'Painting & decorating': ['Building contractor'],
   'Glass & aluminium': ['Building contractor'], 'Welding & metal fabrication': ['Fabrication & fencing'], 'Fencing': ['Fabrication & fencing'], 'Paving & cabro': ['Landscaping & paving'], 'Fridge & AC repair': ['Refrigeration & cold rooms'], 'Weighing scales repair & calibration': ['Weighing & calibration'],
   'Biomedical equipment repair': ['Biomedical equipment'] };
+/** "Delete my account" confirmation box. Resolves true only if the person taps "Yes, delete my account". */
+function cfDeleteDialog(html) {
+  return new Promise(function (done) {
+    var w = document.createElement('div'); w.className = 'cf-modal';
+    w.innerHTML = '<div class="cf-modal-box" role="dialog" aria-modal="true"><h2>Delete your account?</h2>' + html +
+      '<p><b>This cannot be undone.</b></p><div class="cf-modal-btns"><button type="button" class="btn cf-yes">Yes, delete my account</button>' +
+      '<button type="button" class="btn ghost cf-no">No, keep my account</button></div></div>';
+    document.body.appendChild(w);
+    var end = function (v) { w.remove(); done(v); };
+    w.querySelector('.cf-yes').onclick = function () { end(true); };
+    w.querySelector('.cf-no').onclick = function () { end(false); };
+    w.addEventListener('click', function (e) { if (e.target === w) end(false); });
+  });
+}
+function cfDeletedPage(who) {
+  var m = document.querySelector('main');
+  if (m) m.innerHTML = '<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><h2>Your account has been deleted</h2>' +
+    '<p>Your ' + who + ' profile is no longer shown to clients, and your personal details and documents have been removed. Thank you for using CallFundi.</p>' +
+    '<p class="hint">Payment and job records are kept only as the law requires. You are welcome to register again any time.</p><a class="btn" href="index.html">Go to the home page</a></div>';
+  window.scrollTo(0, 0);
+}
 var CF_PREFILL = 'cf-prefill';
 function cfSavePrefill(o) { try { sessionStorage.setItem(CF_PREFILL, JSON.stringify(o)); } catch (e) {} }
 function cfTakePrefill() { try { var x = JSON.parse(sessionStorage.getItem(CF_PREFILL) || 'null'); return x; } catch (e) { return null; } }

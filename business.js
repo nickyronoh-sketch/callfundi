@@ -259,4 +259,17 @@
       }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
     });
   }
+
+  // ---------- Delete my account ----------
+  var del = $('deleteAcct');
+  if (del) del.addEventListener('click', function () {
+    cfDeleteDialog('<p>Your business will no longer be shown to clients, offers on projects that are still open will be withdrawn, and your documents, credits, reviews and contact details will be removed. Unused credits are not refunded.</p>').then(function (yes) {
+      if (!yes) return;
+      del.disabled = true; del.textContent = 'Deleting…';
+      api({ kind: 'bdelete', session: data._s, confirm: 'DELETE' }).then(function (r) {
+        if (!r.ok) { del.disabled = false; del.textContent = '🗑 Delete my account'; alert(r.error); return; }
+        setS(null); cfDeletedPage('business');
+      }).catch(function () { del.disabled = false; del.textContent = '🗑 Delete my account'; alert('Could not connect. Please try again.'); });
+    });
+  });
 })();

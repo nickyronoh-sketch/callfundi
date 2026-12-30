@@ -514,3 +514,12 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 .btype-pick .scat:has(input:checked) { border-color: var(--orange); background: #fff7ec; box-shadow: 0 0 0 2px rgba(242,140,40,.25); }
 .tfold-n { font-weight: 600; }
 .vlist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .vlist span { padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: .9rem; } .vlist .ok { background: #e6f4ea; color: #1b5e20; } .vlist .no { background: #f3f4f6; color: var(--grey); }
+/* ---------- Delete my account ---------- */
+.danger-zone { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.btn.danger { background: #fff; color: #b71c1c; border-color: #e5a3a3; }
+.btn.danger:hover { background: #fdecea; }
+.cf-modal { position: fixed; inset: 0; background: rgba(20,28,40,.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+.cf-modal-box { background: #fff; border-radius: 16px; padding: 22px; max-width: 440px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.cf-modal-box h2 { margin: 0 0 8px; color: #b71c1c; }
+.cf-modal-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.cf-modal-btns .cf-yes { background: #b71c1c; border-color: #b71c1c; }

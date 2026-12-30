@@ -282,4 +282,17 @@
       }).catch(function () { b.disabled = false; say('err', 'Could not connect. Please try again.'); });
     });
   }
+
+  // ---------- Delete my account ----------
+  var del = $('deleteAcct');
+  if (del) del.addEventListener('click', function () {
+    cfDeleteDialog('<p>Your fundi profile will no longer be shown to clients, any job offers waiting for you will go back to the clients, and your photos, ID, free job leads and personal details will be removed.</p>').then(function (yes) {
+      if (!yes) return;
+      del.disabled = true; del.textContent = 'Deleting…';
+      api({ kind: 'fdelete', session: data._session, confirm: 'DELETE' }).then(function (r) {
+        if (!r.ok) { del.disabled = false; del.textContent = '🗑 Delete my account'; alert(r.error); return; }
+        setSession(null); cfDeletedPage('fundi / technician');
+      }).catch(function () { del.disabled = false; del.textContent = '🗑 Delete my account'; alert('Could not connect. Please try again.'); });
+    });
+  });
 })();
