@@ -50,7 +50,7 @@
   }
   /** Buy-credits box (used on project.html and business.html). onDone(newCredits) runs once credits arrive. */
   window.cfTopup = function (box, session, packs, phone, onDone) {
-    box.innerHTML = '<div class="topup"><p style="margin:0 0 8px"><b>Buy credits by M-Pesa</b></p><div class="packs">' + (packs || []).map(function (k, i) {
+    box.innerHTML = '<div class="topup"><p style="margin:0 0 4px"><b>Add credits to your wallet by M-Pesa</b></p><p class="hint" style="margin:0 0 8px">Credits are for sending offers only. They cannot be cashed out.</p><div class="packs">' + (packs || []).map(function (k, i) {
       return '<label class="pack"><input type="radio" name="tuPack" value="' + esc(k.id) + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + k.credits + ' credits</b><small>' + money(k.price) + '</small></span></label>';
     }).join('') + '</div><label style="display:block;margin:10px 0">M-Pesa number<input class="tuPhone" type="tel" inputmode="tel" value="' + esc(phone || '') + '" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></label>' +
       '<button type="button" class="btn tuGo" style="width:100%">Pay with M-Pesa</button><div class="msg tuMsg" style="margin-top:10px"></div></div>';
@@ -60,12 +60,12 @@
       var pk = box.querySelector('input[name=tuPack]:checked'); go.disabled = true; say('info', 'Sending the M-Pesa prompt…');
       api({ kind: 'topup', session: session, pack: pk ? pk.value : '', payphone: box.querySelector('.tuPhone').value }).then(function (r) {
         if (!r.ok) { go.disabled = false; return say('err', esc(r.error)); }
-        if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added.'); return onDone && onDone(); }
+        if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added to your wallet.'); return onDone && onDone(); }
         say('info', '📱 Check your phone and enter your M-Pesa PIN to pay ' + money(r.price) + '. Waiting for payment…');
         var tries = 0, t = setInterval(function () {
           tries++;
           get('action=topupstatus&session=' + encodeURIComponent(session) + '&ref=' + encodeURIComponent(r.ref)).then(function (x) {
-            if (x.pay === 'PAID') { clearInterval(t); say('ok', '✔ Paid. ' + r.credits + ' credits added. You now have ' + x.credits + ' credits.'); onDone && onDone(x.credits); }
+            if (x.pay === 'PAID') { clearInterval(t); say('ok', '✔ Paid. ' + r.credits + ' credits added to your wallet. Your wallet now has ' + x.credits + ' credits.'); onDone && onDone(x.credits); }
             else if (x.pay === 'FAILED' || tries > 24) { clearInterval(t); go.disabled = false; say('err', x.pay === 'FAILED' ? 'The payment was not completed. Please try again.' : 'We have not received the payment yet. If you paid, your credits will show in a few minutes.'); }
           });
         }, 5000);
@@ -185,11 +185,11 @@
     if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
     var head = b ? '<div class="msg ok" style="display:block"><b>✔ You sent an offer</b> on ' + esc(b.sent) + (b.updated !== b.sent ? ' (updated ' + esc(b.updated) + ')' : '') + ': <b>' + money(b.price) + '</b>, ' + esc(b.duration) + '.' +
       (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
-      : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · you have <b>' + me.credits + '</b>' +
-        (me.cost > me.keep ? '<br><small>If the client chooses someone else, you get ' + (me.cost - me.keep) + ' credits back (only ' + me.keep + ' used). If the client never chooses or withdraws, you get all ' + me.cost + ' back.</small>' : '<br><small>If the client never chooses or withdraws, you get your credits back.</small>') + '</div>';
+      : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · your wallet has <b>' + me.credits + '</b>' +
+        (me.cost > me.keep ? '<br><small>If the client chooses someone else, ' + (me.cost - me.keep) + ' credits go back into your wallet (only ' + me.keep + ' used). If the client never chooses or withdraws, all ' + me.cost + ' go back into your wallet.</small>' : '<br><small>If the client never chooses or withdraws, your credits go back into your wallet.</small>') + '</div>';
     if (!canEdit) { box.innerHTML = head; return; }
     var need = !b && me.credits < me.cost;
-    box.innerHTML = head + (need ? '<div class="msg err" style="display:block">You need ' + me.cost + ' credits for this offer. You have ' + me.credits + '. Buy credits below.</div><div id="tuBox" class="card" style="background:var(--soft)"></div>' : '') +
+    box.innerHTML = head + (need ? '<div class="msg err" style="display:block">You need ' + me.cost + ' credits for this offer. Your wallet has ' + me.credits + '. Add credits below.</div><div id="tuBox" class="card" style="background:var(--soft)"></div>' : '') +
       '<form class="form" id="bidForm"' + (need ? ' style="display:none"' : '') + '>' +
       '<label><b>Your total price (KES)</b><input name="price" inputmode="numeric" required value="' + (b ? b.price : '') + '" placeholder="e.g. 450000"></label>' +
       '<label><b>Time to finish</b><input name="duration" maxlength="60" required value="' + esc(b ? b.duration : '') + '" placeholder="e.g. 3 weeks"></label>' +
@@ -207,7 +207,7 @@
       readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {
         btn.disabled = false;
         if (!r.ok) return say('err', esc(r.error));
-        say('ok', r.edited ? '✔ Your offer is updated.' : '✔ Offer sent! ' + me.cost + ' credits used. You have ' + r.credits + ' left. The client has been told.');
+        say('ok', r.edited ? '✔ Your offer is updated.' : '✔ Offer sent! ' + me.cost + ' credits used. Your wallet has ' + r.credits + ' credits left. The client has been told.');
         setTimeout(function () { location.reload(); }, 1800);
       }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
     });
@@ -274,7 +274,7 @@
       }
       var w = $('withdraw');
       if (w) w.addEventListener('click', function () {
-        if (!confirm('Withdraw this project? It will be removed from the board' + ((p.offers || []).length ? ' and the bidders will get their credits back' : '') + '.')) return;
+        if (!confirm('Withdraw this project? It will be removed from the board' + ((p.offers || []).length ? ' and the bidders\' credits go back into their wallets' : '') + '.')) return;
         w.disabled = true; api({ kind: 'pwithdraw', t: t }).then(renderMy).catch(function () { w.disabled = false; alert('Could not connect. Please try again.'); });
       });
     }
