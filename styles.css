@@ -497,3 +497,13 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 .ltag.t-open, .ltag.t-approved, .ltag.t-shown, .ltag.t-chosen, .ltag.t-done, .ltag.t-awarded, .ltag.t-fundi-assigned { background: #e6f4ea; color: #1b5e20; }
 .ltag.t-pending, .ltag.t-waiting, .ltag.t-sent { background: #fff4e5; color: #8a4b00; }
 .ltag.t-rejected, .ltag.t-hidden, .ltag.t-withdrawn, .ltag.t-expired { background: #fdecea; color: #b71c1c; }
+
+/* ---------- Big trade categories ---------- */
+.scats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 16px 10px; border-radius: 14px;
+  background: #fff; border: 2px solid var(--line); color: var(--navy); text-decoration: none; font: inherit; cursor: pointer; }
+.scat:hover { border-color: var(--orange); }
+.scat-ico { font-size: 2rem; line-height: 1; } .scat b { font-size: 1rem; line-height: 1.25; } .scat small { color: var(--grey); font-size: .82rem; line-height: 1.3; }
+.scat.pick { padding: 12px 8px; } .scat.pick b { font-size: .92rem; }
+.scat.on { border-color: var(--orange); background: #fff7ec; box-shadow: 0 0 0 2px rgba(242,140,40,.25); }
+@media (min-width: 900px) { .scats { grid-template-columns: repeat(4, 1fr); } }

@@ -14,8 +14,14 @@ var ITAFUNDI = {
 // Work types: new = New building project, reno = Renovation or major repair, minor = Minor repair / fixing
 var TRADE_GROUPS = [
   ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical, energy & networks'], ['structure', 'Structure & masonry'],
-  ['roof', 'Roofing & carpentry'], ['equip', 'Appliances & equipment'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
+  ['roof', 'Roofing & carpentry'], ['equip', 'Electronics & appliances'], ['bio', 'Biomedical equipment'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
 ];
+// Big icons that group the trades (home page and request form): [id, icon, name, short text, trade groups]
+var SUPER_CATS = [
+  ['building', '🏠', 'Building & building repairs', 'Plumbing, masonry, roofing, tiling, painting, welding and more', ['water', 'structure', 'roof', 'finish', 'metal', 'outdoor']],
+  ['power', '⚡', 'Electrical, solar & networks', 'Wiring, solar, WiFi and CCTV', ['power']],
+  ['appliance', '📺', 'Electronics & appliances', 'TVs, fridges, AC, cookers and weighing scales', ['equip']],
+  ['bio', '🩺', 'Biomedical equipment', 'Hospital, clinic, lab and dental equipment', ['bio']]];
 var TRADES = [
   ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, pumps, water filters and dispensers', 'water', []],
   ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades', 'water', []],
@@ -27,7 +33,7 @@ var TRADES = [
   ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, cookers, washing machines, microwaves and other home appliances', 'equip', ['new']],
   ['fridge', 'Fridge & AC repair', '❄️', 'Fridges, freezers, display coolers, cold rooms and air conditioners', 'equip', []],
   ['scales', 'Weighing scales repair & calibration', '⚖️', 'Digital and mechanical scales for shops, farms, dairies, factories and hospitals', 'equip', []],
-  ['biomedical', 'Biomedical equipment repair', '🩺', 'Hospital and clinic equipment: BP machines, oxygen concentrators, autoclaves, lab and dental equipment', 'equip', []],
+  ['biomedical', 'Biomedical equipment repair', '🩺', 'Hospital and clinic equipment: BP machines, oxygen concentrators, autoclaves, lab and dental equipment', 'bio', []],
   ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
   ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
   ['plaster', 'Plastering & screeding', '🪣', 'Plaster on walls, floor screeds and cracks', 'structure', []],
@@ -153,6 +159,10 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           box.appendChild(a);
         });
       });
+    } else if (kind === 'supercats') {
+      box.innerHTML = SUPER_CATS.map(function (c) {
+        return '<a class="scat" href="request.html?cat=' + c[0] + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b><small>' + tradeEsc(c[3]) + '</small></a>';
+      }).join('');
     } else if (kind === 'tags') {
       TRADES.forEach(function (t, i) {
         var a = document.createElement('a'); a.className = 'tag' + (HOME_PICKS.indexOf(t[0]) < 0 ? ' tag-more' : ''); a.href = 'request.html?trade=' + t[0];
@@ -306,6 +316,31 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       extras.forEach(function (x) { x.querySelector('[data-remove-ward]').addEventListener('click', function () { setTimeout(showWards, 0); }); });
       showWards();
     }
+  }
+
+  // ---------- Request form: choose a big category first, then only its trades show ----------
+  var catBox = $('[data-catpick]'), tSel = $('select[data-trades="select"]');
+  if (catBox && tSel) {
+    catBox.innerHTML = SUPER_CATS.map(function (c) {
+      return '<button type="button" class="scat pick" data-cat="' + c[0] + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b></button>';
+    }).join('');
+    var tradeWrap = tSel.closest('label');
+    var pickCat = function (id, keepTrade) {
+      var c = SUPER_CATS.filter(function (x) { return x[0] === id; })[0];
+      catBox.querySelectorAll('[data-cat]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-cat') === id); });
+      Array.prototype.forEach.call(tSel.querySelectorAll('optgroup'), function (g) {
+        var show = !c || !g.dataset.group || c[4].indexOf(g.dataset.group) >= 0;
+        g.hidden = !show; Array.prototype.forEach.call(g.children, function (o) { o.disabled = !show; });
+      });
+      if (!keepTrade && tSel.selectedOptions[0] && tSel.selectedOptions[0].disabled) tSel.value = '';
+      var avail = Array.prototype.filter.call(tSel.querySelectorAll('optgroup:not([hidden]) option'), function (o) { return o.value && o.dataset.id !== 'plan'; });
+      if (avail.length === 1 && !keepTrade) { tSel.value = avail[0].value; tSel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (tradeWrap) tradeWrap.hidden = false;
+    };
+    catBox.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; pickCat(b.getAttribute('data-cat')); tSel.focus(); });
+    var qcat = new URLSearchParams(location.search).get('cat'), qtrade = new URLSearchParams(location.search).get('trade');
+    if (qtrade) { var tt = TRADES.filter(function (t) { return t[0] === qtrade; })[0]; if (tt) qcat = (SUPER_CATS.filter(function (c) { return c[4].indexOf(tt[4]) >= 0; })[0] || [])[0]; }
+    if (qcat) pickCat(qcat, !!qtrade); else if (tradeWrap) tradeWrap.hidden = true;
   }
 
   // Pre-select a trade from the link (request.html?trade=plumbing)
