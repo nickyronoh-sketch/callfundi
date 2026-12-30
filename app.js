@@ -184,12 +184,14 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' CallFundi</div>';
   }
+  if (!document.body.hasAttribute('data-home')) {                // floating WhatsApp button on every page except the landing page
   var wa = document.createElement('a');
   wa.className = 'wa-float';
   wa.href = 'https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, I need help finding a fundi.');
   wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Chat with CallFundi on WhatsApp');
   wa.innerHTML = WA_SVG;
   document.body.appendChild(wa);
+  }
 
   // ---------- Fill trade and county lists ----------
   var tradeEsc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
