@@ -177,9 +177,12 @@
         ' · ' + (x.status === 'CHOSEN' ? '<b style="color:#2e7d32">🎉 Chosen! Client: ' + esc(x.client.name) + ', ' + esc(x.client.phone) + '</b>' : x.status === 'NOT CHOSEN' ? 'client chose another offer (most credits returned)' : x.status === 'REFUNDED' ? 'credits refunded' :
           x.projectStatus === 'OPEN' ? 'open until ' + esc(x.deadline) + ' (you can edit)' : 'waiting for the client to choose') + '</span></a>';
     }).join('') : '<p class="note" style="margin:0">You have not sent any offers yet. Open a project below to send one.</p>';
-    $('bLedger').innerHTML = (data.ledger || []).length ? '<details style="margin-top:10px"><summary>Wallet history</summary><table class="credit-table">' + data.ledger.map(function (x) {
+    var pu = data.purchases || [];
+    $('bLedger').innerHTML = (pu.length ? '<details style="margin-top:10px"><summary>🧾 Receipts for credits bought</summary><table class="credit-table">' + pu.map(function (x) {
+      return '<tr><td>' + esc(x.date) + '</td><td>' + x.credits + ' credits · KES ' + Number(x.amount).toLocaleString('en-KE') + '</td><td><a href="receipt.html?ref=' + encodeURIComponent(x.ref) + '">Receipt</a></td></tr>';
+    }).join('') + '</table></details>' : '') + ((data.ledger || []).length ? '<details style="margin-top:10px"><summary>Wallet history</summary><table class="credit-table">' + data.ledger.map(function (x) {
       return '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.reason) + '</td><td><b>' + (x.change > 0 ? '+' : '') + x.change + '</b></td></tr>';
-    }).join('') + '</table></details>' : '';
+    }).join('') + '</table></details>' : '');
     $('bProfile').innerHTML = [['Reference', b.ref], ['Contact', b.contact + (b.role ? ' (' + b.role + ')' : '')], ['Phone', b.phone], ['Email', b.email], ['Type', b.type],
       ['Categories', b.categories], ['Services', b.services], ['Based in', [b.town, b.county].filter(Boolean).join(', ')], ['Works in', b.area],
       ['Registration no.', b.regno], ['Licence', b.licbody !== 'None' && b.licno ? b.licbody + ' · ' + b.licno : ''], ['Years in operation', b.years], ['Website', b.web], ['About', b.about]]

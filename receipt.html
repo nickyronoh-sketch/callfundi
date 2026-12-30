@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Receipt — CallFundi</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .rc-wrap { max-width: 640px; margin: 24px auto; padding: 0 14px; }
+    .rc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+    .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 3px solid #F7941D; padding-bottom: 14px; margin-bottom: 16px; }
+    .rc-top img { height: 44px; }
+    .rc-top h1 { margin: 0; font-size: 1.6rem; color: #1E2A3A; text-align: right; }
+    .rc-top small { display: block; text-align: right; color: #667; }
+    .rc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; font-size: .95rem; }
+    .rc-cols b { display: block; color: #667; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+    .rc table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
+    .rc th, .rc td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    .rc th:last-child, .rc td:last-child { text-align: right; }
+    .rc .tot td { font-weight: 700; font-size: 1.1rem; border-bottom: 0; }
+    .rc-paid { display: inline-block; background: #e8f5e9; color: #2e7d32; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+    .rc-note { color: #667; font-size: .85rem; margin: 6px 0 0; }
+    .rc-tools { margin-bottom: 14px; }
+    .wa-float { display: none !important; }
+    #rcPin { width: 100%; max-width: 260px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+    .rc td:last-child, .rc th:last-child { white-space: nowrap; }
+    .rc-tools label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .rc-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    @media (max-width: 520px) { .rc { padding: 18px; } .rc-cols { grid-template-columns: 1fr; } .rc-top h1 { font-size: 1.3rem; } }
+    @media print {
+      #site-header, #site-footer, .rc-tools, .rc-btns, .rc-hint, .wa-float { display: none !important; }
+      body { background: #fff; } .rc-wrap { margin: 0; max-width: none; } .rc { border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="rc-wrap">
+    <div id="rcMsg" class="msg"></div>
+    <div id="rcView"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var KEY = 'callfundi-business-session', s = null, ref = new URLSearchParams(location.search).get('ref'), m = document.getElementById('rcMsg');
+    try { s = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) {}
+    function say(t) { m.className = 'msg err'; m.style.display = 'block'; m.innerHTML = t; }
+    if (!s) return say('Please <a href="business.html">log in to your business dashboard</a> first, then open the receipt from Wallet history.');
+    fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'receipt', session: s, ref: ref }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) return say(esc(d.error || 'Could not load this receipt.') + (d.expired ? ' <a href="business.html">Log in</a>' : ''));
+        var r = d.receipt, b = d.buyer, sl = d.seller, kes = function (n) { return 'KES ' + Number(n).toLocaleString('en-KE'); };
+        document.title = 'Receipt ' + r.no + ' — CallFundi';
+        document.getElementById('rcView').innerHTML =
+          '<div class="rc-tools card"><label for="rcPin">Your KRA PIN (optional, shows on the receipt)</label><input id="rcPin" maxlength="11" placeholder="e.g. P051234567X" style="text-transform:uppercase"></div>' +
+          '<div class="rc"><div class="rc-top"><img src="logo.svg" alt="CallFundi"><div><h1>RECEIPT</h1><small>No. ' + esc(r.no) + '</small><small>' + esc(r.date) + '</small></div></div>' +
+          '<div class="rc-cols"><div><b>From</b>' + esc(sl.name) + '<br>' + esc(sl.line).replace(/ · /g, '<br>') + (sl.pin ? '<br>KRA PIN: ' + esc(sl.pin) : '') + '</div>' +
+          '<div><b>Received from</b>' + esc(b.name) + '<br>' + esc(b.contact) + (b.place ? '<br>' + esc(b.place) : '') + '<br>' + esc(b.phone) + (b.email ? '<br>' + esc(b.email) : '') +
+          '<br>CallFundi ref: ' + esc(b.ref) + '<span id="rcPinOut"></span></div></div>' +
+          '<table><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' +
+          '<tr><td>CallFundi bid credits (credit wallet top-up)</td><td>' + r.credits + '</td><td>' + kes(r.amount) + '</td></tr>' +
+          '<tr class="tot"><td>Total paid</td><td></td><td>' + kes(r.amount) + '</td></tr></tbody></table>' +
+          '<p><span class="rc-paid">✔ PAID</span> &nbsp;by M-Pesa' + (r.mpesa ? ', code <b>' + esc(r.mpesa) + '</b>' : '') + (r.phone ? ' from ' + esc(r.phone) : '') + '</p>' +
+          '<p class="rc-note">Bid credits are used to send offers on CallFundi projects. They have no cash value and cannot be cashed out, withdrawn or transferred.</p>' +
+          '<p class="rc-note">Thank you for using CallFundi.</p></div>' +
+          '<div class="rc-btns"><button type="button" class="btn" id="rcPrint">⬇️ Download / Save as PDF</button><a class="btn ghost" href="business.html">Back to my dashboard</a></div>' +
+          '<p class="hint rc-hint" style="margin-top:8px">On a phone, tap Download, then choose "Save as PDF" as the printer.</p>';
+        var pin = document.getElementById('rcPin'), out = document.getElementById('rcPinOut');
+        pin.addEventListener('input', function () { var v = pin.value.trim().toUpperCase(); out.innerHTML = v ? '<br>KRA PIN: ' + esc(v) : ''; });
+        document.getElementById('rcPrint').addEventListener('click', function () { window.print(); });
+      })
+      .catch(function () { say('Could not connect. Please check your internet and try again.'); });
+  })();
+  </script>
+</body>
+</html>
