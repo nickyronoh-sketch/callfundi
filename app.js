@@ -72,7 +72,7 @@ var CF_PRO_TIPS = ['Call the client first to confirm the job, the exact location
   'Keep your tools and phone with you, and keep receipts for materials you buy.',
   'If anything feels wrong when you arrive, you can politely leave and report the client to CallFundi.'];
 var CF_BIZ_TIP = 'For bigger projects, sign a written contract and agree staged payments linked to the work done.';
-function cfTips(kind) { return kind === 'pro' ? CF_PRO_TIPS : kind === 'biz' ? CF_PRO_TIPS.slice(0, 2).concat([CF_BIZ_TIP], CF_PRO_TIPS.slice(2)) : CF_SAFETY_TIPS; }
+function cfTips(kind) { return kind === 'pro' ? CF_PRO_SHORT : kind === 'biz' ? CF_PRO_TIPS.slice(0, 2).concat([CF_BIZ_TIP], CF_PRO_TIPS.slice(2)) : CF_SAFETY_TIPS; }
 /** Short safety note shown next to contacts. kind: '' (client), 'pro' (fundi) or 'biz' (company/consultant). */
 function cfSafetyNote(kind) {
   return '<details class="cf-safe"><summary>🛡️ Stay safe: CallFundi only connects you</summary><p>' + (kind ? 'The client is not checked or employed by CallFundi. Agree the price, work and payment directly with them.' : 'The person you chose is independent, not employed by CallFundi. Agree the price, work and payment directly with them.') + '</p><ul>' +
@@ -82,6 +82,7 @@ function cfSafetyNote(kind) {
 function cfSafetyDialog(extra, kind) {
   return new Promise(function (done) {
     var w = document.createElement('div'); w.className = 'cf-modal cf-safety';
+    if (kind === 'pro') return cfShortDialog(w, done);
     w.innerHTML = '<div class="cf-modal-box" role="dialog" aria-modal="true"><h2>Before you go ahead</h2>' + (extra || '') +
       (kind ? '<p>CallFundi only connects you with clients. Clients are not checked or employed by CallFundi, and CallFundi does not guarantee that a client will pay or that a job will go ahead.</p>' +
         '<p><b>You and the client agree on everything directly:</b> the price, what work will be done, materials, timelines and how payment is made.</p>'
@@ -98,6 +99,22 @@ function cfSafetyDialog(extra, kind) {
     w.querySelector('.cf-no').onclick = function () { end(false); };
     w.addEventListener('click', function (e) { if (e.target === w) end(false); });
   });
+}
+var CF_PRO_SHORT = ['Call the client first to confirm the job and location.', 'Agree the price in writing (SMS or WhatsApp) before you start.',
+  'Get money for materials before buying them.', 'Keep your tools and phone with you.', 'If anything feels wrong, leave and report the client.'];
+/** Short one-screen version of the safety box for fundis / technicians. */
+function cfShortDialog(w, done) {
+  w.innerHTML = '<div class="cf-modal-box" role="dialog" aria-modal="true"><h2>Before you accept</h2>' +
+    '<p>CallFundi only connects you with clients. We don\'t guarantee that a client will pay.</p><ul>' +
+    CF_PRO_SHORT.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+    '<label class="consent"><input type="checkbox" class="cf-ok"> I understand CallFundi only connects me with clients.</label>' +
+    '<div class="cf-modal-btns"><button type="button" class="btn cf-yes" disabled>Continue</button><button type="button" class="btn ghost cf-no">Go back</button></div></div>';
+  document.body.appendChild(w);
+  var yes = w.querySelector('.cf-yes'), end = function (v) { w.remove(); done(v); };
+  w.querySelector('.cf-ok').onchange = function () { yes.disabled = !this.checked; };
+  yes.onclick = function () { end(true); };
+  w.querySelector('.cf-no').onclick = function () { end(false); };
+  w.addEventListener('click', function (e) { if (e.target === w) end(false); });
 }
 /** "Delete my account" confirmation box. Resolves true only if the person taps "Yes, delete my account". */
 function cfDeleteDialog(html) {
