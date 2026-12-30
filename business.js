@@ -7,6 +7,27 @@
       .then(function (r) { return r.json(); });
   }
 
+  // Read a file as a data URL; photos are made smaller, PDFs must be under 3 MB.
+  function readDoc(input) {
+    var f = input.files && input.files[0];
+    if (!f) return Promise.resolve('');
+    if (f.type === 'application/pdf') {
+      if (f.size > 3000000) return Promise.reject('The PDF "' + f.name + '" is larger than 3 MB. Please send a smaller file or a photo.');
+      return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no('Could not read ' + f.name); }; r.readAsDataURL(f); });
+    }
+    if (!/^image\//.test(f.type)) return Promise.reject('Please upload a photo or a PDF.');
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { no('Could not read ' + f.name); };
+      img.src = url;
+    });
+  }
   // ================= Sign-up =================
   var form = $('bizForm');
   if (form) {
@@ -20,27 +41,6 @@
     });
     all.addEventListener('change', function () { box.style.opacity = all.checked ? .4 : 1; box.querySelectorAll('input').forEach(function (i) { i.disabled = all.checked; }); });
 
-    // Read a file as a data URL; photos are made smaller, PDFs must be under 3 MB.
-    function readDoc(input) {
-      var f = input.files && input.files[0];
-      if (!f) return Promise.resolve('');
-      if (f.type === 'application/pdf') {
-        if (f.size > 3000000) return Promise.reject('The PDF "' + f.name + '" is larger than 3 MB. Please send a smaller file or a photo.');
-        return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no('Could not read ' + f.name); }; r.readAsDataURL(f); });
-      }
-      if (!/^image\//.test(f.type)) return Promise.reject('Please upload a photo or a PDF.');
-      return new Promise(function (ok, no) {
-        var img = new Image(), url = URL.createObjectURL(f);
-        img.onload = function () {
-          var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-          ok(c.toDataURL('image/jpeg', 0.8));
-        };
-        img.onerror = function () { no('Could not read ' + f.name); };
-        img.src = url;
-      });
-    }
     if (new URLSearchParams(location.search).get('from') === 'fundi' && window.cfTakePrefill) {
       var pf = cfTakePrefill();
       if (pf && pf.from === 'fundi') {
@@ -70,7 +70,6 @@
       if (!d.btype) return show('err', 'Please choose the type of business.');
       if (!(d.categories || []).length) return show('err', 'Please choose at least one category of work.');
       if ((d.categories || []).length > 4) return show('err', 'Please choose up to 4 categories: the work you do best. Large firms that do more can WhatsApp us on 0702 468 500.');
-      if (!String(d.regno || '').trim()) return show('err', 'Please enter your registration number.');
       if (!d.county) return show('err', 'Please choose your home county.');
       if (d.allkenya !== 'yes' && !(d.areas || []).length) return show('err', 'Please choose the counties you work in, or tick "All of Kenya".');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.email || '').trim())) return show('err', 'Please enter a valid email address.');
@@ -79,10 +78,7 @@
       if (d.consent !== 'yes') return show('err', 'Please tick the box to accept the terms.');
       delete d.password2; d.kind = 'bjoin';
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; show('info', 'Sending… please wait.');
-      Promise.all([readDoc($('regdoc')), readDoc($('licdoc'))]).then(function (docs) {
-        d.regdoc = docs[0]; d.licdoc = docs[1];
-        return api(d);
-      }).then(function (res) {
+      api(d).then(function (res) {
         btn.disabled = false;
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
@@ -118,8 +114,8 @@
       (!b.regok && !b.licok ? '<span class="badge reg">Not yet verified</span>' : '');
     $('bMeta').textContent = b.type + ' · ' + b.categories;
     $('bStatus').innerHTML = b.status === 'APPROVED'
-      ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> You can send offers on open projects in your categories and counties.</div>'
-      : b.status === 'PENDING' ? '<div class="msg info" style="display:block;margin:0"><b>Waiting for approval.</b> We are checking your details' + (b.hasDocs ? '' : '. Tip: send us your registration certificate on WhatsApp (0702 468 500) to be approved faster') + '.</div>'
+      ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> ' + (b.regok || b.licok ? 'You can send offers on open projects in your categories and counties.' : 'One more step: get verified below to start sending offers.') + '</div>'
+      : b.status === 'PENDING' ? '<div class="msg info" style="display:block;margin:0"><b>Waiting for approval.</b> We are checking your details, usually within a day.</div>'
       : '<div class="msg err" style="display:block;margin:0">This account is not active. Please contact CallFundi on 0702 468 500.</div>';
     $('bCredits').textContent = b.credits;
     var pr = data.projects || [], SZ = { SMALL: 'Small · 2 credits', MEDIUM: 'Medium · 5 credits', LARGE: 'Large · 10 credits' };
@@ -147,6 +143,19 @@
             '<div hidden><textarea rows="2" maxlength="400" style="width:100%;padding:8px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit" placeholder="Thank the client, or explain politely"></textarea><button type="button" class="btn sm rp-send">Send reply</button><div class="msg"></div></div></div>');
         }).join('')
         : '<p class="note" style="margin:0">No reviews yet. When a client chooses you, they can rate your work here. Good reviews help you win more projects.</p>';
+    }
+    if ($('verifyCard')) {
+      var vc = $('verifyCard'), done = b.regok && (b.licok || b.licbody === 'None' || !b.licno);
+      vc.hidden = b.status === 'REJECTED';
+      $('vStatus').innerHTML = '<div class="vlist"><span class="' + (b.regok ? 'ok' : 'no') + '">' + (b.regok ? '✔' : '○') + ' Registered business</span><span class="' + (b.licok ? 'ok' : 'no') + '">' + (b.licok ? '★' : '○') + ' Licence verified</span></div>' +
+        (b.verifyPending ? '<div class="msg info" style="display:block">⏳ <b>We are checking your documents.</b> Usually within a day.</div>'
+          : (b.regok || b.licok) ? '<p class="hint" style="margin:0">✔ You can send offers. Clients see your badges on your offers and profile.</p>' : '<div class="msg err" style="display:block;margin:0"><b>Get verified to send offers.</b> Only verified businesses can bid. Add your registration number and certificate, or your professional licence, below.</div>');
+      var f = $('vForm');
+      f.regno.value = b.regno || ''; f.regno.disabled = b.regok; f.regno.closest('label').hidden = b.regok;
+      f.licbody.value = b.licbody || 'None'; f.licno.value = b.licno || ''; f.licbody.disabled = f.licno.disabled = b.licok; f.licbody.closest('.row2').hidden = b.licok;
+      f.services.value = b.services || ''; f.about.value = b.about || ''; f.web.value = b.web || '';
+      if (b.years && [].some.call(f.years.options, function (o) { return o.value === b.years; })) f.years.value = b.years;
+      $('vDocs').hidden = b.regok && b.licok; $('vOpen').textContent = done ? '✏️ Edit business profile' : (b.regok ? '★ Add licence / edit profile' : '✅ Get verified / complete profile');
     }
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
@@ -217,4 +226,23 @@
       data.rating = r.rating; render();
     }).catch(function () { btn.disabled = false; say('err', 'Could not connect. Please try again.'); });
   });
+
+  // ---------- Get verified / complete profile ----------
+  var vf = $('vForm');
+  if (vf) {
+    $('vOpen').addEventListener('click', function () { vf.hidden = !vf.hidden; });
+    vf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = $('vMsg'), btn = vf.querySelector('button[type=submit]');
+      function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+      var d = { kind: 'bverify', session: data._s, services: vf.services.value, about: vf.about.value, web: vf.web.value, years: vf.years.value };
+      if (!vf.regno.disabled) d.regno = vf.regno.value; if (!vf.licbody.disabled) { d.licbody = vf.licbody.value; d.licno = vf.licno.value; }
+      btn.disabled = true; say('info', 'Sending…');
+      Promise.all([readDoc($('vRegdoc')), readDoc($('vLicdoc'))]).then(function (docs) { d.regdoc = docs[0]; d.licdoc = docs[1]; return api(d); }).then(function (r) {
+        btn.disabled = false; if (!r.ok) return say('err', esc(r.error));
+        data = Object.assign(r, { _s: data._s }); render(); vf.hidden = true; $('vRegdoc').value = ''; $('vLicdoc').value = '';
+        say('ok', '✔ Saved.' + (r.business.verifyPending ? ' We will check your documents and give you the badges.' : ''));
+      }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
+    });
+  }
 })();

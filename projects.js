@@ -169,6 +169,12 @@
       return;
     }
     if (!me.approved) { box.innerHTML = '<div class="msg info" style="display:block">Your business is waiting for approval. Once approved, you can send offers.</div>'; return; }
+    if (!me.verified && !me.bid) {
+      box.innerHTML = '<div class="accept-box"><p><b>Get verified to send offers.</b> Only verified businesses can bid, so clients can trust every offer.</p>' +
+        (me.verifyPending ? '<p class="hint" style="margin:0">⏳ We are checking your documents, usually within a day. You will then be able to send your offer here.</p>'
+          : '<p class="hint" style="margin:0 0 10px">Send your registration number and certificate, or your professional licence, from your dashboard. We usually check them within a day.</p><a class="btn" href="business.html">Get verified</a>') + '</div>';
+      return;
+    }
     var b = me.bid, canEdit = me.open && !(b && b.status !== 'SENT');
     if (b && b.status === 'CHOSEN') { var c = me.client;
       box.innerHTML = '<div class="msg ok" style="display:block"><b>🎉 The client chose your offer</b> (' + money(b.price) + ', ' + esc(b.duration) + ').<br><br><b>' + esc(c.name) + '</b> · <a href="tel:' + esc(c.phone) + '"><b>' + esc(c.phone) + '</b></a>' + (c.email ? ' · ' + esc(c.email) : '') +

@@ -30,21 +30,7 @@
           </div></div>
         <div><b>What work do you do?</b> <span class="req">*</span> <span class="hint">Tap a group to open it, and tick up to 4 in total: the work you do best. You will see projects in these categories.</span>
           <div data-pcats="folds" style="margin-top:8px"></div></div>
-        <div><label><span>Registration number <span class="req">*</span></span><input name="regno" required maxlength="60" autocomplete="off" placeholder="e.g. PVT-ABC123 or BN-XYZ789" /></label></div>
-        <details class="tfold" id="moreBiz"><summary>➕ More about your business <em class="tfold-n">(optional, helps you win projects)</em></summary><div style="padding:0 14px 14px">
-<label>Your main services<span class="hint">For example: "Borehole drilling up to 300 m, solar pumps, hydrogeological surveys".</span><textarea name="services" maxlength="300" autocomplete="off"></textarea></label>
-        <div class="row2">
-          
-          <label>Years in operation<select name="years" autocomplete="off"><option>Less than 1 year</option><option>1–3 years</option><option selected>3–5 years</option><option>5–10 years</option><option>Over 10 years</option></select></label>
-        </div>
-        <div class="row2">
-          <label>Professional licence / registration<select name="licbody" autocomplete="off"><option>None</option><option>NCA (contractors)</option><option>BORAQS (architects / QS)</option><option>EBK (engineers)</option><option>EPRA (solar / electrical)</option><option>WRA (borehole drilling)</option><option>Communications Authority</option><option>KETRB (engineering technicians)</option><option>Weights &amp; Measures (scales)</option><option>PPB (medical devices)</option><option>Other</option></select></label>
-          <label>Licence number<input name="licno" maxlength="60" autocomplete="off" placeholder="If you have one" /></label>
-        </div>
-        <label>About your business<span class="hint">Experience, past projects, team size. Clients will see this.</span><textarea name="about" maxlength="800" autocomplete="off"></textarea></label>
-        <label>Website or Facebook page (optional)<input name="web" maxlength="120" autocomplete="off" placeholder="https://" /></label>
-      </div></details>
-      </fieldset>
+        </fieldset>
       <fieldset>
         <legend>Where you work</legend>
         <div class="row2">
@@ -54,12 +40,6 @@
         <div><b>Counties you take projects in</b> <span class="req">*</span>
           <label class="consent" style="margin:8px 0"><input type="checkbox" name="allkenya" value="yes" id="allKenya" /><span><b>All of Kenya</b></span></label>
           <div class="county-box" id="countyBox"></div></div>
-      </fieldset>
-      <fieldset>
-        <legend>Documents</legend>
-        <p class="hint" style="margin:0 0 8px">Photos or PDFs, up to 3 MB each. We use them only to verify your business, and they are never shown to clients. They speed up your approval.</p>
-        <label>Business registration certificate<input type="file" id="regdoc" accept="image/*,application/pdf" /></label>
-        <label>Professional licence (if any)<input type="file" id="licdoc" accept="image/*,application/pdf" /></label>
       </fieldset>
       <fieldset>
         <legend>Contact person and login</legend>
@@ -80,6 +60,7 @@
       <label class="consent"><input type="checkbox" name="notify" value="yes" checked /><span><b>Notify me by email</b> when a project matching my categories is posted in the counties I work in.</span></label>
       <label class="consent"><input type="checkbox" name="consent" value="yes" required />
         <span>I confirm these details are true, and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. I understand CallFundi is a networking platform: it shows my business to clients and passes on contacts, but contracts and payments are between me and the client.</span></label>
+      <p class="hint" style="margin:0 0 10px">✅ After we approve you, send your registration number and certificate (or your professional licence) from your dashboard. <b>Only verified businesses can send offers.</b></p>
       <button class="btn" type="submit" style="width:100%">Register my business</button>
     </form>
     <div class="msg" id="bizMsg"></div>

@@ -101,8 +101,9 @@
     }
     // ---- Businesses and consultants (?b=…) ----
     function bizMode() {
-      var bact = ['approve', 'approvelic', 'lic', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
-      var BA = { approve: ['Approve business ', '✔ Yes, approve', '#2e7d32'], approvelic: ['Approve and verify licence of ', '✔ Yes, approve + licence verified', '#1b5e20'],
+      var bact = ['approve', 'approvelic', 'approvereg', 'lic', 'reg', 'docno', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve';
+      var BA = { approve: ['Approve business ', '✔ Yes, approve (verify later)', '#2e7d32'], approvereg: ['Approve and verify registration of ', '✔ Yes, approve + registration verified', '#1b5e20'],
+        reg: ['Verify registration of ', '✔ Yes, registered business', '#2e7d32'], docno: ['Documents not clear for ', '✖ Ask them to send again', '#b71c1c'], approvelic: ['Approve and verify licence of ', '✔ Yes, approve + licence verified', '#1b5e20'],
         lic: ['Verify licence of ', '★ Yes, licence verified', '#1b5e20'], reject: ['Reject business ', '✖ Yes, reject', '#b71c1c'] }[bact];
       function bcall(confirm) {
         return fetch(ITAFUNDI.ENDPOINT + '?action=bizapprove&b=' + encodeURIComponent(bid) + '&k=' + encodeURIComponent(c) + '&do=' + bact + (confirm ? '&confirm=1' : ''))
@@ -112,14 +113,15 @@
         if (!d.ok) { fail(d.error); return; }
         view.innerHTML = '<h2>' + BA[0] + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' +
           (d.status !== 'PENDING' ? '<p class="hint">Currently: <b>' + esc(d.status.toLowerCase()) + '</b></p>' : '') +
-          (bact === 'approve' || bact === 'approvelic' ? '<p class="hint">Check the registration certificate in the email first. Approval gives 3 free bid credits and emails them their login.</p>' : '') +
+          (bact === 'approve' || bact === 'approvelic' || bact === 'approvereg' ? '<p class="hint">Approval gives 3 free bid credits and emails them their login. They can verify their registration and licence later from their dashboard.</p>' : bact === 'reg' || bact === 'lic' ? '<p class="hint">Open the documents from your email first and check the name and number match.</p>' : '') +
           '<button type="button" class="btn" id="go" style="width:100%;background:' + BA[2] + ';border-color:' + BA[2] + '">' + BA[1] + '</button>';
         document.getElementById('go').addEventListener('click', function () {
           this.disabled = true; this.textContent = 'Please wait…';
           bcall(true).then(function (r) {
             if (!r.ok) { fail(r.error); return; }
+            if (r.done === 'docno') { view.innerHTML = '<h2 style="color:#b71c1c">Documents not accepted for ' + esc(r.name) + '</h2><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Ask them on WhatsApp to send again</a>'; return; }
             if (r.done === 'rejected') { view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They cannot log in. You can change this later in the Businesses tab.</p>'; return; }
-            view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + (r.done === 'licence' ? ': licence verified' : ' is approved') + '</h2>' +
+            view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + (r.done === 'licence' ? ': licence verified' : r.done === 'registration' ? ': registration verified' : ' is approved') + '</h2>' +
               '<p>' + (r.licok ? '★ Licence verified. ' : '') + 'Credits: <b>' + r.credits + '</b>.' + (r.emailed ? ' We emailed them their login.' : '') + '</p>' +
               (r.whatsapp ? '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>' : '');
           }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });

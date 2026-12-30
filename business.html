@@ -62,6 +62,31 @@
         <label class="consent" style="margin:0"><input type="checkbox" id="alertOn" /><span>Email me new projects</span></label>
         <div class="msg" id="alertMsg"></div>
       </div>
+      <div class="card" style="margin-bottom:16px" id="verifyCard" hidden>
+        <h2 style="margin-top:0">✅ Verification and profile</h2>
+        <div id="vStatus"></div>
+        <button type="button" class="btn sm" id="vOpen" style="margin-top:10px">✅ Get verified / complete profile</button>
+        <form class="form" id="vForm" hidden style="margin-top:12px">
+          <div class="row2">
+            <label>Registration number<span class="hint">Company (PVT-…), business name (BN-…), or your professional registration number</span><input name="regno" maxlength="60" autocomplete="off" placeholder="e.g. PVT-ABC123" /></label>
+            <label>Years in operation<select name="years" autocomplete="off"><option>Less than 1 year</option><option>1–3 years</option><option selected>3–5 years</option><option>5–10 years</option><option>Over 10 years</option></select></label>
+          </div>
+          <div class="row2">
+            <label>Professional licence / registration<select name="licbody" autocomplete="off"><option>None</option><option>NCA (contractors)</option><option>BORAQS (architects / QS)</option><option>EBK (engineers)</option><option>EPRA (solar / electrical)</option><option>WRA (borehole drilling)</option><option>Communications Authority</option><option>KETRB (engineering technicians)</option><option>Weights &amp; Measures (scales)</option><option>PPB (medical devices)</option><option>Other</option></select></label>
+            <label>Licence number<input name="licno" maxlength="60" autocomplete="off" placeholder="If you have one" /></label>
+          </div>
+          <div id="vDocs">
+            <p class="hint" style="margin:0 0 6px">Photos or PDFs, up to 3 MB each. Used only to verify you, never shown to clients.</p>
+            <label>Registration certificate<input type="file" id="vRegdoc" accept="image/*,application/pdf" /></label>
+            <label>Professional licence (if any)<input type="file" id="vLicdoc" accept="image/*,application/pdf" /></label>
+          </div>
+          <label>Your main services<span class="hint">For example: "Borehole drilling up to 300 m, solar pumps, hydrogeological surveys".</span><textarea name="services" maxlength="300"></textarea></label>
+          <label>About your business<span class="hint">Experience, past projects, team size. Clients see this.</span><textarea name="about" maxlength="800"></textarea></label>
+          <label>Website or Facebook page<input name="web" maxlength="120" placeholder="https://" /></label>
+          <button type="submit" class="btn" style="width:100%">Save and send for verification</button>
+        </form>
+        <div class="msg" id="vMsg"></div>
+      </div>
       <div class="card" style="margin-bottom:16px" id="revCard" hidden>
         <h2 style="margin-top:0">⭐ Reviews</h2>
         <div id="bReviews"></div>
