@@ -565,11 +565,5 @@ label[hidden] { display: none !important; }
 .reach { color: #2e7d32; font-weight: 700; font-size: .85rem; }
 .ap-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .ap-add .btn { margin: 0; } .ap-count { margin: 6px 0 0; }
 
-.est-search { margin: 0 0 10px; position: relative; }
-.est-list { position: absolute; left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.15); max-height: 320px; overflow-y: auto; margin-top: -6px; }
-.est-list[hidden] { display: none; }
-.est-list button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 12px; font: inherit; cursor: pointer; }
-.est-list button:hover { background: var(--soft); }
-.est-list small { display: block; color: var(--grey); }
-.est-picked { color: #2e7d32 !important; margin: 4px 0 0; }
-.est-picked[hidden] { display: none; }
+.est-pick[hidden] { display: none !important; }
+.est-pick small { font-weight: 400; color: var(--grey); }
