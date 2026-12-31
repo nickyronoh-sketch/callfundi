@@ -22,14 +22,14 @@
         <legend>Your business</legend>
         <label><span>Business or company name <span class="req">*</span></span><input name="bname" required maxlength="100" autocomplete="organization" placeholder="e.g. Kiprono Biogas Solutions Ltd" /></label>
         <div><b>Type of business</b> <span class="req">*</span>
-          <div class="scats btype-pick" style="margin-top:8px">
+          <div class="scats btype-pick" data-required-group="btype" style="margin-top:8px">
             <label class="scat pick"><input type="radio" name="btype" value="Company / contractor" /><span class="scat-ico">🏢</span><b>Company / contractor</b></label>
             <label class="scat pick"><input type="radio" name="btype" value="Consultancy firm" /><span class="scat-ico">📐</span><b>Consultancy firm</b></label>
             <label class="scat pick"><input type="radio" name="btype" value="Consultant (individual)" /><span class="scat-ico">👤</span><b>Consultant (individual)</b></label>
             <label class="scat pick"><input type="radio" name="btype" value="Enterprise / specialist service" /><span class="scat-ico">🛠️</span><b>Specialist enterprise</b></label>
           </div></div>
         <div><b>What work do you do?</b> <span class="req">*</span> <span class="hint">Tap a group to open it, and tick up to 4 in total: the work you do best. You will see projects in these categories.</span>
-          <div data-pcats="folds" style="margin-top:8px"></div></div>
+          <div data-pcats="folds" data-required-group="categories" style="margin-top:8px"></div></div>
         </fieldset>
       <fieldset>
         <legend>Where you work</legend>

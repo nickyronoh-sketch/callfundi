@@ -103,7 +103,7 @@
       var cb = document.getElementById('basicPh'), box = document.getElementById('loginBits');
       function sync() {
         box.hidden = cb.checked;
-        box.querySelectorAll('input').forEach(function (i) { i.required = !cb.checked; if (cb.checked) i.value = ''; });
+        box.querySelectorAll('input').forEach(function (i) { i.required = !cb.checked && i.name !== 'email'; if (cb.checked) i.value = ''; });
       }
       cb.addEventListener('change', sync); sync();
     })();

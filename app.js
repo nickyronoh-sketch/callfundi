@@ -833,3 +833,44 @@ function cfAreaPicker(el, opt) {
     labels: function () { return this.get().list.map(function (v) { var p = v.replace(/^ALL:\s*/, '').split(', '); return /^ALL:/.test(v) ? 'all of ' + p[0] + (p.length === 2 ? ' sub-county' : ' county') : p[0] + ' (' + p[1] + ')'; }); }
   };
 }
+
+/* ---------- Required fields: when a form is sent with something missing, mark each missing field in red ---------- */
+(function () {
+  function shown(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+  function box(el) { return el.closest('.consent') || el.closest('label') || el.parentElement; }
+  function mark(el, list, direct) {
+    var b = direct ? el : box(el);
+    if (b && /^(FIELDSET|FORM)$/.test(b.tagName)) b = el;          // never mark a whole section
+    if (b && list.indexOf(b) < 0) { b.classList.add('needs'); list.push(b); }
+  }
+  window.cfCheckRequired = function (form) {
+    form.querySelectorAll('.needs').forEach(function (x) { x.classList.remove('needs'); });
+    var bad = [], radios = {};
+    form.querySelectorAll('input[required], select[required], textarea[required]').forEach(function (el) {
+      if (el.disabled && !(el.tagName === 'SELECT' && el.closest('[data-loc]'))) return;
+      if (el.type === 'radio') { radios[el.name] = radios[el.name] || el; return; }
+      var empty = el.type === 'checkbox' ? !el.checked : !String(el.value || '').trim();
+      if (!empty) return;
+      if (!shown(el)) {                                         // a hidden list: mark what the person has to do first
+        var cp = el.tagName === 'SELECT' && form.querySelector('[data-catpick]');
+        if (cp && shown(cp)) mark(cp.parentElement, bad, true);
+        return;
+      }
+      mark(el, bad);
+    });
+    Object.keys(radios).forEach(function (n) { if (!form.querySelector('input[name="' + n + '"]:checked')) mark(radios[n].closest('[data-required-group]') || box(radios[n]), bad, true); });
+    form.querySelectorAll('[data-required-group]').forEach(function (g) {
+      if (shown(g) && !g.querySelector('input:checked') && g.querySelector('input')) { g.classList.add('needs'); if (bad.indexOf(g) < 0) bad.push(g); }
+    });
+    if (bad.length) setTimeout(function () {
+      bad.sort(function (a, b) { return a.compareDocumentPosition(b) & 2 ? 1 : -1; });
+      bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var f = bad[0].querySelector('input:not([type=hidden]),select,textarea'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {}
+    }, 80);
+    return bad.length;
+  };
+  document.addEventListener('submit', function (e) { var f = e.target; if (f && f.tagName === 'FORM' && f.hasAttribute('novalidate')) cfCheckRequired(f); }, true);
+  var clear = function (e) { var n = e.target.closest && e.target.closest('.needs'); if (n) n.classList.remove('needs'); };
+  document.addEventListener('input', clear, true); document.addEventListener('change', clear, true);
+  document.addEventListener('click', function (e) { var n = e.target.closest && e.target.closest('[data-catpick]'); if (n && n.parentElement.classList.contains('needs')) n.parentElement.classList.remove('needs'); }, true);
+})();

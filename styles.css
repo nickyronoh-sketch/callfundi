@@ -568,3 +568,13 @@ label[hidden] { display: none !important; }
 .est-pick[hidden] { display: none !important; }
 .est-pick small { font-weight: 400; color: var(--grey); }
 .reach.far { color: #b26a00; }
+/* Missing required fields */
+.needs input:not([type=checkbox]):not([type=radio]), .needs select, .needs textarea { border-color: #d32f2f !important; background: #fff6f6 !important; box-shadow: 0 0 0 3px rgba(211,47,47,.15) !important; }
+label.needs > span:first-child, .needs > b:first-child { color: #c62828; }
+label.needs::after, div.needs::after { content: "⚠ Please fill this in"; display: block; color: #c62828; font-size: .82rem; font-weight: 600; margin-top: 4px; }
+.consent.needs { color: #c62828; outline: 2px solid rgba(211,47,47,.35); outline-offset: 4px; border-radius: 8px; }
+.consent.needs::after { content: none; }
+.needs[data-required-group], .needs .scats, .scats.needs { outline: 2px solid rgba(211,47,47,.5); outline-offset: 4px; border-radius: 12px; }
+div.needs[data-required-group]::after { content: "⚠ Please choose one"; }
+select.needs, input.needs, textarea.needs { border-color: #d32f2f !important; background: #fff6f6 !important; }
+div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
