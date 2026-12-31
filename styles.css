@@ -140,12 +140,15 @@ a { color: var(--orange-dark); }
 .wa-float { position: fixed; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); z-index: 30; }
 .wa-float svg { width: 30px; height: 30px; fill: #fff; }
 
-/* Install banner */
-.install { display: none; position: fixed; left: 12px; right: 12px; bottom: 86px; max-width: 420px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 40; align-items: center; gap: 12px; }
+/* Install chip: small, bottom right (above the WhatsApp button where there is one), never blocks the page */
+body[data-home] .install { bottom: 18px; }
+.install { display: none; position: fixed; right: 18px; bottom: 86px; z-index: 40; align-items: center; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 4px 4px 4px 4px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 .install.show { display: flex; }
-.install img { width: 40px; height: 40px; }
-.install div { flex: 1; font-size: .92rem; }
-.install button { background: none; border: 0; font-size: 1.3rem; color: var(--grey); cursor: pointer; }
+.install-go { display: flex; align-items: center; gap: 7px; background: var(--orange); color: #fff; border: 0; border-radius: 24px; padding: 7px 13px 7px 7px; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.install-go img { width: 22px; height: 22px; border-radius: 6px; background: #fff; }
+.install-x { background: none; border: 0; font-size: 1.3rem; line-height: 1; color: var(--grey); cursor: pointer; padding: 2px 8px; }
+.install-tip { position: absolute; right: 0; bottom: calc(100% + 8px); width: 250px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .85rem; line-height: 1.4; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.install-tip[hidden] { display: none; }
 
 @media (max-width: 860px) {
   .hero-grid, .split { grid-template-columns: 1fr; }
@@ -556,8 +559,4 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
   .tiles + .doors-login { margin-top: 10px; font-size: .85rem; line-height: 1.5; padding-right: 56px; }
 }
 
-.install img { width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto; }
-.install .install-txt { flex: 1; font-size: .88rem; line-height: 1.35; }
-.install button { background: none; border: 0; font-size: 1.5rem; line-height: 1; color: var(--grey); cursor: pointer; padding: 0 2px; }
 @media (min-width: 761px) { .install { display: none !important; } }
-body[data-home] .install { bottom: 14px; }

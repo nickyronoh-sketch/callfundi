@@ -676,27 +676,29 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   function closedNow() { try { return !!sessionStorage.getItem(KEYX); } catch (err) { return false; } }
   // Not on sign-up and form pages, so it does not get in the way while people fill in their details.
   var formPage = /(^|\/)(join|business-join|partner-apply|request|post-project|approve|admin|receipt)\.html$/i.test(location.pathname);
-  function installBar(html, onInstall) {
+  function installBar(tip, onInstall) {          // a small "Install app" chip at the bottom right; never blocks the page
     if (!isPhone || isApp || formPage || closedNow() || document.querySelector('.install')) return;
     var bar = document.createElement('div');
     bar.className = 'install show';
-    bar.innerHTML = '<img src="logo.svg" alt=""><div class="install-txt">' + html + '</div>' +
-      (onInstall ? '<a class="btn" style="padding:8px 14px" href="#">Install</a>' : '') + '<button type="button" aria-label="Close">&times;</button>';
+    bar.innerHTML = '<button type="button" class="install-go"><img src="logo.svg" alt=""> Install app</button><button type="button" class="install-x" aria-label="Close">&times;</button>' +
+      (tip ? '<div class="install-tip" hidden>' + tip + '</div>' : '');
     document.body.appendChild(bar);
-    document.body.classList.add('has-install');
-    var gone = function () { bar.remove(); document.body.classList.remove('has-install'); };
-    if (onInstall) bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); onInstall(gone); });
-    bar.querySelector('button').addEventListener('click', function () { gone(); try { sessionStorage.setItem(KEYX, '1'); } catch (err) {} });
+    var gone = function () { bar.remove(); };
+    bar.querySelector('.install-go').addEventListener('click', function () {
+      if (onInstall) return onInstall(gone);
+      var t = bar.querySelector('.install-tip'); if (t) t.hidden = !t.hidden;
+    });
+    bar.querySelector('.install-x').addEventListener('click', function () { gone(); try { sessionStorage.setItem(KEYX, '1'); } catch (err) {} });
   }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
-    installBar('<b>Install the CallFundi app</b><br>Free. Opens in one tap from your home screen.', function (gone) {
+    installBar('', function (gone) {
       deferred.prompt();
       deferred.userChoice.then(function (c) { if (c && c.outcome === 'accepted') gone(); deferred = null; }).catch(function () {});
     });
   });
-  window.addEventListener('appinstalled', function () { var b = document.querySelector('.install'); if (b) b.remove(); document.body.classList.remove('has-install'); });
+  window.addEventListener('appinstalled', function () { var b = document.querySelector('.install'); if (b) b.remove(); });
   if (isIOS && !isApp) setTimeout(function () {
-    installBar('<b>Install the CallFundi app</b><br>Tap <b>Share</b> <span aria-hidden="true">⬆️</span> at the bottom, then <b>Add to Home Screen</b>.');
+    installBar('To install CallFundi: tap <b>Share</b> <span aria-hidden="true">⬆️</span> at the bottom of Safari, then <b>Add to Home Screen</b>.');
   }, 2500);
 })();
