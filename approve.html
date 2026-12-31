@@ -55,18 +55,17 @@
             var msg = { certok: '🎓 ' + esc(r.name) + ' now has the Certified badge for ' + esc(tr) + '.', certno: 'The certificate for ' + esc(tr) + ' was not accepted for ' + esc(r.name) + '.', tradeok: '✔ ' + esc(r.name) + ' now has the ' + esc(tr) + ' verified badge.', tradeno: esc(tr) + ' was not verified for ' + esc(r.name) + ' yet.', addtrade: '✔ ' + esc(tr) + ' was added to ' + esc(r.name) + "'s trades.", notrade: esc(tr) + ' was not added for ' + esc(r.name) + '.', id: '✔ ' + esc(r.name) + ' is ID verified. The ID photo was deleted.', idno: 'The ID photo was deleted. Ask ' + esc(r.name) + ' to upload a clearer one.',
               skills: '★ ' + esc(r.name) + ' now has the Skills verified badge.' }[r.done];
             view.innerHTML = '<h2 style="color:' + (r.done === 'idno' || r.done === 'notrade' || r.done === 'tradeno' || r.done === 'certno' ? '#b71c1c' : '#2e7d32') + '">' + msg + '</h2>' +
-              '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>';
+              (r.emailed ? '<p class="hint">✉️ We emailed them.</p>' : '<p class="hint">No email on file for them. You can send the message on WhatsApp instead:</p><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>');
             return;
           }
           if (r.done === 'approved') {
             view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
               (r.emailed ? '<p class="hint">✉️ We emailed them that they are approved.</p>' : '<p class="hint">No email on file: send them the welcome message below.</p>') +
               '<p>They can now be chosen by clients.' + (r.credits ? ' They have ' + r.credits + ' free job lead' + (r.credits > 1 ? 's' : '') + '.' : '') + '</p>' +
-              '<p><b>Optional:</b> also send the welcome message on WhatsApp or SMS. It reminds them to add their photo, ID and work photos from their dashboard.</p>' +
-              (r.basic ? '<p class="msg info" style="display:block"><b>Basic phone (no smartphone):</b> send the welcome by SMS.</p>' : '') +
-              '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send welcome on WhatsApp</a>' +
-              (r.sms ? '<a class="btn dark" style="width:100%;margin-top:10px" href="' + esc(r.sms) + '" target="_blank" rel="noopener">Send welcome by SMS (no WhatsApp)</a>' : '') +
-              '<p class="hint" style="margin-top:12px">When you have checked their ID, set "ID checked?" to YES in the Fundis tab.</p>';
+              (r.emailed ? '' : (r.basic ? '<p class="msg info" style="display:block"><b>Basic phone (no smartphone):</b> send the welcome by SMS.</p>' : '') +
+                '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send welcome on WhatsApp</a>' +
+                (r.sms ? '<a class="btn dark" style="width:100%;margin-top:10px" href="' + esc(r.sms) + '" target="_blank" rel="noopener">Send welcome by SMS (no WhatsApp)</a>' : '')) +
+              '';
           } else {
             view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They will not be shown to clients. You can change this later in the Fundis tab.</p>';
           }
@@ -92,10 +91,10 @@
           pcall(true).then(function (r) {
             if (!r.ok) { fail(r.error); return; }
             view.innerHTML = r.done === 'rejected'
-              ? '<h2 style="color:#b71c1c">✖ Project not published</h2><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell the client on WhatsApp</a>'
+              ? '<h2 style="color:#b71c1c">✖ Project not published</h2><p class="hint">If you need to explain why, you can message the client:</p><a class="btn ghost" style="width:100%" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Message the client on WhatsApp</a>'
               : '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is live</h2><p>Published as a <b>' + esc(String(r.size).toLowerCase()) + '</b> project. <a href="' + esc(r.public) + '" target="_blank" rel="noopener">See it on the board</a>.</p>' +
                 (r.alerted !== undefined ? '<p class="hint">🔔 Alert emailed to <b>' + r.alerted + '</b> matching business' + (r.alerted === 1 ? '' : 'es') + '.</p>' : '') +
-                (r.whatsapp ? '<p>✉ The client has been emailed their private link. <b>Now send it on WhatsApp too:</b></p><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send the client the live message on WhatsApp</a>' : '');
+                '<p class="hint">✉️ The client has been emailed their private link.</p>';
           }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
         });
       }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
@@ -120,11 +119,11 @@
           this.disabled = true; this.textContent = 'Please wait…';
           bcall(true).then(function (r) {
             if (!r.ok) { fail(r.error); return; }
-            if (r.done === 'docno') { view.innerHTML = '<h2 style="color:#b71c1c">Documents not accepted for ' + esc(r.name) + '</h2><a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Ask them on WhatsApp to send again</a>'; return; }
+            if (r.done === 'docno') { view.innerHTML = '<h2 style="color:#b71c1c">Documents not accepted for ' + esc(r.name) + '</h2>' + (r.emailed ? '<p class="hint">✉️ We emailed them to send clearer documents.</p>' : '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Ask them on WhatsApp to send again</a>'); return; }
             if (r.done === 'rejected') { view.innerHTML = '<h2 style="color:#b71c1c">✖ ' + esc(r.name) + ' was rejected</h2><p>They cannot log in. You can change this later in the Businesses tab.</p>'; return; }
             view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + (r.done === 'licence' ? ': licence verified' : r.done === 'registration' ? ': registration verified' : r.done === 'certificate' ? ': certificate verified 🎓' : ' is approved') + '</h2>' +
-              '<p>' + (r.licok ? '★ Licence verified. ' : '') + 'Credits: <b>' + r.credits + '</b>.' + (r.emailed ? ' We emailed them their login.' : '') + '</p>' +
-              (r.whatsapp ? '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>' : '');
+              '<p>' + (r.licok ? '★ Licence verified. ' : '') + 'Credits: <b>' + r.credits + '</b>.</p>' + (r.emailed ? '<p class="hint">✉️ We emailed them.</p>' :
+              (r.whatsapp ? '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>' : ''));
           }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
         });
       }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
