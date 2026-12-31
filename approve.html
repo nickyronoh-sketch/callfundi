@@ -22,11 +22,11 @@
   <script>
   (function () {
     var view = document.getElementById('view'), q = new URLSearchParams(location.search);
-    var f = q.get('f'), c = q.get('k') || q.get('c'), act = ['reject', 'id', 'idno', 'skills', 'addtrade', 'notrade', 'tradeok', 'tradeno'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve', tr = q.get('t') || '';
+    var f = q.get('f'), c = q.get('k') || q.get('c'), act = ['reject', 'id', 'idno', 'skills', 'addtrade', 'notrade', 'tradeok', 'tradeno', 'certok', 'certno'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'approve', tr = q.get('t') || '';
     var ACT = { approve: ['Approve ', '✔ Yes, approve', '#2e7d32'], reject: ['Reject ', '✖ Yes, reject', '#b71c1c'],
       id: ['Confirm ID of ', '✔ ID matches: verify and delete photo', '#2e7d32'], idno: ['Reject ID photo of ', '✖ Delete photo and ask again', '#b71c1c'],
       skills: ['Give Skills verified to ', '★ Yes, give the badge', '#2e7d32'],
-      addtrade: ['Add a trade for ', '✔ Yes, add ' + tr, '#2e7d32'], tradeok: ['Verify ' + tr + ' for ', '✔ Yes, give the ' + tr + ' verified badge', '#2e7d32'], tradeno: ['Not yet verify ' + tr + ' for ', '✖ Not yet', '#b71c1c'], notrade: ['Refuse a trade for ', '✖ Refuse ' + tr, '#b71c1c'] }[act];
+      addtrade: ['Add a trade for ', '✔ Yes, add ' + tr, '#2e7d32'], tradeok: ['Verify ' + tr + ' for ', '✔ Yes, give the ' + tr + ' verified badge', '#2e7d32'], tradeno: ['Not yet verify ' + tr + ' for ', '✖ Not yet', '#b71c1c'], certok: ['Give 🎓 Certified (' + tr + ') to ', '🎓 Yes, certificate is genuine', '#2e7d32'], certno: ['Do not accept certificate (' + tr + ') of ', '✖ Not accepted', '#b71c1c'], notrade: ['Refuse a trade for ', '✖ Refuse ' + tr, '#b71c1c'] }[act];
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
     function call(confirm) {
       return fetch(ITAFUNDI.ENDPOINT + '?action=fundiapprove&f=' + encodeURIComponent(f) + '&k=' + encodeURIComponent(c) + '&do=' + act + (tr ? '&t=' + encodeURIComponent(tr) : '') + (confirm ? '&confirm=1' : ''))
@@ -51,10 +51,10 @@
         this.disabled = true; this.textContent = 'Please wait…';
         call(true).then(function (r) {
           if (!r.ok) { fail(r.error); return; }
-          if (['id', 'idno', 'skills', 'addtrade', 'notrade', 'tradeok', 'tradeno'].indexOf(r.done) >= 0) {
-            var msg = { tradeok: '✔ ' + esc(r.name) + ' now has the ' + esc(tr) + ' verified badge.', tradeno: esc(tr) + ' was not verified for ' + esc(r.name) + ' yet.', addtrade: '✔ ' + esc(tr) + ' was added to ' + esc(r.name) + "'s trades.", notrade: esc(tr) + ' was not added for ' + esc(r.name) + '.', id: '✔ ' + esc(r.name) + ' is ID verified. The ID photo was deleted.', idno: 'The ID photo was deleted. Ask ' + esc(r.name) + ' to upload a clearer one.',
+          if (['id', 'idno', 'skills', 'addtrade', 'notrade', 'tradeok', 'tradeno', 'certok', 'certno'].indexOf(r.done) >= 0) {
+            var msg = { certok: '🎓 ' + esc(r.name) + ' now has the Certified badge for ' + esc(tr) + '.', certno: 'The certificate for ' + esc(tr) + ' was not accepted for ' + esc(r.name) + '.', tradeok: '✔ ' + esc(r.name) + ' now has the ' + esc(tr) + ' verified badge.', tradeno: esc(tr) + ' was not verified for ' + esc(r.name) + ' yet.', addtrade: '✔ ' + esc(tr) + ' was added to ' + esc(r.name) + "'s trades.", notrade: esc(tr) + ' was not added for ' + esc(r.name) + '.', id: '✔ ' + esc(r.name) + ' is ID verified. The ID photo was deleted.', idno: 'The ID photo was deleted. Ask ' + esc(r.name) + ' to upload a clearer one.',
               skills: '★ ' + esc(r.name) + ' now has the Skills verified badge.' }[r.done];
-            view.innerHTML = '<h2 style="color:' + (r.done === 'idno' || r.done === 'notrade' || r.done === 'tradeno' ? '#b71c1c' : '#2e7d32') + '">' + msg + '</h2>' +
+            view.innerHTML = '<h2 style="color:' + (r.done === 'idno' || r.done === 'notrade' || r.done === 'tradeno' || r.done === 'certno' ? '#b71c1c' : '#2e7d32') + '">' + msg + '</h2>' +
               '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Tell them on WhatsApp</a>';
             return;
           }

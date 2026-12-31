@@ -86,12 +86,17 @@
     var id = f.idChecked === 'YES' ? vitem('✔', 'ID verified', 'Done. Your ID photo was deleted after checking.', 'ok', '')
       : f.idPending ? vitem('⏳', 'ID verified', 'Received. We are checking it.', 'wait', '<button type="button" class="btn sm ghost" data-up="id">Send again</button>')
       : vitem('🪪', 'ID verified', 'Not yet: upload a photo of your national ID. We only check it, then delete it (<a href="privacy.html#photos" target="_blank" rel="noopener">details</a>).', 'no', '<button type="button" class="btn sm" data-up="id">Upload ID</button>');
-    var vt = f.verifiedTrades || [], pt = f.pendingTrades || [];
+    var vt = f.verifiedTrades || [], pt = f.pendingTrades || [], ct = f.certTrades || [], cp = f.certPendingTrades || [];
     var sk = String(f.trades || '').split(/,\s*/).filter(Boolean).map(function (t) {
       var b = ' data-up="work" data-trade="' + esc(t) + '"';
       return vt.indexOf(t) >= 0 ? vitem('✔', esc(t) + ' verified', 'Done. Clients see this badge.', 'ok', '')
         : pt.indexOf(t) >= 0 ? vitem('⏳', esc(t), 'Received. We are checking your photos.', 'wait', '<button type="button" class="btn sm ghost"' + b + '>Add more</button>')
-        : vitem('🛠', esc(t), 'Not yet verified: upload 2 to 4 photos of finished ' + esc(t) + ' work, or a certificate.', 'no', '<button type="button" class="btn sm"' + b + '>Send photos</button>');
+        : vitem('🛠', esc(t), 'Not yet verified: upload 2 to 4 photos of finished ' + esc(t) + ' work.', 'no', '<button type="button" class="btn sm"' + b + '>Send photos</button>');
+    }).join('') + String(f.trades || '').split(/,\s*/).filter(Boolean).map(function (t) {
+      var b = ' data-up="cert" data-trade="' + esc(t) + '"';
+      return ct.indexOf(t) >= 0 ? vitem('🎓', 'Certified: ' + esc(t), 'Done. Clients see the 🎓 Certified badge.', 'ok', '')
+        : cp.indexOf(t) >= 0 ? vitem('⏳', 'Certificate: ' + esc(t), 'Received. We are checking your certificate.', 'wait', '<button type="button" class="btn sm ghost"' + b + '>Send again</button>')
+        : vitem('🎓', 'Certificate: ' + esc(t) + ' <small>(optional)</small>', 'Upload a photo of your certificate or licence (e.g. NITA, EPRA, KETRB) to get the 🎓 Certified badge.', 'no', '<button type="button" class="btn sm ghost"' + b + '>Upload</button>');
     }).join('') + (f.skills === 'YES' && !vt.length ? vitem('★', 'Skills verified', 'Done (earlier check)', 'ok', '') : '');
     $('verify').innerHTML = photo + id + sk +
       '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time (<a href="privacy.html#photos" target="_blank" rel="noopener">how we use photos</a>).</label>' +
@@ -130,7 +135,7 @@
     if (upMode === 'photo' && !$('photoConsent').checked) {
       $('photoConsentWrap').hidden = false; upMsg('info', 'Please tick the box below first, then tap the photo button again.'); return;
     }
-    (upMode === 'work' ? $('upFiles') : $('upFile')).click();
+    (upMode === 'work' || upMode === 'cert' ? $('upFiles') : $('upFile')).click();
   });
   function sendUpload(body, label) {
     upMsg('info', 'Uploading ' + label + '…');
@@ -141,6 +146,7 @@
       if (res.idPending) data.fundi.idPending = true;
       if (res.workPending) data.fundi.workPending = true;
       if (res.pendingTrades) data.fundi.pendingTrades = res.pendingTrades;
+      if (res.certPendingTrades) data.fundi.certPendingTrades = res.certPendingTrades;
       renderVerify();
       upMsg('ok', label.charAt(0).toUpperCase() + label.slice(1) + ' received. Thank you!' + (body.type === 'photo' ? '' : ' We will check it and give you the badge.'));
     }).catch(function () { upMsg('err', 'Could not connect. Please check your internet and try again.'); });
@@ -151,7 +157,9 @@
     else shrink(file, 1400, 0.8).then(function (im) { sendUpload({ type: 'id', image: im }, 'your ID photo'); }, function () { upMsg('err', 'Could not read this photo.'); });
   });
   $('upFiles').addEventListener('change', function () {
-    var files = [].slice.call(this.files, 0, 4); this.value = ''; if (!files.length) return;
+    var files = [].slice.call(this.files, 0, upMode === 'cert' ? 3 : 4); this.value = ''; if (!files.length) return;
+    if (upMode === 'cert') return Promise.all(files.map(function (fl) { return shrink(fl, 1600, 0.82); }))
+      .then(function (ims) { sendUpload({ type: 'cert', images: ims, trade: upTrade }, 'your certificate for ' + upTrade); }, function () { upMsg('err', 'Could not read this photo.'); });
     Promise.all(files.map(function (fl) { return shrink(fl, 1200, 0.75); }))
       .then(function (ims) { sendUpload({ type: 'work', images: ims, trade: upTrade }, (files.length > 1 ? 'your photos' : 'your photo') + (upTrade ? ' for ' + upTrade : '')); }, function () { upMsg('err', 'Could not read these photos.'); });
   });

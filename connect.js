@@ -33,7 +33,7 @@
   ['trade', 'county', 'subcounty', 'ward'].forEach(function (n) { q(n).addEventListener('change', function () { setTimeout(lookup, 0); }); });
 
   function badgeHtml(x) {
-    var tv = x.tradeVerified ? '<span class="badge sk">✔ ' + esc(q('trade').value) + ' verified</span>' : '';
+    var tv = (x.tradeVerified ? '<span class="badge sk">✔ ' + esc(q('trade').value) + ' verified</span>' : '') + (x.tradeCertified ? '<span class="badge cert">🎓 Certified</span>' : '');
     var b = (x.verifiedBiz ? '<span class="badge id">🏢 Verified business</span>' : '') + (x.idVerified ? '<span class="badge id">✔ ID verified</span>' : '') + (tv || (x.skillsVerified && !(x.verifiedTrades || []).length ? '<span class="badge sk">★ Skills verified</span>' : ''));
     return '<div class="badges">' + (b || '<span class="badge reg">Registered</span>') + '</div>';
   }

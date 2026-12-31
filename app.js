@@ -643,7 +643,10 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
             : kind === 'request'
             ? '<b>Request received! Your reference is ' + res.id + '.</b><br>We will WhatsApp or call you shortly with a fundi near you. ' +
               'If it is urgent, <a href="https://wa.me/' + ITAFUNDI.WHATSAPP + '?text=' + encodeURIComponent('Hi CallFundi, about my request ' + res.id) + '" target="_blank" rel="noopener">message us on WhatsApp</a>.'
-            : '<b>Account created! Your reference is ' + res.id + '.</b><br>We will review and verify your details before you can be matched with clients. We will let you know on WhatsApp once you are approved. You can <a href="fundi.html">log in</a> any time with your phone number and password to see your status.' +
+            : '<b>✔ Account created! Your reference is ' + res.id + '.</b><br>We will check your details, usually within a day.' +
+              '<p style="margin:10px 0 4px"><b>What to do next:</b> log in with your phone number and password to:</p><ul style="margin:0 0 8px;padding-left:20px">' +
+              '<li>see when you are approved;</li><li>upload your <b>ID photo</b> to get the "✔ ID verified" badge;</li><li>upload <b>photos of your work</b> to get the "★ Skills verified" badge;</li><li>if you have one, upload a <b>certificate or licence</b> to get the "🎓 Certified" badge (optional).</li></ul>' +
+              'Verified fundis are chosen more often by clients.<br><a class="btn" href="fundi.html" style="margin-top:10px">Log in to my account</a>' +
               '<div class="cross-invite">🏢 <b>Do you also have a registered business?</b> Register it too, and bid on bigger projects such as buildings, boreholes and solar for schools. We will fill in your details for you.' +
               '<br><a class="btn" href="business-join.html?from=fundi">Register my business too</a></div>');
           if (kind === 'join') cfSavePrefill({ from: 'fundi', name: data.name, phone: data.phone, email: data.email, county: data.county, business: data.business, trades: String(data.trades || '').split(/,\s*/).filter(Boolean) });
