@@ -82,7 +82,7 @@
     var f = data.fundi;
     var photo = f.photo
       ? vitem('<img src="' + f.photo + '" alt="">', 'Profile photo', 'Clients can see your photo', 'ok', '<button type="button" class="btn sm ghost" data-up="photo">Change</button>')
-      : vitem('📷', 'Profile photo', 'Not yet: add a clear photo of your face', 'no', '<button type="button" class="btn sm" data-up="photo">Add photo</button>');
+      : vitem('📷', 'Profile photo', 'Not yet: add a clear portrait photo of yourself', 'no', '<button type="button" class="btn sm" data-up="photo">Add photo</button>');
     var id = f.idChecked === 'YES' ? vitem('✔', 'ID verified', 'Done. Your ID photo was deleted after checking.', 'ok', '')
       : f.idPending ? vitem('⏳', 'ID verified', 'Received. We are checking it.', 'wait', '<button type="button" class="btn sm ghost" data-up="id">Send again</button>')
       : vitem('🪪', 'ID verified', 'Not yet: upload a photo of your national ID. We only check it, then delete it (<a href="privacy.html#photos" target="_blank" rel="noopener">details</a>).', 'no', '<button type="button" class="btn sm" data-up="id">Upload ID</button>');
@@ -98,11 +98,11 @@
         : cp.indexOf(t) >= 0 ? vitem('⏳', 'Certificate: ' + esc(t), 'Received. We are checking your certificate.', 'wait', '<button type="button" class="btn sm ghost"' + b + '>Send again</button>')
         : vitem('🎓', 'Certificate: ' + esc(t) + ' <small>(optional)</small>', 'Upload a photo of your certificate or licence (e.g. NITA, EPRA, KETRB) to get the 🎓 Certified badge.', 'no', '<button type="button" class="btn sm ghost"' + b + '>Upload</button>');
     }).join('') + (f.skills === 'YES' && !vt.length ? vitem('★', 'Skills verified', 'Done (earlier check)', 'ok', '') : '');
-    $('verify').innerHTML = photo + id + sk +
-      '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time (<a href="privacy.html#photos" target="_blank" rel="noopener">how we use photos</a>).</label>' +
-      '<div class="msg" id="upMsg"></div>';
+    $('verify').innerHTML = photo +
+      '<label class="vconsent" id="photoConsentWrap" hidden><input type="checkbox" id="photoConsent"> I agree that CallFundi may show this photo to clients looking for a fundi. I can remove it any time (<a href="privacy.html#photos" target="_blank" rel="noopener">how we use photos</a>).<br><small>Tick the box, then choose your photo.</small></label>' +
+      '<div class="msg" id="upMsg"></div>' + id + sk;
   }
-  function upMsg(type, t) { var m = $('upMsg'); if (m) { m.className = 'msg ' + type; m.textContent = t; } }
+  function upMsg(type, t) { var m = $('upMsg'); if (m) { m.className = 'msg ' + type; m.textContent = t; m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
   // Shrink a photo in the phone before sending, so uploads are quick on mobile data.
   function shrink(file, max, quality) {
     return new Promise(function (resolve, reject) {
@@ -129,11 +129,14 @@
       img.src = url;
     });
   }
+  $('verify').addEventListener('change', function (e) {
+    if (e.target.id === 'photoConsent' && e.target.checked) { upMode = 'photo'; $('upFile').click(); }
+  });
   $('verify').addEventListener('click', function (e) {
     var b = e.target.closest('[data-up]'); if (!b) return;
     upMode = b.getAttribute('data-up'); upTrade = b.getAttribute('data-trade') || '';
     if (upMode === 'photo' && !$('photoConsent').checked) {
-      $('photoConsentWrap').hidden = false; upMsg('info', 'Please tick the box below first, then tap the photo button again.'); return;
+      $('photoConsentWrap').hidden = false; $('photoConsentWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
     }
     (upMode === 'work' || upMode === 'cert' ? $('upFiles') : $('upFile')).click();
   });
