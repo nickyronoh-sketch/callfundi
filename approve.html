@@ -60,8 +60,9 @@
           }
           if (r.done === 'approved') {
             view.innerHTML = '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is approved</h2>' +
+              (r.emailed ? '<p class="hint">✉️ We emailed them that they are approved.</p>' : '<p class="hint">No email on file: send them the welcome message below.</p>') +
               '<p>They can now be chosen by clients.' + (r.credits ? ' They have ' + r.credits + ' free job lead' + (r.credits > 1 ? 's' : '') + '.' : '') + '</p>' +
-              '<p><b>Next:</b> send the welcome message. It asks for a face photo and their ID for the "ID verified" badge.</p>' +
+              '<p><b>Optional:</b> also send the welcome message on WhatsApp or SMS. It reminds them to add their photo, ID and work photos from their dashboard.</p>' +
               (r.basic ? '<p class="msg info" style="display:block"><b>Basic phone (no smartphone):</b> send the welcome by SMS.</p>' : '') +
               '<a class="btn" style="width:100%;background:#25D366;border-color:#25D366" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Send welcome on WhatsApp</a>' +
               (r.sms ? '<a class="btn dark" style="width:100%;margin-top:10px" href="' + esc(r.sms) + '" target="_blank" rel="noopener">Send welcome by SMS (no WhatsApp)</a>' : '') +
