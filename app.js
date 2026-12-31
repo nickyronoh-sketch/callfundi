@@ -434,10 +434,20 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       : '<b>🩺 Biomedical equipment jobs are posted as projects.</b><br>Describe the equipment and the problem, and qualified biomedical technicians and companies send you quotations. You choose the one you want.' +
         '<br><a class="btn" style="margin-top:10px" href="post-project.html?cat=' + encodeURIComponent(BIO_CAT) + '&days=3">Post my biomedical job</a>';
     catBox.parentNode.insertBefore(projNote, catBox.nextSibling);
+    // For project-only categories (biomedical), hide the rest of the request form: they post a project instead.
+    var reqForm = catBox.closest('form'), catWrap = catBox.parentNode, firstFs = catWrap.closest('fieldset');
+    var hideRest = function (on) {
+      if (!reqForm || isJoin) return;
+      var els = [], seen = false;
+      Array.prototype.forEach.call(firstFs.children, function (el) { if (el === catWrap) { seen = true; return; } if (seen) els.push(el); });
+      Array.prototype.forEach.call(reqForm.children, function (el) { if (el !== firstFs && el.type !== 'hidden') els.push(el); });
+      els.forEach(function (el) { el.classList.toggle('bio-hide', !!on); });
+    };
     var pickCat = function (id, keepTrade) {
       var c = SUPER_CATS.filter(function (x) { return x[0] === id; })[0];
       catBox.querySelectorAll('[data-cat]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-cat') === id); });
       projNote.style.display = c && c[5] === 'project' ? 'block' : 'none';
+      hideRest(c && c[5] === 'project');
       if (c && c[5] === 'project') { if (tradeWrap) tradeWrap.hidden = true; tSel.value = ''; projNote.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
       Array.prototype.forEach.call(tSel.querySelectorAll('optgroup'), function (g) {
         var show = !c || !g.dataset.group || c[4].indexOf(g.dataset.group) >= 0;
