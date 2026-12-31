@@ -674,8 +674,10 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   var isApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   function closedNow() { try { return !!sessionStorage.getItem(KEYX); } catch (err) { return false; } }
+  // Not on sign-up and form pages, so it does not get in the way while people fill in their details.
+  var formPage = /(^|\/)(join|business-join|partner-apply|request|post-project|approve|admin|receipt)\.html$/i.test(location.pathname);
   function installBar(html, onInstall) {
-    if (!isPhone || isApp || closedNow() || document.querySelector('.install')) return;
+    if (!isPhone || isApp || formPage || closedNow() || document.querySelector('.install')) return;
     var bar = document.createElement('div');
     bar.className = 'install show';
     bar.innerHTML = '<img src="logo.svg" alt=""><div class="install-txt">' + html + '</div>' +
