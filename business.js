@@ -47,7 +47,7 @@
       cb.checked = true; var fb = form.querySelector('[data-pcats="folds"]'); if (fb && fb._countF) fb._countF();
       if (wantCat === 'Biomedical equipment') {
         var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
-        bn.innerHTML = '<b>🩺 Biomedical technicians:</b> working on your own? Choose <b>Consultant (individual)</b> as your business type. After approval, add your <b>KETRB or PPB licence</b> on your dashboard to get verified and send offers.';
+        bn.innerHTML = '<b>🩺 Biomedical technicians:</b> working on your own? Choose <b>Consultant (individual)</b> as your business type. After approval, upload your <b>professional certificate</b> (e.g. diploma or degree in biomedical engineering) on your dashboard to get verified and send offers. Your <b>KETRB or PPB licence</b> adds an extra badge if you have one.';
         form.insertBefore(bn, form.firstChild);
       }
     }, 0);
@@ -122,8 +122,8 @@
     var b = data.business;
     $('login').hidden = true; $('board').hidden = false;
     $('bName').textContent = b.name;
-    $('bBadges').innerHTML = (b.regok ? '<span class="badge id">✔ Registered business</span>' : '') + (b.licok ? '<span class="badge sk">★ ' + esc(String(b.licbody).split(' (')[0]) + ' licence verified</span>' : '') +
-      (!b.regok && !b.licok ? '<span class="badge reg">Not yet verified</span>' : '');
+    $('bBadges').innerHTML = (b.regok ? '<span class="badge id">✔ Registered business</span>' : '') + (b.certok ? '<span class="badge cert">🎓 Certified professional</span>' : '') + (b.licok ? '<span class="badge sk">★ ' + esc(String(b.licbody).split(' (')[0]) + ' licence verified</span>' : '') +
+      (!b.regok && !b.licok && !b.certok ? '<span class="badge reg">Not yet verified</span>' : '');
     $('bMeta').textContent = b.type + ' · ' + b.categories;
     $('bStatus').innerHTML = b.status === 'APPROVED'
       ? '<div class="msg ok" style="display:block;margin:0"><b>You are approved.</b> ' + (b.regok || b.licok ? 'You can send offers on open projects in your categories and counties.' : 'One more step: get verified below to start sending offers.') + '</div>'
@@ -159,15 +159,15 @@
     if ($('verifyCard')) {
       var vc = $('verifyCard'), done = b.regok && (b.licok || b.licbody === 'None' || !b.licno);
       vc.hidden = b.status === 'REJECTED';
-      $('vStatus').innerHTML = '<div class="vlist"><span class="' + (b.regok ? 'ok' : 'no') + '">' + (b.regok ? '✔' : '○') + ' Registered business</span><span class="' + (b.licok ? 'ok' : 'no') + '">' + (b.licok ? '★' : '○') + ' Licence verified</span></div>' +
+      $('vStatus').innerHTML = '<div class="vlist"><span class="' + (b.regok ? 'ok' : 'no') + '">' + (b.regok ? '✔' : '○') + ' Registered business</span><span class="' + (b.certok ? 'ok' : 'no') + '">' + (b.certok ? '🎓' : '○') + ' Professional certificate</span><span class="' + (b.licok ? 'ok' : 'no') + '">' + (b.licok ? '★' : '○') + ' Licence verified</span></div>' +
         (b.verifyPending ? '<div class="msg info" style="display:block">⏳ <b>We are checking your documents.</b> Usually within a day.</div>'
-          : (b.regok || b.licok) ? '<p class="hint" style="margin:0">✔ You can send offers. Clients see your badges on your offers and profile.</p>' : '<div class="msg err" style="display:block;margin:0"><b>Get verified to send offers.</b> Only verified businesses can bid. Add your registration number and certificate, or your professional licence, below.</div>');
+          : (b.regok || b.licok || b.certok) ? '<p class="hint" style="margin:0">✔ You can send offers. Clients see your badges on your offers and profile.</p>' : '<div class="msg err" style="display:block;margin:0"><b>Get verified to send offers.</b> Only verified businesses can bid. Send any one of these below: your registration certificate, a professional certificate (diploma, degree or trade test), or your professional licence.</div>');
       var f = $('vForm');
       f.regno.value = b.regno || ''; f.regno.disabled = b.regok; f.regno.closest('label').hidden = b.regok;
       f.licbody.value = b.licbody || 'None'; f.licno.value = b.licno || ''; f.licbody.disabled = f.licno.disabled = b.licok; f.licbody.closest('.row2').hidden = b.licok;
       f.services.value = b.services || ''; f.about.value = b.about || ''; f.web.value = b.web || '';
       if (b.years && [].some.call(f.years.options, function (o) { return o.value === b.years; })) f.years.value = b.years;
-      $('vDocs').hidden = b.regok && b.licok; $('vOpen').textContent = done ? '✏️ Edit business profile' : (b.regok ? '★ Add licence / edit profile' : '✅ Get verified / complete profile');
+      $('vDocs').hidden = b.regok && b.licok && b.certok; $('vOpen').textContent = done ? '✏️ Edit business profile' : (b.regok ? '★ Add licence / edit profile' : '✅ Get verified / complete profile');
     }
     var sj = data.smallJobs, sc = $('smallCard');
     if (sc && sj) {
@@ -267,9 +267,10 @@
       var d = { kind: 'bverify', session: data._s, services: vf.services.value, about: vf.about.value, web: vf.web.value, years: vf.years.value };
       if (!vf.regno.disabled) d.regno = vf.regno.value; if (!vf.licbody.disabled) { d.licbody = vf.licbody.value; d.licno = vf.licno.value; }
       btn.disabled = true; say('info', 'Sending…');
-      Promise.all([readDoc($('vRegdoc')), readDoc($('vLicdoc'))]).then(function (docs) { d.regdoc = docs[0]; d.licdoc = docs[1]; return api(d); }).then(function (r) {
+      d.certname = vf.certname ? vf.certname.value : '';
+      Promise.all([readDoc($('vRegdoc')), readDoc($('vLicdoc')), readDoc($('vCertdoc'))]).then(function (docs) { d.regdoc = docs[0]; d.licdoc = docs[1]; d.certdoc = docs[2]; return api(d); }).then(function (r) {
         btn.disabled = false; if (!r.ok) return say('err', esc(r.error));
-        data = Object.assign(r, { _s: data._s }); render(); vf.hidden = true; $('vRegdoc').value = ''; $('vLicdoc').value = '';
+        data = Object.assign(r, { _s: data._s }); render(); vf.hidden = true; $('vRegdoc').value = ''; $('vLicdoc').value = ''; $('vCertdoc').value = ''; if (vf.certname) vf.certname.value = '';
         say('ok', '✔ Saved.' + (r.business.verifyPending ? ' We will check your documents and give you the badges.' : ''));
       }).catch(function (err) { btn.disabled = false; say('err', typeof err === 'string' ? esc(err) : 'Could not connect. Please try again.'); });
     });

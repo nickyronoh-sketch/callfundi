@@ -429,7 +429,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     var isJoin = !!catBox.closest('form[data-kind="join"]');
     var projNote = document.createElement('div'); projNote.className = 'msg info proj-note'; projNote.style.display = 'none';
     projNote.innerHTML = isJoin
-      ? '<b>🩺 Biomedical technicians register as a consultant or company.</b><br>Biomedical jobs come from hospitals, clinics and labs as projects. You send quotations (offers) using credits, and need your KETRB or PPB licence to get verified.' +
+      ? '<b>🩺 Biomedical technicians register as a consultant or company.</b><br>Biomedical jobs come from hospitals, clinics and labs as projects. You send quotations (offers) using credits. You get verified with your professional certificate (e.g. diploma or degree in biomedical engineering); a KETRB or PPB licence adds an extra badge.' +
         '<br><a class="btn" style="margin-top:10px" href="business-join.html?cat=' + encodeURIComponent(BIO_CAT) + '">Register as a biomedical consultant / company</a>'
       : '<b>🩺 Biomedical equipment jobs are posted as projects.</b><br>Describe the equipment and the problem, and qualified biomedical technicians and companies send you quotations. You choose the one you want.' +
         '<br><a class="btn" style="margin-top:10px" href="post-project.html?cat=' + encodeURIComponent(BIO_CAT) + '&days=3">Post my biomedical job</a>';

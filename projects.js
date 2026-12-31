@@ -182,7 +182,7 @@
     if (!me.verified && !me.bid) {
       box.innerHTML = '<div class="accept-box"><p><b>Get verified to send offers.</b> Only verified businesses can bid, so clients can trust every offer.</p>' +
         (me.verifyPending ? '<p class="hint" style="margin:0">⏳ We are checking your documents, usually within a day. You will then be able to send your offer here.</p>'
-          : '<p class="hint" style="margin:0 0 10px">Send your registration number and certificate, or your professional licence, from your dashboard. We usually check them within a day.</p><a class="btn" href="business.html">Get verified</a>') + '</div>';
+          : '<p class="hint" style="margin:0 0 10px">Send your registration certificate, a professional certificate, or your professional licence from your dashboard. We usually check them within a day.</p><a class="btn" href="business.html">Get verified</a>') + '</div>';
       return;
     }
     var b = me.bid, canEdit = me.open && !(b && b.status !== 'SENT');
@@ -244,7 +244,7 @@
           var bz = o.business;
           return '<div class="offer"><div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
             (bz.rating && bz.rating.count ? '<div class="stars-line">★ ' + bz.rating.avg + ' <small>(' + bz.rating.count + ' review' + (bz.rating.count > 1 ? 's' : '') + ')</small></div>' : '<div class="stars-line new">New on CallFundi</div>') +
-            '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
+            '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.certified ? '<span class="badge cert">🎓 Certified professional</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
             '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
             '<p style="white-space:pre-wrap;margin:10px 0">' + esc(o.proposal) + '</p>' +
             (o.status === 'CHOSEN' ? '<div class="msg ok" style="display:block;margin:0 0 10px"><b>✔ You chose this bidder.</b><br>' + esc(bz.contact || bz.name) + ' · <a href="tel:' + esc(bz.phone) + '"><b>' + esc(bz.phone) + '</b></a>' + (bz.email ? ' · ' + esc(bz.email) : '') +
