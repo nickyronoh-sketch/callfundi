@@ -555,3 +555,9 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
   .tiles-h:not(:first-child) { margin-top: 2px; padding-top: 8px; }
   .tiles + .doors-login { margin-top: 10px; font-size: .85rem; line-height: 1.5; padding-right: 56px; }
 }
+
+.install img { width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto; }
+.install .install-txt { flex: 1; font-size: .88rem; line-height: 1.35; }
+.install button { background: none; border: 0; font-size: 1.5rem; line-height: 1; color: var(--grey); cursor: pointer; padding: 0 2px; }
+@media (min-width: 761px) { .install { display: none !important; } }
+body[data-home] .install { bottom: 14px; }

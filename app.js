@@ -666,18 +666,35 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
-  var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    try { if (localStorage.getItem('itafundi-install-dismissed')) return; } catch (err) {}
+  // Phones only: show an "Install CallFundi" bar on every visit until the app is installed.
+  // Android (Chrome, Edge, Samsung): one-tap install. iPhone (Safari): short "Share → Add to Home Screen" steps.
+  // Closing the bar hides it until the next visit. Not shown inside the installed app, or on computers.
+  var deferred = null, KEYX = 'cf-install-closed';
+  var isPhone = /Android|iPhone|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(max-width: 760px) and (pointer: coarse)').matches);
+  var isApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function closedNow() { try { return !!sessionStorage.getItem(KEYX); } catch (err) { return false; } }
+  function installBar(html, onInstall) {
+    if (!isPhone || isApp || closedNow() || document.querySelector('.install')) return;
     var bar = document.createElement('div');
     bar.className = 'install show';
-    bar.innerHTML = '<img src="logo.svg" alt=""><div><b>Install CallFundi</b><br>Add it to your home screen.</div>' +
-      '<a class="btn" style="padding:8px 14px" href="#">Install</a><button aria-label="Close">&times;</button>';
+    bar.innerHTML = '<img src="logo.svg" alt=""><div class="install-txt">' + html + '</div>' +
+      (onInstall ? '<a class="btn" style="padding:8px 14px" href="#">Install</a>' : '') + '<button type="button" aria-label="Close">&times;</button>';
     document.body.appendChild(bar);
-    bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); deferred.prompt(); bar.remove(); });
-    bar.querySelector('button').addEventListener('click', function () {
-      bar.remove(); try { localStorage.setItem('itafundi-install-dismissed', '1'); } catch (err) {}
+    document.body.classList.add('has-install');
+    var gone = function () { bar.remove(); document.body.classList.remove('has-install'); };
+    if (onInstall) bar.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); onInstall(gone); });
+    bar.querySelector('button').addEventListener('click', function () { gone(); try { sessionStorage.setItem(KEYX, '1'); } catch (err) {} });
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    installBar('<b>Install the CallFundi app</b><br>Free. Opens in one tap from your home screen.', function (gone) {
+      deferred.prompt();
+      deferred.userChoice.then(function (c) { if (c && c.outcome === 'accepted') gone(); deferred = null; }).catch(function () {});
     });
   });
+  window.addEventListener('appinstalled', function () { var b = document.querySelector('.install'); if (b) b.remove(); document.body.classList.remove('has-install'); });
+  if (isIOS && !isApp) setTimeout(function () {
+    installBar('<b>Install the CallFundi app</b><br>Tap <b>Share</b> <span aria-hidden="true">⬆️</span> at the bottom, then <b>Add to Home Screen</b>.');
+  }, 2500);
 })();
