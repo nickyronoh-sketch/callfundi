@@ -45,10 +45,37 @@
     if (wantCat) setTimeout(function () {                          // e.g. business-join.html?cat=Biomedical equipment
       var cb = form.querySelector('input[name="categories"][value="' + wantCat.replace(/"/g, '') + '"]'); if (!cb) return;
       cb.checked = true; var fb = form.querySelector('[data-pcats="folds"]'); if (fb && fb._countF) fb._countF();
-      if (wantCat === 'Biomedical equipment') {
-        var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
-        bn.innerHTML = '<b>🩺 Biomedical technicians:</b> working on your own? Choose <b>Consultant (individual)</b> as your business type. After approval, upload your <b>professional certificate</b> (e.g. diploma or degree in biomedical engineering) on your dashboard to get verified and send offers. Your <b>KETRB or PPB licence</b> adds an extra badge if you have one.';
-        form.insertBefore(bn, form.firstChild);
+      if (wantCat === 'Biomedical equipment') {                    // biomedical: a simpler form with only what applies
+        var q1 = function (sel) { return document.querySelector(sel); };
+        var h1 = q1('.page-head h1'), hp = q1('.page-head p');
+        if (h1) h1.textContent = 'Register as a biomedical technician or company';
+        if (hp) hp.textContent = 'For biomedical engineers, technologists and technicians, and companies that install and repair hospital, clinic, lab and dental equipment. Hospitals and clinics post jobs, and you send quotations.';
+        document.title = 'Register as a biomedical technician — CallFundi';
+        var bn = form.querySelector('[name="bname"]'), bl = bn && bn.closest('label');
+        if (bl) { bl.querySelector('span').innerHTML = 'Your business name, or your full name if you work alone <span class="req">*</span>'; bn.placeholder = 'e.g. Kip Biomedical Services, or Kiprono Langat'; }
+        var labels = { 'Consultant (individual)': ['👤', 'Individual technician / engineer'], 'Company / contractor': ['🏢', 'Biomedical company'], 'Enterprise / specialist service': ['🛠️', 'Specialist enterprise'] };
+        form.querySelectorAll('input[name="btype"]').forEach(function (r) {
+          var lab = r.closest('label'), L = labels[r.value];
+          if (!L) { lab.style.display = 'none'; r.disabled = true; return; }
+          lab.querySelector('.scat-ico').textContent = L[0]; lab.querySelector('b').textContent = L[1];
+          if (r.value === 'Consultant (individual)') { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+        });
+        var fb2 = form.querySelector('[data-pcats="folds"]'), wrap = fb2 && fb2.parentNode;
+        if (wrap) {
+          wrap.querySelector('b').textContent = 'Your work';
+          var hint = wrap.querySelector('.hint'); if (hint) hint.textContent = 'You will see biomedical equipment projects from hospitals, clinics and labs.';
+          fb2.style.display = 'none';
+          var tag = document.createElement('div'); tag.className = 'scats'; tag.style.marginTop = '8px';
+          tag.innerHTML = '<span class="scat pick on" style="cursor:default"><span class="scat-ico">🩺</span><b>Biomedical equipment</b></span>';
+          wrap.appendChild(tag);
+        }
+        var role = form.querySelector('[name="role"]'); if (role) role.placeholder = 'e.g. Biomedical engineer, Director';
+        var vh = q1('#verifyHint');
+        if (vh) vh.innerHTML = '✅ After we approve you, upload your <b>professional certificate</b> (e.g. diploma or degree in biomedical engineering) from your dashboard to get verified. A <b>KETRB or PPB licence</b> adds an extra badge. <b>Only verified technicians and companies can send offers.</b>';
+        var sb = form.querySelector('button[type=submit]'); if (sb) sb.textContent = 'Register';
+        var other = document.createElement('p'); other.className = 'hint';
+        other.innerHTML = 'Not biomedical? <a href="business-join.html">Register for other types of work</a>.';
+        form.parentNode.insertBefore(other, form);
       }
     }, 0);
     if (new URLSearchParams(location.search).get('from') === 'fundi' && window.cfTakePrefill) {
