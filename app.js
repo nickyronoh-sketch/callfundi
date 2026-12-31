@@ -419,6 +419,15 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     }
   }
 
+  // ---------- Fundi sign-up: other areas (wards, whole sub-counties, whole county) ----------
+  var apEl = document.querySelector('form[data-kind="join"] [data-area-picker]');
+  if (apEl && window.KENYA_LOC) {
+    var jf = apEl.closest('form');
+    window._areaPicker = cfAreaPicker(apEl, { home: function () {
+      return { county: jf.querySelector('select[name="county"]').value, sub: jf.querySelector('select[name="subcounty"]').value, ward: jf.querySelector('select[name="ward"]').value };
+    } });
+  }
+
   // ---------- Request form: choose a big category first, then only its trades show ----------
   var catBox = $('[data-catpick]'), tSel = catBox ? $(catBox.getAttribute('data-for') || 'select[data-trades="select"]') : null;
   if (catBox && tSel) {
@@ -616,7 +625,12 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
           } else delete data['ward' + n];
           delete data['county' + n]; delete data['subcounty' + n];
         }
-        data.town = list.join('; ');                               // summary of wards for the Areas column
+        if (window._areaPicker) {
+          var ap = window._areaPicker.get();
+          if (ap.error) { show('err', ap.error); return; }
+          data.extra = ap.list; list = list.concat(window._areaPicker.labels());
+        }
+        data.town = list.join('; ');                               // summary of areas for the Areas column
       }
       if (kind === 'request' && !String(data.town || '').trim()) { show('err', 'Please enter your village, estate or a landmark so the fundi can find you.'); return; }
       if (kind === 'join' && !data.trades) { show('err', 'Please choose your main trade.'); return; }
@@ -723,3 +737,68 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     installBar('To install CallFundi: tap <b>Share</b> <span aria-hidden="true">⬆️</span> at the bottom of Safari, then <b>Add to Home Screen</b>.');
   }, 2500);
 })();
+
+/* ---------- Where else a fundi takes jobs: extra wards, whole sub-counties, whole county ----------
+   Used on fundi sign-up (join.html) and the fundi dashboard. Values:
+   "Ward, Sub-county, County" · "ALL: Sub-county, County" · "ALL: County" */
+var CF_AREA_MAX = { ward: 5, sub: 3, county: 1 };
+function cfAreaPicker(el, opt) {
+  opt = opt || {};
+  var L = window.KENYA_LOC || {}, MAX = opt.max || { ward: 5, sub: 3, county: 1 }, rows = [];
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var op = function (items, prompt, val) { return '<option value="">' + prompt + '</option>' + items.map(function (x) { return '<option' + (x === val ? ' selected' : '') + '>' + e(x) + '</option>'; }).join(''); };
+  var TITLE = { ward: '📍 Another ward', sub: '🗺️ A whole sub-county', county: '🇰🇪 A whole county' };
+  el.innerHTML = '<div class="ap-rows"></div><div class="ap-add">' +
+    '<button type="button" class="btn sm ghost" data-add="ward">+ Add a ward</button>' +
+    '<button type="button" class="btn sm ghost" data-add="sub">+ Add a whole sub-county</button>' +
+    '<button type="button" class="btn sm ghost" data-add="county">+ Whole county</button></div><p class="hint ap-count"></p>';
+  var box = el.querySelector('.ap-rows');
+  function home() { return opt.home ? opt.home() : {}; }
+  function count() { var n = { ward: 0, sub: 0, county: 0 }; rows.forEach(function (r) { n[r.type]++; }); return n; }
+  function sync() {
+    var n = count();
+    el.querySelectorAll('[data-add]').forEach(function (b) { var t = b.getAttribute('data-add'); b.style.display = n[t] >= MAX[t] ? 'none' : ''; });
+    el.querySelector('.ap-count').textContent = 'Wards: ' + n.ward + ' of ' + MAX.ward + ' · Whole sub-counties: ' + n.sub + ' of ' + MAX.sub + ' · Whole county: ' + n.county + ' of ' + MAX.county;
+    if (opt.onChange) opt.onChange();
+  }
+  function add(type, val) {
+    var p = String(val || '').replace(/^ALL:\s*/i, '').split(/,\s*/), h = home();
+    var c = type === 'ward' ? p[2] : type === 'sub' ? p[1] : p[0], s = type === 'ward' ? p[1] : type === 'sub' ? p[0] : '', w = type === 'ward' ? p[0] : '';
+    if (!val) { c = h.county || ''; s = type === 'county' ? '' : (h.sub || ''); }
+    var d = document.createElement('div'); d.className = 'ap-row extra-ward'; d.setAttribute('data-type', type);
+    d.innerHTML = '<div class="h"><span>' + TITLE[type] + '</span><button type="button" class="link-btn" data-remove>Remove</button></div>' +
+      '<label><span>County</span><select data-c>' + op(Object.keys(L), 'Choose county', c) + '</select></label>' +
+      (type !== 'county' ? '<label><span>Sub-county</span><select data-s>' + op(c ? Object.keys(L[c] || {}) : [], c ? 'Choose sub-county' : 'Choose county first', s) + '</select></label>' : '') +
+      (type === 'ward' ? '<label><span>Ward</span><select data-w>' + op(c && s ? ((L[c] || {})[s] || []) : [], s ? 'Choose ward' : 'Choose sub-county first', w) + '</select></label>' : '');
+    box.appendChild(d);
+    var r = { type: type, el: d }; rows.push(r);
+    var cs = d.querySelector('[data-c]'), ss = d.querySelector('[data-s]'), ws = d.querySelector('[data-w]');
+    cs.addEventListener('change', function () {
+      if (ss) ss.innerHTML = op(Object.keys(L[cs.value] || {}), cs.value ? 'Choose sub-county' : 'Choose county first', '');
+      if (ws) ws.innerHTML = op([], 'Choose sub-county first', ''); sync();
+    });
+    if (ss) ss.addEventListener('change', function () { if (ws) ws.innerHTML = op(((L[cs.value] || {})[ss.value]) || [], ss.value ? 'Choose ward' : 'Choose sub-county first', ''); sync(); });
+    if (ws) ws.addEventListener('change', sync);
+    d.querySelector('[data-remove]').addEventListener('click', function () { rows.splice(rows.indexOf(r), 1); d.remove(); sync(); });
+    if (!val) { d.classList.add('flash'); d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    sync();
+  }
+  el.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { add(b.getAttribute('data-add')); }); });
+  (opt.list || []).forEach(function (v) { var t = /^ALL:/i.test(v) ? (String(v).split(',').length === 2 ? 'sub' : 'county') : 'ward'; add(t, v); });
+  sync();
+  return {
+    get: function () {
+      var out = [], keys = [], h = home(), homeKey = [h.ward, h.sub, h.county].join(', '), err = '';
+      rows.forEach(function (r) {
+        var c = r.el.querySelector('[data-c]').value, s = (r.el.querySelector('[data-s]') || {}).value || '', w = (r.el.querySelector('[data-w]') || {}).value || '';
+        if (!c || (r.type !== 'county' && !s) || (r.type === 'ward' && !w)) { err = 'Please finish choosing each extra area, or tap Remove.'; return; }
+        var v = r.type === 'ward' ? [w, s, c].join(', ') : r.type === 'sub' ? 'ALL: ' + s + ', ' + c : 'ALL: ' + c;
+        if (v === homeKey) { err = 'One of your extra wards is the same as your home ward. Please change or remove it.'; return; }
+        if (keys.indexOf(v) >= 0) { err = 'You chose the same area twice. Please change or remove one.'; return; }
+        keys.push(v); out.push(v);
+      });
+      return { list: out, error: err };
+    },
+    labels: function () { return this.get().list.map(function (v) { var p = v.replace(/^ALL:\s*/, '').split(', '); return /^ALL:/.test(v) ? 'all of ' + p[0] + (p.length === 2 ? ' sub-county' : ' county') : p[0] + ' (' + p[1] + ')'; }); }
+  };
+}

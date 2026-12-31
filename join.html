@@ -42,23 +42,10 @@
         <div class="row2" data-loc>
           <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
           <label><span>Sub-county <span class="req">*</span></span><select name="subcounty" data-subcounty required disabled><option value="">Choose county first</option></select></label>
-          <label><span>Ward 1 · your main ward <span class="req">*</span></span><select name="ward" data-ward required disabled><option value="">Choose sub-county first</option></select></label>
+          <label><span>Your home ward <span class="req">*</span></span><select name="ward" data-ward required disabled><option value="">Choose sub-county first</option></select></label>
         </div>
-        <div class="extra-ward" data-loc data-extra="2" hidden>
-          <div class="h"><span>Ward 2 · extra area</span><button type="button" class="link-btn" data-remove-ward>Remove</button></div>
-          <label><span>County</span><select name="county2" data-counties></select></label>
-          <label><span>Sub-county</span><select name="subcounty2" data-subcounty disabled><option value="">Choose county first</option></select></label>
-          <label><span>Ward</span><select name="ward2" data-ward disabled><option value="">Choose sub-county first</option></select></label>
-        </div>
-        <div class="extra-ward" data-loc data-extra="3" hidden>
-          <div class="h"><span>Ward 3 · extra area</span><button type="button" class="link-btn" data-remove-ward>Remove</button></div>
-          <label><span>County</span><select name="county3" data-counties></select></label>
-          <label><span>Sub-county</span><select name="subcounty3" data-subcounty disabled><option value="">Choose county first</option></select></label>
-          <label><span>Ward</span><select name="ward3" data-ward disabled><option value="">Choose sub-county first</option></select></label>
-        </div>
-        <div class="ward-summary" id="wardSummary" hidden></div>
-        <div><button type="button" class="link-btn" id="addWard">+ Add another ward you work in</button>
-          <span class="hint" style="display:block">You can choose up to 3 wards in total. Customers will see the wards you cover.</span></div>
+        <div class="area-pick-wrap"><b>Where else do you take jobs?</b> <span class="hint">Optional. Add other wards, a whole sub-county, or your whole county if you travel for work. Clients in your own ward see you first, then those in your sub-county and county.</span>
+          <div data-area-picker style="margin-top:8px"></div></div>
       </fieldset>
       <fieldset>
         <legend>Your skills</legend>

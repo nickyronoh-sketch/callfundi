@@ -562,3 +562,5 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 @media (min-width: 761px) { .install { display: none !important; } }
 label[hidden] { display: none !important; }
 .bio-hide { display: none !important; }
+.reach { color: #2e7d32; font-weight: 700; font-size: .85rem; }
+.ap-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .ap-add .btn { margin: 0; } .ap-count { margin: 6px 0 0; }

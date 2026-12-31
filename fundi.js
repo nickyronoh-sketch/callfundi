@@ -57,7 +57,7 @@
         '<div class="meta">' + esc([x.town, x.ward, x.subcounty, x.county].filter(Boolean).join(', ')) + (x.place ? ' · ' + esc(x.place) : '') + (x.when ? ' · ' + esc(x.when) : '') +
         ' · Requested ' + esc(x.date) + (x.completed ? ' · Completed ' + esc(x.completed) : '') + (x.rating ? ' · Rating ' + esc(x.rating) + '/5' : '') + '</div>' + cust + '</div>';
     }).join('') : '<p class="note" style="margin:0">No jobs yet. When we match you with a customer, the job will show here.</p>';
-    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Main ward', f.ward], ['Other wards', f.otherWards], ['Email', f.email],
+    $('profile').innerHTML = [['Reference', f.ref], ['Phone', f.phone], ['Business', f.business], ['Trades', f.trades], ['County', f.county], ['Sub-county', f.subcounty], ['Home ward', f.ward], ['Also works in', f.otherWards], ['Email', f.email],
       ['Areas (earlier sign-up)', f.otherWards ? '' : f.areas], ['Experience', f.experience], ['Organisation', f.partner || 'On my own'], ['ID verified', f.idChecked === 'YES' ? 'YES ✔' : 'Not yet'], ['Skills verified', f.skills === 'YES' ? 'YES ★' : 'Not yet'],
       ['Verified', f.verified], ['Joined', f.joined]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
@@ -199,42 +199,23 @@
     if (!box.hidden) { box.hidden = true; return; }
     if (!window.KENYA_LOC) { box.hidden = false; box.innerHTML = '<p class="msg err" style="display:block">Could not load the ward list. Please refresh the page.</p>'; return; }
     box.hidden = false;
-    box.innerHTML = '<p class="note">Your main ward: <b>' + esc([f.ward, f.subcounty, f.county].filter(Boolean).join(', ')) + '</b>. ' +
-      'Add up to 2 more wards where you work. They can be in another sub-county or a neighbouring county.</p>' +
-      wardGroup(2, f.ward2) + wardGroup(3, f.ward3) +
-      '<div class="wg-btns"><button type="button" class="btn" id="saveWards">Save my wards</button> <button type="button" class="btn dark" id="cancelWards">Cancel</button></div>' +
+    box.innerHTML = '<p class="note">Your home ward: <b>' + esc([f.ward, f.subcounty, f.county].filter(Boolean).join(', ')) + '</b>.<br>' +
+      'Add other wards, a whole sub-county, or your whole county if you travel for work. Clients in their own ward see their local fundis first, then fundis who cover their sub-county and county.</p>' +
+      '<div id="apBox"></div>' +
+      '<div class="wg-btns"><button type="button" class="btn" id="saveWards">Save</button> <button type="button" class="btn dark" id="cancelWards">Cancel</button></div>' +
       '<div id="wardsMsg" class="msg"></div>';
-    var L = window.KENYA_LOC;
-    box.querySelectorAll('.wg').forEach(function (g) {
-      var c = g.querySelector('[data-c]'), s = g.querySelector('[data-s]'), w = g.querySelector('[data-w]');
-      c.addEventListener('change', function () {
-        s.innerHTML = opts(Object.keys(L[c.value] || {}), c.value ? 'Choose sub-county' : 'Choose county first', ''); s.disabled = !c.value;
-        w.innerHTML = opts([], 'Choose sub-county first', ''); w.disabled = true;
-      });
-      s.addEventListener('change', function () {
-        w.innerHTML = opts(((L[c.value] || {})[s.value]) || [], s.value ? 'Choose ward' : 'Choose sub-county first', ''); w.disabled = !s.value;
-      });
-      g.querySelector('[data-clear]').addEventListener('click', function () {
-        c.value = ''; c.dispatchEvent(new Event('change'));
-      });
-    });
+    var picker = cfAreaPicker($('apBox'), { list: f.extra || [], max: f.areaMax, home: function () { return { county: f.county, sub: f.subcounty, ward: f.ward }; } });
     $('cancelWards').addEventListener('click', function () { box.hidden = true; });
     $('saveWards').addEventListener('click', function () {
-      var vals = [], bad = false;
-      box.querySelectorAll('.wg').forEach(function (g) {
-        var c = g.querySelector('[data-c]').value, s = g.querySelector('[data-s]').value, w = g.querySelector('[data-w]').value;
-        if (!c && !s && !w) { vals.push(''); return; }
-        if (!c || !s || !w) bad = true;
-        vals.push([w, s, c].join(', '));
-      });
-      if (bad) { wmsg('err', 'Please finish choosing each ward, or tap Remove.'); return; }
+      var g = picker.get();
+      if (g.error) { wmsg('err', esc(g.error)); return; }
       var btn = this; btn.disabled = true; wmsg('info', 'Saving…');
-      api({ kind: 'fwards', session: data._session, ward2: vals[0], ward3: vals[1] }).then(function (res) {
+      api({ kind: 'fwards', session: data._session, extra: g.list }).then(function (res) {
         btn.disabled = false;
         if (!res.ok) { if (res.expired) { setSession(null); showForm('login'); msg('err', esc(res.error)); return; } wmsg('err', esc(res.error)); return; }
-        f.ward2 = res.ward2; f.ward3 = res.ward3; f.otherWards = [res.ward2, res.ward3].filter(String).join('; ');
+        f.extra = res.extra; f.otherWards = res.otherWards;
         render(); $('wardsBox').hidden = false;
-        $('wardsBox').innerHTML = '<p class="msg ok" style="display:block">✔ Saved. Clients in ' + (f.otherWards ? 'these wards can now find you: ' + esc(f.otherWards) : 'your main ward can find you') + '.</p>';
+        $('wardsBox').innerHTML = '<p class="msg ok" style="display:block">✔ Saved. ' + (f.otherWards ? 'Clients can now also find you in: ' + esc(f.otherWards) : 'Only clients near your home ward will see you') + '.</p>';
       }).catch(function () { btn.disabled = false; wmsg('err', 'Could not connect. Please try again.'); });
     });
   });

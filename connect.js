@@ -43,7 +43,7 @@
     return '<label class="fcard pick' + (on ? ' on' : '') + '"><input type="radio" name="pickfundi" value="' + esc(x.id) + '"' + (on ? ' checked' : '') + '>' +
       '<div class="av">' + (x.photo ? '<img src="' + x.photo + '" alt="">' : esc(x.name.charAt(0))) + '</div><div>' +
       '<b>' + esc(x.name) + '</b>' + (x.business ? '<div class="biz">' + esc(x.business) + '</div>' : '') + badgeHtml(x) + '<div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +
-      (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>Works in: ' + esc(x.wards.join(', ')) +
+      (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>' + (x.reach === 'ward' ? '<b class="reach">📍 Works in your ward</b>' : x.reach === 'subcounty' ? '<b class="reach">🗺️ Covers your sub-county</b>' : '<b class="reach">🇰🇪 Covers all of ' + esc(q('county').value) + '</b>') + '<br>Works in: ' + esc(x.wards.join(', ')) +
       (x.partner ? '<br>' + esc(x.partner) : '') + '</div></div></label>';
   }
   function render() {
@@ -54,10 +54,11 @@
       return;
     }
     var n = f.length, ward = q('ward').value, pages = Math.ceil(n / PAGE);
-    var where = res.level === 'ward' && ward && ward !== 'Not sure' ? 'in ' + esc(ward) + ' ward' : 'nearby in ' + esc(q('subcounty').value) + ' sub-county';
+    var nw = f.filter(function (x) { return x.reach === 'ward'; }).length;
+    var where = nw && ward && ward !== 'Not sure' ? 'for ' + esc(ward) + ' ward and nearby' : 'nearby in ' + esc(q('subcounty').value) + ' and ' + esc(q('county').value);
     var html = '<p class="match-head">' + n + ' approved fundi' + (n > 1 ? 's' : '') + ' ' + where + '</p>' +
-      '<p class="match-note">Choose <b>one</b> fundi. It is <b>free</b>: we send them your job and they call you.' +
-      (res.level !== 'ward' ? ' None is listed in your exact ward yet, so these are the closest.' : '') + '</p>';
+      '<p class="match-note">Choose <b>one</b> fundi. It is <b>free</b>: we send them your job and they call you. Fundis in your own ward are listed first, then those who cover your sub-county and county.' +
+      (!nw ? ' None is listed in your exact ward yet, so these are the closest.' : '') + '</p>';
     if (pages > 1) {
       html += '<div class="batches">' + Array.apply(null, Array(pages)).map(function (_, b) {
         var from = b * PAGE + 1, to = Math.min(n, from + PAGE - 1);
