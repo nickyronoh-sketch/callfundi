@@ -27,7 +27,7 @@
     fetch(ITAFUNDI.ENDPOINT + '?action=fundis&trade=' + encodeURIComponent(trade) + '&county=' + encodeURIComponent(county) +
       '&subcounty=' + encodeURIComponent(sub) + '&ward=' + encodeURIComponent(ward))
       .then(function (r) { return r.json(); })
-      .then(function (res) { if (key === last) { current = res; page = 0; picked = ''; render(); } })
+      .then(function (res) { if (key === last) { current = res; page = 0; picked = ''; showFar = false; render(); } })
       .catch(function () { freeMode(true); list.innerHTML = '<p class="match-note">We could not load fundis right now. You can still send your request below.</p>'; });
   }
   ['trade', 'county', 'subcounty', 'ward'].forEach(function (n) { q(n).addEventListener('change', function () { setTimeout(lookup, 0); }); });
@@ -43,11 +43,15 @@
     return '<label class="fcard pick' + (on ? ' on' : '') + '"><input type="radio" name="pickfundi" value="' + esc(x.id) + '"' + (on ? ' checked' : '') + '>' +
       '<div class="av">' + (x.photo ? '<img src="' + x.photo + '" alt="">' : esc(x.name.charAt(0))) + '</div><div>' +
       '<b>' + esc(x.name) + '</b>' + (x.business ? '<div class="biz">' + esc(x.business) + '</div>' : '') + badgeHtml(x) + '<div class="meta">' + stars + ' · ' + x.jobs + ' job' + (x.jobs === 1 ? '' : 's') + ' done' +
-      (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>' + (x.reach === 'ward' ? '<b class="reach">📍 Works in your ward</b>' : x.reach === 'subcounty' ? '<b class="reach">🗺️ Covers your sub-county</b>' : '<b class="reach">🇰🇪 Covers all of ' + esc(q('county').value) + '</b>') + '<br>Works in: ' + esc(x.wards.join(', ')) +
+      (x.experience ? ' · ' + esc(x.experience) : '') + '<br>' + esc(x.trades) + '<br>' + (x.reach === 'ward' ? '<b class="reach">📍 Works in your ward</b>' : x.reach === 'subcounty' ? '<b class="reach">🗺️ Covers your sub-county</b>' : '<b class="reach far">🚌 Covers all of ' + esc(q('county').value) + ' · may charge transport</b>') + (x.base ? '<br>Based in ' + esc(x.base) : '') + (x.wards.length > 1 ? '<br>Also works in: ' + esc(x.wards.slice(1).join(', ')) : '') +
       (x.partner ? '<br>' + esc(x.partner) : '') + '</div></div></label>';
   }
+  var showFar = false;
   function render() {
-    var res = current, f = res.fundis || [];
+    var res = current, all = res.fundis || [];
+    var local = all.filter(function (x) { return x.reach !== 'county'; }), far = all.filter(function (x) { return x.reach === 'county'; });
+    if (!local.length) showFar = true;                            // no fundi nearby: show those who cover the whole county
+    var f = showFar ? local.concat(far) : local;
     if (!res.ok || !f.length) {
       freeMode(true);
       list.innerHTML = '<p class="match-head">No verified fundi is listed for this yet</p><p class="match-note">Send your request below and we will find one for you.</p>';
@@ -66,6 +70,8 @@
       }).join('') + '</div>';
     }
     html += f.slice(page * PAGE, page * PAGE + PAGE).map(card).join('');
+    if (far.length && !showFar) html += '<button type="button" class="btn ghost" id="showFar" style="width:100%;margin-top:8px">Show ' + far.length + ' more fundi' + (far.length > 1 ? 's' : '') + ' from further away (they may charge transport)</button>';
+    else if (far.length && local.length) html += '<p class="hint" style="margin:8px 0 0">🚌 Fundis marked "may charge transport" are based further away. Agree the transport cost with them before they come.</p>';
     html += '<div class="paybar" id="paybar"' + (picked ? '' : ' hidden') + '><span id="paytxt"></span><button type="button" class="btn" id="sendPicked">Send my request</button></div>';
     list.innerHTML = html;
     updateBar();
@@ -75,13 +81,14 @@
   function updateBar() {
     var bar = document.getElementById('paybar'); if (!bar) return;
     bar.hidden = !picked;
-    if (picked) document.getElementById('paytxt').innerHTML = '<b>' + esc(chosen().name) + '</b><br>Free for you';
+    if (picked) document.getElementById('paytxt').innerHTML = '<b>' + esc(chosen().name) + '</b><br>Free for you' + (chosen().reach === 'county' ? '<br><small>🚌 Based further away: agree the transport cost before they come.</small>' : '');
   }
 
   // ---- 2. Pages, choosing, sending ----
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-page]');
     if (b) { page = Number(b.getAttribute('data-page')); render(); return; }
+    if (e.target.closest('#showFar')) { showFar = true; render(); return; }
     if (e.target.closest('#sendPicked')) send(e.target.closest('#sendPicked'));
   });
   list.addEventListener('change', function (e) {
