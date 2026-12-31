@@ -419,6 +419,39 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     }
   }
 
+  // ---------- Search by estate (Nairobi first): fills County, Sub-county and Ward ----------
+  if (window.CF_ESTATES && typeof KENYA_LOC !== 'undefined') {
+    document.querySelectorAll('form[data-kind="request"], form[data-kind="join"]').forEach(function (form) {
+      var c = form.querySelector('select[name="county"]'), row = c && c.closest('[data-loc]') || (c && c.closest('.row2'));
+      if (!c || !row) return;
+      var wrap = document.createElement('div'); wrap.className = 'est-search';
+      wrap.innerHTML = '<label><span>🔎 Search your estate or area <small>(Nairobi for now)</small></span><input type="text" autocomplete="off" placeholder="e.g. Umoja, Kayole, South B, Kilimani"></label>' +
+        '<div class="est-list" hidden></div><p class="hint est-picked" hidden></p><p class="hint" style="margin:2px 0 0">Not listed? Choose your county, sub-county and ward below.</p>';
+      row.parentNode.insertBefore(wrap, row);
+      var inp = wrap.querySelector('input'), list = wrap.querySelector('.est-list'), picked = wrap.querySelector('.est-picked');
+      var sc = form.querySelector('select[name="subcounty"]'), w = form.querySelector('select[name="ward"]'), town = form.querySelector('input[name="town"]');
+      var norm = function (x) { return String(x).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      inp.addEventListener('input', function () {
+        var q = norm(inp.value); if (q.length < 2) { list.hidden = true; return; }
+        var hits = CF_ESTATES.filter(function (e) { return norm(e[0]).indexOf(q) >= 0 || norm(e[3]).indexOf(q) >= 0; }).slice(0, 8);
+        list.innerHTML = hits.length ? hits.map(function (e, i) { return '<button type="button" data-i="' + CF_ESTATES.indexOf(e) + '"><b>' + tradeEsc(e[0]) + '</b><small>' + tradeEsc(e[3]) + ' ward · ' + tradeEsc(e[2]) + '</small></button>'; }).join('')
+          : '<p class="hint" style="margin:6px 8px">Not found. Choose your county, sub-county and ward below.</p>';
+        list.hidden = false;
+      });
+      list.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-i]'); if (!b) return;
+        var e = CF_ESTATES[Number(b.getAttribute('data-i'))];
+        c.value = e[1]; if (c._resetLoc) c._resetLoc(); c.dispatchEvent(new Event('change', { bubbles: true }));
+        sc.disabled = false; sc.value = e[2]; if (sc._refreshWards) sc._refreshWards(); sc.dispatchEvent(new Event('change', { bubbles: true }));
+        w.disabled = false; w.value = e[3]; w.dispatchEvent(new Event('change', { bubbles: true }));
+        if (town && !town.value.trim() && form.getAttribute('data-kind') === 'request') town.value = e[0];
+        inp.value = e[0]; list.hidden = true;
+        picked.hidden = false; picked.innerHTML = '✔ <b>' + tradeEsc(e[0]) + '</b> is in <b>' + tradeEsc(e[3]) + ' ward</b>, ' + tradeEsc(e[2]) + ', ' + tradeEsc(e[1]) + '.';
+      });
+      document.addEventListener('click', function (ev) { if (!wrap.contains(ev.target)) list.hidden = true; });
+    });
+  }
+
   // ---------- Fundi sign-up: other areas (wards, whole sub-counties, whole county) ----------
   var apEl = document.querySelector('form[data-kind="join"] [data-area-picker]');
   if (apEl && window.KENYA_LOC) {
