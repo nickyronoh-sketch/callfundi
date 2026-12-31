@@ -41,6 +41,16 @@
     });
     all.addEventListener('change', function () { box.style.opacity = all.checked ? .4 : 1; box.querySelectorAll('input').forEach(function (i) { i.disabled = all.checked; }); });
 
+    var wantCat = new URLSearchParams(location.search).get('cat');
+    if (wantCat) setTimeout(function () {                          // e.g. business-join.html?cat=Biomedical equipment
+      var cb = form.querySelector('input[name="categories"][value="' + wantCat.replace(/"/g, '') + '"]'); if (!cb) return;
+      cb.checked = true; var fb = form.querySelector('[data-pcats="folds"]'); if (fb && fb._countF) fb._countF();
+      if (wantCat === 'Biomedical equipment') {
+        var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
+        bn.innerHTML = '<b>🩺 Biomedical technicians:</b> working on your own? Choose <b>Consultant (individual)</b> as your business type. After approval, add your <b>KETRB or PPB licence</b> on your dashboard to get verified and send offers.';
+        form.insertBefore(bn, form.firstChild);
+      }
+    }, 0);
     if (new URLSearchParams(location.search).get('from') === 'fundi' && window.cfTakePrefill) {
       var pf = cfTakePrefill();
       if (pf && pf.from === 'fundi') {
@@ -82,8 +92,10 @@
         btn.disabled = false;
         if (!res.ok) return show('err', esc(res.error || 'Something went wrong. Please try again.'));
         form.hidden = true;
-        show('ok', '<b>Thank you! ' + esc(d.bname) + ' is registered (ref ' + esc(res.id) + ').</b><br>We will check your details and email <b>' + esc(d.email) + '</b> once you are approved. ' +
-          'You can already <a href="business.html">log in</a> to see your status.' +
+        show('ok', '<b>✔ ' + esc(d.bname) + ' is registered! Reference ' + esc(res.id) + '.</b><br>We will check your details and email <b>' + esc(d.email) + '</b> once you are approved.' +
+          '<p style="margin:10px 0 4px"><b>What to do next:</b> log in to:</p><ul style="margin:0 0 8px;padding-left:20px">' +
+          '<li>add your <b>registration number</b>, <b>licence</b> and <b>documents</b> to get verified;</li><li>see your approval status and your credit wallet.</li></ul>' +
+          'Only verified businesses can send offers on projects.<br><a class="btn" href="business.html" style="margin-top:10px">Log in to my dashboard</a>' +
           '<div class="cross-invite">👷 <b>Do you also do repairs and small jobs yourself?</b> Create a fundi / technician account too, and clients near you can request you for quick jobs. We will fill in your details for you.' +
           '<br><a class="btn" href="join.html?from=business">Create my fundi / technician account</a></div>');
         if (window.cfSavePrefill) cfSavePrefill({ from: 'business', name: d.contact, phone: d.phone, email: d.email, county: d.county, business: d.bname, categories: d.categories || [] });

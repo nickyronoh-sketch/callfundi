@@ -87,6 +87,16 @@
   var form = $('projForm');
   if (form) {
     catOptions($('pCat'), 'Choose…');
+    var pq = new URLSearchParams(location.search);
+    if (pq.get('cat')) $('pCat').value = pq.get('cat');
+    if (pq.get('days') && form.days && form.days.querySelector('option[value="' + Number(pq.get('days')) + '"]')) form.days.value = String(Number(pq.get('days')));
+    if (pq.get('cat') === 'Biomedical equipment') {
+      if ($('smallJobNote')) $('smallJobNote').style.display = 'none';
+      var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
+      bn.innerHTML = '<b>🩺 Biomedical equipment job.</b> Tell us the equipment (e.g. autoclave, oxygen concentrator, BP machine), the make or model if you know it, and what is wrong. ' +
+        'Qualified biomedical technicians and companies will send you quotations. For an urgent breakdown, keep offers open for 3 days.';
+      form.insertBefore(bn, form.firstChild);
+    }
     var msg = $('projMsg');
     function show(type, html) { msg.className = 'msg ' + type; msg.innerHTML = html; msg.style.display = 'block'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     form.addEventListener('submit', function (e) {

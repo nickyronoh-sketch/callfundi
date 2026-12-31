@@ -14,14 +14,15 @@ var ITAFUNDI = {
 // Work types: new = New building project, reno = Renovation or major repair, minor = Minor repair / fixing
 var TRADE_GROUPS = [
   ['water', 'Plumbing, water & sanitation'], ['power', 'Electrical, energy & networks'], ['structure', 'Structure & masonry'],
-  ['roof', 'Roofing & carpentry'], ['equip', 'Electronics & appliances'], ['bio', 'Biomedical equipment'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
+  ['roof', 'Roofing & carpentry'], ['equip', 'Electronics & appliances'], ['finish', 'Finishing'], ['metal', 'Metal & fencing'], ['outdoor', 'Outdoor & repairs']
 ];
 // Big icons that group the trades (home page and request form): [id, icon, name, short text, trade groups]
 var SUPER_CATS = [
   ['building', '🏠', 'Building & building repairs', 'Plumbing, masonry, roofing, tiling, painting, welding and more', ['water', 'structure', 'roof', 'finish', 'metal', 'outdoor']],
   ['power', '⚡', 'Electrical, solar & networks', 'Wiring, solar, WiFi and CCTV', ['power']],
   ['appliance', '📺', 'Electronics & appliances', 'TVs, fridges, AC, cookers and weighing scales', ['equip']],
-  ['bio', '🩺', 'Biomedical equipment', 'Hospital, clinic, lab and dental equipment', ['bio']]];
+  ['bio', '🩺', 'Biomedical equipment', 'Hospital, clinic, lab and dental equipment', [], 'project']];   // 'project': handled as projects (offers with credits), not fundi requests
+var BIO_CAT = 'Biomedical equipment';
 var TRADES = [
   ['plumbing', 'Plumbing & water', '🚰', 'Leaks, pipes, taps, pumps, water filters and dispensers', 'water', []],
   ['sanitation', 'Sanitation (masons & plumbers)', '🚽', 'SATO pan and stool installation, toilet and latrine upgrades', 'water', []],
@@ -33,7 +34,6 @@ var TRADES = [
   ['electronics', 'Electronics & appliance repair', '📺', 'TVs, radios, cookers, washing machines, microwaves and other home appliances', 'equip', ['new']],
   ['fridge', 'Fridge & AC repair', '❄️', 'Fridges, freezers, display coolers, cold rooms and air conditioners', 'equip', []],
   ['scales', 'Weighing scales repair & calibration', '⚖️', 'Digital and mechanical scales for shops, farms, dairies, factories and hospitals', 'equip', []],
-  ['biomedical', 'Biomedical equipment repair', '🩺', 'Hospital and clinic equipment: BP machines, oxygen concentrators, autoclaves, lab and dental equipment', 'bio', []],
   ['masonry', 'Masonry', '🧱', 'Foundations, walls, blocks and stone work', 'structure', ['minor']],
   ['concrete', 'Concrete & steel fixing', '🏗️', 'Slabs, columns, beams and steel reinforcement', 'structure', ['minor']],
   ['plaster', 'Plastering & screeding', '🪣', 'Plaster on walls, floor screeds and cracks', 'structure', []],
@@ -220,6 +220,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       });
     } else if (kind === 'chipsfold') {                             // fundi sign-up: other trades, grouped under the big icons (all can be opened)
       SUPER_CATS.forEach(function (c) {
+        if (c[5] === 'project') return;                            // biomedical: register as a consultant / company instead
         var d = document.createElement('details'); d.className = 'tfold'; d.setAttribute('data-cat', c[0]);
         d.innerHTML = '<summary><span>' + c[1] + '</span> ' + tradeEsc(c[2]) + ' <em class="tfold-n"></em></summary>';
         var body = document.createElement('div'); body.className = 'chips';
@@ -254,7 +255,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       });
     } else if (kind === 'supercats') {
       box.innerHTML = SUPER_CATS.map(function (c) {
-        return '<a class="scat" href="request.html?cat=' + c[0] + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b><small>' + tradeEsc(c[3]) + '</small></a>';
+        return '<a class="scat" href="' + (c[5] === 'project' ? 'post-project.html?cat=' + encodeURIComponent(BIO_CAT) + '&days=3' : 'request.html?cat=' + c[0]) + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b><small>' + tradeEsc(c[3]) + '</small></a>';
       }).join('');
     } else if (kind === 'tags') {
       TRADES.forEach(function (t, i) {
@@ -425,9 +426,19 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       return '<button type="button" class="scat pick" data-cat="' + c[0] + '"><span class="scat-ico">' + c[1] + '</span><b>' + tradeEsc(c[2]) + '</b></button>';
     }).join('');
     var tradeWrap = tSel.closest('label');
+    var isJoin = !!catBox.closest('form[data-kind="join"]');
+    var projNote = document.createElement('div'); projNote.className = 'msg info proj-note'; projNote.style.display = 'none';
+    projNote.innerHTML = isJoin
+      ? '<b>🩺 Biomedical technicians register as a consultant or company.</b><br>Biomedical jobs come from hospitals, clinics and labs as projects. You send quotations (offers) using credits, and need your KETRB or PPB licence to get verified.' +
+        '<br><a class="btn" style="margin-top:10px" href="business-join.html?cat=' + encodeURIComponent(BIO_CAT) + '">Register as a biomedical consultant / company</a>'
+      : '<b>🩺 Biomedical equipment jobs are posted as projects.</b><br>Describe the equipment and the problem, and qualified biomedical technicians and companies send you quotations. You choose the one you want.' +
+        '<br><a class="btn" style="margin-top:10px" href="post-project.html?cat=' + encodeURIComponent(BIO_CAT) + '&days=3">Post my biomedical job</a>';
+    catBox.parentNode.insertBefore(projNote, catBox.nextSibling);
     var pickCat = function (id, keepTrade) {
       var c = SUPER_CATS.filter(function (x) { return x[0] === id; })[0];
       catBox.querySelectorAll('[data-cat]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-cat') === id); });
+      projNote.style.display = c && c[5] === 'project' ? 'block' : 'none';
+      if (c && c[5] === 'project') { if (tradeWrap) tradeWrap.hidden = true; tSel.value = ''; projNote.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
       Array.prototype.forEach.call(tSel.querySelectorAll('optgroup'), function (g) {
         var show = !c || !g.dataset.group || c[4].indexOf(g.dataset.group) >= 0;
         g.hidden = !show; Array.prototype.forEach.call(g.children, function (o) { o.disabled = !show; });

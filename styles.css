@@ -560,3 +560,4 @@ button.kpi2 { text-align: left; font: inherit; color: inherit; cursor: pointer; 
 }
 
 @media (min-width: 761px) { .install { display: none !important; } }
+label[hidden] { display: none !important; }
