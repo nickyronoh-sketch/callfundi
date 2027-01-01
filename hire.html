@@ -14,8 +14,56 @@
 </head>
 <body>
   <header id="site-header"></header>
-  <section class="page-head"><div class="container"><h1>🚜 Hire equipment</h1><p>Need a concrete mixer, generator, tractor, water bowser, tipper or scaffolding? Post what you need. Once we approve it, equipment owners near you and across Kenya send you offers with their price. You compare and choose. Free for you.</p></div></section>
+  <section class="page-head"><div class="container"><h1>🚜 Hire equipment</h1><p>Concrete mixers, generators, tractors, water bowsers, tippers, scaffolding and more, from owners near you and across Kenya.</p></div></section>
   <main class="form-wrap">
+    <div class="hire-tabs" role="tablist"><button type="button" class="on" data-tab="browse">🔎 Browse equipment</button><button type="button" data-tab="post">📝 Post a request</button></div>
+    <section id="tabBrowse">
+      <p class="hint" style="margin:0 0 10px">Choose the type of equipment, then pick one or more owners (up to 5). Picking is free. Owners who can supply it accept and we send you their phone number.</p>
+      <div class="scats btype-pick eq-cats" id="brCats"></div>
+      <div id="brList" hidden>
+        <div class="br-head"><button type="button" class="btn sm ghost" id="brBack">← All types</button><h2 id="brTitle"></h2></div>
+        <label class="br-county"><span>Where do you need it?</span><select id="brCounty" data-counties></select></label>
+        <div id="brItems"></div>
+      </div>
+      <form class="form" id="pickForm" novalidate hidden>
+        <fieldset>
+          <legend>You picked</legend>
+          <div id="pickList"></div>
+          <button type="button" class="btn sm ghost" id="pickMore">+ Pick more owners</button>
+        </fieldset>
+        <fieldset>
+          <legend>When and where</legend>
+          <div class="row2">
+            <label><span>From when?</span><input name="start" type="date" /></label>
+            <label><span>For how many days? <span class="req">*</span></span><input name="days" type="number" min="1" max="365" value="1" required /></label>
+          </div>
+          <div class="row2" data-loc>
+            <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
+            <label><span>Sub-county <span class="req">*</span></span><select name="subcounty" data-subcounty required disabled><option value="">Choose county first</option></select></label>
+            <label><span>Ward</span><select name="ward" data-ward disabled><option value="">Choose sub-county first</option></select></label>
+            <label><span>Village, estate or landmark</span><input name="town" maxlength="100" autocomplete="off" /></label>
+          </div>
+          <label><span>Note for the owner</span><span class="hint">What it is for, delivery, fuel, anything they should know.</span><textarea name="note" maxlength="400"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>Your details</legend>
+          <div class="row2">
+            <label><span>Your name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
+            <label><span>Phone / WhatsApp <span class="req">*</span></span><input name="phone" type="tel" required placeholder="07........" autocomplete="tel" /></label>
+          </div>
+          <div class="row2">
+            <label><span>Email <span class="req">*</span></span><span class="hint">We send the owner's contacts here when they accept.</span><input name="email" type="email" required maxlength="100" autocomplete="email" /></label>
+            <label><span>You are</span><select name="ctype"><option>Individual / family</option><option>Company / business</option><option>School</option><option>Church / faith group</option><option>NGO / CBO</option><option>Government / county</option><option>Other</option></select></label>
+          </div>
+        </fieldset>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. The owners I pick see my name, area and dates. They get my phone number only if they accept.</span></label>
+        <button class="btn" type="submit" style="width:100%">Send to the owners I picked</button>
+      </form>
+      <div class="msg" id="pickMsg"></div>
+      <div class="pick-bar" id="pickBar" hidden><span id="pickN"></span><button type="button" class="btn sm" id="pickGo">Continue →</button></div>
+    </section>
+    <section id="tabPost" hidden>
+      <p class="hint" style="margin:0 0 10px">Can't find what you need? Post a request. Once we approve it, equipment owners near you and across Kenya send you offers with their price. You compare and choose.</p>
     <form class="form" id="hireForm" novalidate>
       <fieldset>
         <legend>What you need</legend>
@@ -56,7 +104,8 @@
       <button class="btn" type="submit" style="width:100%">Post my request</button>
     </form>
     <div class="msg" id="hireMsg"></div>
-    <div class="msg info" style="display:block;margin-top:16px"><b>🚜 Have equipment to hire out?</b> <a href="business-join.html?cat=equip">Register as a contractor or equipment owner</a> and choose the <b>Equipment hire</b> categories you supply. You will get alerts for requests near you and send offers using credits. Already registered? Open <b>Equipment for hire</b> on your <a href="business.html">business dashboard</a>.</div>
+    </section>
+    <div class="msg info" style="display:block;margin-top:16px"><b>🚜 Have equipment to hire out?</b> List it free. Fundis: log in to <a href="fundi.html">your fundi account</a>. Companies and contractors: log in to <a href="business.html">your business account</a>. Then tap <b>+ Add equipment</b> under <b>My equipment for hire</b>. You only use credits when you accept a client who picked you. New here? <a href="join.html">Join as a fundi</a> or <a href="business-join.html?cat=equip">register as a contractor or equipment owner</a>.</div>
   </main>
   <footer id="site-footer"></footer>
   <script src="kenya-locations.js"></script>

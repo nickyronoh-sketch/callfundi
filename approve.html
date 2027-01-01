@@ -49,6 +49,24 @@
       }).catch(function () { fail('Could not connect.'); });
       return;
     }
+    var lsid = q.get('ls');
+    if (lsid && c) {
+      var lsc = function (act, conf) { return fetch(ITAFUNDI.ENDPOINT + '?action=lsapprove&ls=' + encodeURIComponent(lsid) + '&k=' + encodeURIComponent(c) + '&do=' + act + (conf ? '&confirm=1' : '')).then(function (r) { return r.json(); }); };
+      var LST = { PENDING: 'waiting for approval', LIVE: 'live', PAUSED: 'paused by the owner', REJECTED: 'rejected', REMOVED: 'removed by the owner' };
+      lsc('approve', false).then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        view.innerHTML = '<h2>Equipment listing</h2>' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="" style="width:100%;max-width:280px;border-radius:12px;display:block;margin:0 0 10px">' : '<p class="hint">No photo</p>') +
+          '<p><b>' + esc(d.item) + '</b> (' + esc(d.cat) + ')<br>KES ' + Number(d.price).toLocaleString('en-KE') + ' per ' + esc(d.per) + ' · ' + esc(d.operator) + '<br>📍 ' + esc(d.area) + '<br>By <b>' + esc(d.owner) + '</b>' +
+          '<br>Size: ' + esc(d.size) + '</p>' + (d.details ? '<p>' + esc(d.details) + '</p>' : '') + '<p class="hint">Currently: <b>' + esc(LST[d.status] || d.status) + '</b></p>' +
+          '<button type="button" class="btn" id="lsOk" style="width:100%;background:#2e7d32;margin-bottom:10px">✔ Approve: show it to clients</button>' +
+          '<button type="button" class="btn" id="lsNo" style="width:100%;background:#b71c1c">✖ Reject / take it down</button>';
+        var done = function (act) { return function () { this.disabled = true; lsc(act, true).then(function (r) {
+          view.innerHTML = r.ok ? (act === 'approve' ? '<h2 style="color:#2e7d32">✔ Listing is live</h2><p>We emailed the owner.</p>' : '<h2 style="color:#b71c1c">✖ Listing rejected</h2><p>We emailed the owner to fix it.</p>') : '<h2>Something went wrong</h2><p>' + esc(r.error || '') + '</p>'; }); }; };
+        document.getElementById('lsOk').addEventListener('click', done('approve'));
+        document.getElementById('lsNo').addEventListener('click', done('reject'));
+      }).catch(function () { fail('Could not connect.'); });
+      return;
+    }
     var pjid = q.get('pj');
     if (pjid && c) { projMode(); return; }
     if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }

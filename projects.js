@@ -49,29 +49,6 @@
     }).catch(function () { if (btn) btn.disabled = false; if (w) w.close(); alert('Could not connect. Please try again.'); });
   }
   /** Buy-credits box (used on project.html and business.html). onDone(newCredits) runs once credits arrive. */
-  window.cfTopup = function (box, session, packs, phone, onDone) {
-    box.innerHTML = '<div class="topup"><p style="margin:0 0 4px"><b>Add credits to your wallet by M-Pesa</b></p><p class="hint" style="margin:0 0 8px">Credits are for sending offers only. They cannot be cashed out.</p><div class="packs">' + (packs || []).map(function (k, i) {
-      return '<label class="pack"><input type="radio" name="tuPack" value="' + esc(k.id) + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + k.credits + ' credits</b><small>' + money(k.price) + '</small></span></label>';
-    }).join('') + '</div><label style="display:block;margin:10px 0">M-Pesa number<input class="tuPhone" type="tel" inputmode="tel" value="' + esc(phone || '') + '" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></label>' +
-      '<button type="button" class="btn tuGo" style="width:100%">Pay with M-Pesa</button><div class="msg tuMsg" style="margin-top:10px"></div></div>';
-    var m = box.querySelector('.tuMsg'), go = box.querySelector('.tuGo');
-    function say(t, h) { m.className = 'msg tuMsg ' + t; m.innerHTML = h; m.style.display = 'block'; }
-    go.addEventListener('click', function () {
-      var pk = box.querySelector('input[name=tuPack]:checked'); go.disabled = true; say('info', 'Sending the M-Pesa prompt…');
-      api({ kind: 'topup', session: session, pack: pk ? pk.value : '', payphone: box.querySelector('.tuPhone').value }).then(function (r) {
-        if (!r.ok) { go.disabled = false; return say('err', esc(r.error)); }
-        if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added to your wallet.'); return onDone && onDone(); }
-        say('info', '📱 Check your phone and enter your M-Pesa PIN to pay ' + money(r.price) + '. Waiting for payment…');
-        var tries = 0, t = setInterval(function () {
-          tries++;
-          get('action=topupstatus&session=' + encodeURIComponent(session) + '&ref=' + encodeURIComponent(r.ref)).then(function (x) {
-            if (x.pay === 'PAID') { clearInterval(t); say('ok', '✔ Paid. ' + r.credits + ' credits added to your wallet. Your wallet now has ' + x.credits + ' credits.'); onDone && onDone(x.credits); }
-            else if (x.pay === 'FAILED' || tries > 24) { clearInterval(t); go.disabled = false; say('err', x.pay === 'FAILED' ? 'The payment was not completed. Please try again.' : 'We have not received the payment yet. If you paid, your credits will show in a few minutes.'); }
-          });
-        }, 5000);
-      }).catch(function () { go.disabled = false; say('err', 'Could not connect. Please try again.'); });
-    });
-  };
   function revHtml(r) {
     return '<div class="rev"><span class="rev-stars">' + '★★★★★'.slice(0, r.stars) + '<i>' + '★★★★★'.slice(r.stars) + '</i></span> <small>' + esc(r.client) + ' · ' + esc(r.date) + '</small>' +
       (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + (r.reply ? '<p class="rev-reply"><b>Reply:</b> ' + esc(r.reply) + '</p>' : '') + '</div>';
@@ -92,6 +69,16 @@
     if (pq.get('days') && form.days && form.days.querySelector('option[value="' + Number(pq.get('days')) + '"]')) form.days.value = String(Number(pq.get('days')));
     if (pq.get('cat') === 'Biomedical equipment') {
       if ($('smallJobNote')) $('smallJobNote').style.display = 'none';
+      var pc = $('pCat'), pl = pc.closest('label');               // lock the type to Biomedical equipment
+      pc.innerHTML = '<option value="Biomedical equipment" selected>Biomedical equipment</option>';
+      pl.classList.add('bio-hide');
+      var fixed = document.createElement('div'); fixed.innerHTML = '<b>Type of project</b><div class="scats" style="margin-top:8px"><span class="scat pick on" style="cursor:default"><span class="scat-ico">🩺</span><b>Biomedical equipment</b></span></div>';
+      pl.parentNode.insertBefore(fixed, pl);
+      form.title.placeholder = 'e.g. Autoclave not heating at Silibwet Health Centre';
+      form.scope.placeholder = 'Equipment (e.g. autoclave, oxygen concentrator, BP machine, lab analyser), make / model if known, what is wrong, and when you need it fixed.';
+      var ph = document.querySelector('.page-head h1'), pp = document.querySelector('.page-head p');
+      if (ph) ph.textContent = 'Post a biomedical equipment job';
+      if (pp) pp.textContent = 'For hospitals, clinics, labs and pharmacies: describe the equipment and the problem, and qualified biomedical technicians and companies send you quotations. Free for clients.';
       var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
       bn.innerHTML = '<b>🩺 Biomedical equipment job.</b> Tell us the equipment (e.g. autoclave, oxygen concentrator, BP machine), the make or model if you know it, and what is wrong. ' +
         'Qualified biomedical technicians and companies will send you quotations. For an urgent breakdown, keep offers open for 3 days.';

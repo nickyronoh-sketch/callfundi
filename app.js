@@ -895,8 +895,8 @@ function cfEquipCard(el, data, who, session, api) {
     return;
   }
   var eq = data.equip || { cats: [], about: '' }, cats = data.equipCats || [];
-  el.innerHTML = '<h2 style="margin-top:0">🚜 Equipment for hire</h2>' +
-    '<p class="note" style="margin:-4px 0 10px">Tick the equipment you hire out. Client requests for it will show under <b>Projects</b> below, you get an email alert, and you send offers with your price using bid credits.</p>' +
+  el.innerHTML = '<h2 style="margin-top:0">🚜 Equipment requests</h2>' +
+    '<p class="note" style="margin:-4px 0 10px">Some clients post a request instead of picking from the list. Tick the equipment you hire out: those requests show under <b>Projects</b> below, you get an email alert, and you send offers with your price using bid credits.</p>' +
     '<div class="eq-chips">' + cats.map(function (c) { return '<label><input type="checkbox" value="' + e(c) + '"' + (eq.cats.indexOf(c) >= 0 ? ' checked' : '') + '> ' + e(c) + '</label>'; }).join('') + '</div>' +
     '<label style="display:block">What you have<textarea class="eq-about" rows="2" maxlength="300" style="width:100%;padding:8px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit" placeholder="e.g. 1-bag concrete mixer, 7 kVA generator, with or without operator">' + e(eq.about) + '</textarea></label>' +
     '<button type="button" class="btn sm eq-save" style="margin-top:6px">Save</button><div class="msg eq-msg"></div>';
@@ -911,4 +911,202 @@ function cfEquipCard(el, data, who, session, api) {
       data.equip = r.equip; if (window.cfReloadDash) setTimeout(window.cfReloadDash, 1200);
     }).catch(function () { b.disabled = false; msg.className = 'msg eq-msg err'; msg.textContent = 'Could not connect. Please try again.'; });
   });
+}
+
+/* ---------- M-Pesa credit top-up box (businesses; fundis with who = 'f' for equipment hire) ---------- */
+window.cfTopup = function (box, session, packs, phone, onDone, who) {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var money = function (n) { return 'KES ' + Number(n || 0).toLocaleString('en-KE'); };
+  var api = function (b) { return fetch(ITAFUNDI.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); };
+  var get = function (q) { return fetch(ITAFUNDI.ENDPOINT + '?' + q).then(function (r) { return r.json(); }); };
+  box.innerHTML = '<div class="topup"><p style="margin:0 0 4px"><b>Add credits to your wallet by M-Pesa</b></p><p class="hint" style="margin:0 0 8px">' +
+    (who === 'f' ? 'Credits are used only when you accept a client who picked your equipment.' : 'Credits are for sending offers and accepting equipment hire clients.') + ' They cannot be cashed out.</p><div class="packs">' + (packs || []).map(function (k, i) {
+    return '<label class="pack"><input type="radio" name="tuPack" value="' + esc(k.id) + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + k.credits + ' credits</b><small>' + money(k.price) + '</small></span></label>';
+  }).join('') + '</div><label style="display:block;margin:10px 0">M-Pesa number<input class="tuPhone" type="tel" inputmode="tel" value="' + esc(phone || '') + '" style="width:100%;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></label>' +
+    '<button type="button" class="btn tuGo" style="width:100%">Pay with M-Pesa</button><div class="msg tuMsg" style="margin-top:10px"></div></div>';
+  var m = box.querySelector('.tuMsg'), go = box.querySelector('.tuGo');
+  function say(t, h) { m.className = 'msg tuMsg ' + t; m.innerHTML = h; m.style.display = 'block'; }
+  go.addEventListener('click', function () {
+    var pk = box.querySelector('input[name=tuPack]:checked'); go.disabled = true; say('info', 'Sending the M-Pesa prompt…');
+    api({ kind: 'topup', who: who || 'b', session: session, pack: pk ? pk.value : '', payphone: box.querySelector('.tuPhone').value }).then(function (r) {
+      if (!r.ok) { go.disabled = false; return say('err', esc(r.error)); }
+      if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added to your wallet.'); return onDone && onDone(); }
+      say('info', '📱 Check your phone and enter your M-Pesa PIN to pay ' + money(r.price) + '. Waiting for payment…');
+      var tries = 0, t = setInterval(function () {
+        tries++;
+        get('action=topupstatus&who=' + (who || 'b') + '&session=' + encodeURIComponent(session) + '&ref=' + encodeURIComponent(r.ref)).then(function (x) {
+          if (x.pay === 'PAID') { clearInterval(t); say('ok', '✔ Paid. ' + r.credits + ' credits added to your wallet. Your wallet now has ' + x.credits + ' credits.'); onDone && onDone(x.credits); }
+          else if (x.pay === 'FAILED' || tries > 24) { clearInterval(t); go.disabled = false; say('err', x.pay === 'FAILED' ? 'The payment was not completed. Please try again.' : 'We have not received the payment yet. If you paid, your credits will show in a few minutes.'); }
+        });
+      }, 5000);
+    }).catch(function () { go.disabled = false; say('err', 'Could not connect. Please try again.'); });
+  });
+};
+
+/* ---------- Dashboard card: "🚜 My equipment for hire" (fundis and businesses) ----------
+   Owners list what they hire out. Clients pick one or more owners on hire.html. The owner accepts (credits used, the
+   client's contacts shown) or declines (free). */
+function cfHireCard(el, hire, who, session, api, home) {
+  if (!el || !hire) return;
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var money = function (n) { return 'KES ' + Number(n || 0).toLocaleString('en-KE'); };
+  var EQ = window.CF_EQUIP || [], LOC = window.KENYA_LOC || {};
+  var ST = { PENDING: 'Waiting for approval', LIVE: 'Live', PAUSED: 'Paused', REJECTED: 'Needs changes' };
+  var COST = hire.costs || { Light: 2, Medium: 5, Heavy: 10 };
+  home = home || {};
+  el.hidden = false;
+  function say(t, h) { var m = el.querySelector('.hw-msg'); m.className = 'msg hw-msg ' + t; m.innerHTML = h; m.style.display = h ? 'block' : 'none'; if (h && t !== 'info') m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function pickHtml(p) {
+    var h = '<div class="hw-pick st-' + e(p.status.toLowerCase()) + '"><div class="hw-top"><b>' + e(p.item) + '</b><span class="hw-st">' +
+      ({ PICKED: '🔔 New: a client picked you', ACCEPTED: '✔ Accepted', DECLINED: 'Declined', EXPIRED: 'Expired' }[p.status] || e(p.status)) + '</span></div>' +
+      '<div class="hw-meta">📍 ' + e(p.area) + ' · 📅 From ' + e(p.start) + ', ' + p.days + ' day' + (p.days > 1 ? 's' : '') + ' · 👤 ' + e(p.client) + (p.ctype ? ' (' + e(p.ctype) + ')' : '') + '</div>' +
+      (p.note ? '<div class="hw-note">“' + e(p.note) + '”</div>' : '');
+    if (p.status === 'PICKED') h += '<div class="hw-btns"><button type="button" class="btn sm hw-acc" data-ref="' + e(p.ref) + '" data-cost="' + p.cost + '">Accept (uses ' + p.cost + ' credits)</button>' +
+      '<button type="button" class="btn sm ghost hw-dec" data-ref="' + e(p.ref) + '">Decline (free)</button></div><small class="hint">Answer by ' + e(p.expires) + '. The client may have picked other owners too.</small>';
+    if (p.status === 'ACCEPTED') h += '<div class="hw-contact">📞 <a href="tel:' + e(p.phone) + '">' + e(p.phone) + '</a>' + (p.email ? ' · ✉️ <a href="mailto:' + e(p.email) + '">' + e(p.email) + '</a>' : '') +
+      (p.site ? ' · 📌 ' + e(p.site) : '') + '<br><small>Call them to agree the price, dates, delivery, deposit and return.</small></div>';
+    return h + '</div>';
+  }
+  function lsHtml(l) {
+    return '<div class="hw-ls">' + (l.photo ? '<img src="' + e(l.photo) + '" alt="">' : '<span class="hw-ico">🚜</span>') + '<div class="hw-ls-body"><div class="hw-top"><b>' + e(l.item) + '</b><span class="hw-chip c-' + e(l.status.toLowerCase()) + '">' + e(ST[l.status] || l.status) + '</span></div>' +
+      '<div class="hw-meta">' + money(l.price) + ' per ' + e(l.per) + ' · ' + e(l.operator) + ' · 📍 ' + e([l.ward, l.subcounty, l.county].filter(Boolean).join(', ')) + '</div>' +
+      '<div class="hw-meta">' + e(l.size) + ': accepting a client uses ' + l.cost + ' credits</div>' +
+      '<div class="hw-btns"><button type="button" class="btn sm ghost hw-edit" data-ref="' + e(l.ref) + '">Edit</button>' +
+      (l.status === 'LIVE' ? '<button type="button" class="btn sm ghost hw-st-btn" data-act="pause" data-ref="' + e(l.ref) + '">Pause</button>' : '') +
+      (l.status === 'PAUSED' ? '<button type="button" class="btn sm ghost hw-st-btn" data-act="resume" data-ref="' + e(l.ref) + '">Show again</button>' : '') +
+      '<button type="button" class="btn sm ghost hw-st-btn" data-act="remove" data-ref="' + e(l.ref) + '">Remove</button></div></div></div>';
+  }
+  function render() {
+    var nNew = hire.picks.filter(function (p) { return p.status === 'PICKED'; }).length;
+    el.innerHTML = '<h2 style="margin-top:0">🚜 My equipment for hire' + (nNew ? ' <span class="hw-new">' + nNew + ' new</span>' : '') + '</h2>' +
+      '<p class="note" style="margin:-4px 0 10px">List the equipment you hire out, such as a concrete mixer, generator or tractor. Clients see it under <a href="hire.html">Hire equipment</a> and can pick you. ' +
+      'You only use credits when you <b>accept</b> a client: ' + COST.Light + ' for light, ' + COST.Medium + ' for medium and ' + COST.Heavy + ' for heavy equipment. Declining is free.</p>' +
+      '<div class="hw-wallet"><span>Wallet: <b class="hw-bal">' + hire.credits + '</b> credits</span>' +
+      (who === 'f' ? '<button type="button" class="btn sm ghost hw-top-btn">Top up</button>' : '<small>Same wallet as your offers. Top up above.</small>') + '</div><div class="hw-topbox"></div>' +
+      (hire.picks.length ? '<h3 class="hw-h">Clients who picked you</h3>' + hire.picks.map(pickHtml).join('') : '') +
+      '<h3 class="hw-h">My listings</h3>' + (hire.listings.length ? hire.listings.map(lsHtml).join('') : '<p class="hint">You have not listed any equipment yet.</p>') +
+      '<button type="button" class="btn sm hw-add">+ Add equipment</button><div class="hw-form"></div><div class="msg hw-msg"></div>';
+  }
+  function update(h) { if (h) hire = h; render(); }
+  function form(l) {
+    l = l || {};
+    var box = el.querySelector('.hw-form'), known = EQ.some(function (g) { return g[2].some(function (x) { return x[0] === l.item; }); });
+    var cat = l.cat || '', loc = { county: l.county || home.county || '', sub: l.subcounty || home.subcounty || '', ward: l.ward || (l.ref ? '' : home.ward || '') };
+    box.innerHTML = '<div class="hw-f"><h3 class="hw-h" style="margin-top:0">' + (l.ref ? 'Edit ' + e(l.item) : 'Add equipment') + '</h3>' +
+      '<label>Type of equipment<select class="f-cat"><option value="">Choose…</option>' + EQ.map(function (g) { return '<option' + (g[0] === cat ? ' selected' : '') + '>' + e(g[0]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f-item-w" hidden>Equipment<select class="f-item"></select></label>' +
+      '<label class="f-other-w" hidden>Describe it<input class="f-other" maxlength="60" placeholder="e.g. Plate compactor" value="' + (l.ref && !known ? e(l.item) : '') + '"></label>' +
+      '<div class="hw-row"><label>Hire price (KES)<input class="f-price" type="number" inputmode="numeric" min="50" value="' + (l.price || '') + '" placeholder="e.g. 2500"></label>' +
+      '<label>Per<select class="f-per">' + ['day', 'hour', 'week', 'trip', 'job'].map(function (x) { return '<option' + (x === (l.per || 'day') ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label></div>' +
+      '<label>Operator<select class="f-op">' + ['With operator', 'Without operator', 'Either'].map(function (x) { return '<option' + (x === (l.operator || 'Either') ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+      '<div class="hw-row"><label>County (where it is)<select class="f-county"><option value="">Choose…</option>' + Object.keys(LOC).map(function (c) { return '<option' + (c === loc.county ? ' selected' : '') + '>' + e(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Sub-county<select class="f-sub"></select></label><label>Ward (optional)<select class="f-ward"></select></label></div>' +
+      '<label>Details<textarea class="f-det" rows="2" maxlength="400" placeholder="Size or capacity, condition, delivery, fuel, deposit…">' + e(l.details || '') + '</textarea></label>' +
+      '<label>Photo (optional but clients trust listings with a photo)<input class="f-photo" type="file" accept="image/*"></label>' +
+      (l.photo ? '<img class="f-prev" src="' + e(l.photo) + '" alt="">' : '<img class="f-prev" hidden alt="">') +
+      '<p class="hint" style="margin:6px 0">' + (l.ref ? 'Price and details changes show at once. If you change the equipment type, we check it again.' : 'We check new listings before they go live, usually within a few hours.') + '</p>' +
+      '<div class="hw-btns"><button type="button" class="btn sm f-save">' + (l.ref ? 'Save changes' : 'Send for approval') + '</button><button type="button" class="btn sm ghost f-cancel">Cancel</button></div></div>';
+    var q = function (c) { return box.querySelector(c); }, photo;
+    var fillItems = function () {
+      var g = EQ.filter(function (x) { return x[0] === q('.f-cat').value; })[0];
+      q('.f-item-w').hidden = !g;
+      if (g) q('.f-item').innerHTML = '<option value="">Choose…</option>' + g[2].map(function (x) { return '<option value="' + e(x[0]) + '"' + (x[0] === l.item ? ' selected' : '') + '>' + e(x[0]) + ' (' + e(x[1]) + ')</option>'; }).join('') +
+        '<option value="other"' + (l.ref && !known && g[0] === l.cat ? ' selected' : '') + '>Something else</option>';
+      q('.f-other-w').hidden = q('.f-item').value !== 'other';
+    };
+    var fillSub = function (keep) {
+      var subs = Object.keys(LOC[q('.f-county').value] || {});
+      q('.f-sub').innerHTML = '<option value="">Choose…</option>' + subs.map(function (s) { return '<option' + (keep && s === loc.sub ? ' selected' : '') + '>' + e(s) + '</option>'; }).join('');
+      fillWard(keep);
+    };
+    var fillWard = function (keep) {
+      var w = ((LOC[q('.f-county').value] || {})[q('.f-sub').value]) || [];
+      q('.f-ward').innerHTML = '<option value="">Any / not sure</option>' + w.map(function (s) { return '<option' + (keep && s === loc.ward ? ' selected' : '') + '>' + e(s) + '</option>'; }).join('');
+    };
+    fillItems(); fillSub(true);
+    q('.f-cat').onchange = function () { l.item = ''; fillItems(); };
+    q('.f-item').onchange = function () { q('.f-other-w').hidden = this.value !== 'other'; };
+    q('.f-county').onchange = function () { fillSub(false); };
+    q('.f-sub').onchange = function () { fillWard(false); };
+    q('.f-photo').onchange = function () {
+      var file = this.files && this.files[0]; if (!file) return;
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var out = '', size = 360, qual = 0.7;
+        while (true) {
+          var s = Math.min(1, size / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', qual);
+          if (out.length < 38000 || size < 160) break;
+          qual = Math.max(0.4, qual - 0.1); if (qual === 0.4) size -= 60;
+        }
+        URL.revokeObjectURL(url); photo = out; q('.f-prev').src = out; q('.f-prev').hidden = false;
+      };
+      img.src = url;
+    };
+    q('.f-cancel').onclick = function () { box.innerHTML = ''; };
+    q('.f-save').onclick = function () {
+      var b = this, d = { kind: 'lsave', who: who, session: session, ref: l.ref || '', category: q('.f-cat').value, item: q('.f-item').value, other: q('.f-other').value,
+        price: q('.f-price').value, per: q('.f-per').value, operator: q('.f-op').value, county: q('.f-county').value, subcounty: q('.f-sub').value, ward: q('.f-ward').value, details: q('.f-det').value };
+      if (photo) d.photo = photo;
+      if (!d.category) return say('err', 'Please choose the type of equipment.');
+      if (!d.item || (d.item === 'other' && d.other.trim().length < 3)) return say('err', 'Please choose or describe the equipment.');
+      if (!(Number(d.price) >= 50)) return say('err', 'Please enter your hire price in KES.');
+      if (!d.county || !d.subcounty) return say('err', 'Please choose the county and sub-county where the equipment is.');
+      b.disabled = true; say('info', 'Saving…');
+      api(d).then(function (r) {
+        b.disabled = false;
+        if (!r.ok) return say('err', e(r.error || 'Could not save.'));
+        update(r.hire);
+        say('ok', r.edited ? (r.pending ? '✔ Saved. We will check the change before it shows again.' : '✔ Saved.') : '✔ Sent. We will check it and put it live, usually within a few hours. We will email you.');
+      }).catch(function () { b.disabled = false; say('err', 'Could not connect. Please try again.'); });
+    };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (el._hwClick) el.removeEventListener('click', el._hwClick);
+  el.addEventListener('click', el._hwClick = function (ev) {
+    var t = ev.target.closest && ev.target.closest('button'); if (!t || !el.contains(t)) return;
+    if (t.classList.contains('hw-add')) return form();
+    if (t.classList.contains('hw-edit')) return form(hire.listings.filter(function (x) { return x.ref === t.dataset.ref; })[0]);
+    if (t.classList.contains('hw-top-btn')) {
+      var tb = el.querySelector('.hw-topbox');
+      if (tb.innerHTML) { tb.innerHTML = ''; return; }
+      return window.cfTopup(tb, session, hire.packs, home.phone || '', function (bal) {
+        if (bal != null) { hire.credits = bal; el.querySelector('.hw-bal').textContent = bal; } else if (window.cfReloadDash) setTimeout(window.cfReloadDash, 800);
+      }, 'f');
+    }
+    if (t.classList.contains('hw-st-btn')) {
+      var act = t.dataset.act;
+      var go = function () {
+        t.disabled = true;
+        api({ kind: 'lstatus', who: who, session: session, ref: t.dataset.ref, act: act }).then(function (r) {
+          t.disabled = false; if (!r.ok) return say('err', e(r.error)); update(r.hire); say('ok', act === 'remove' ? '✔ Removed.' : act === 'pause' ? '✔ Paused. Clients will not see it until you show it again.' : '✔ Clients can see it again.');
+        }).catch(function () { t.disabled = false; say('err', 'Could not connect. Please try again.'); });
+      };
+      if (act !== 'remove') return go();
+      var c = t.parentNode.querySelector('.hw-sure');
+      if (c) return go();
+      t.insertAdjacentHTML('afterend', '<span class="hw-sure">Tap Remove again to confirm</span>'); return;
+    }
+    if (t.classList.contains('hw-dec') || t.classList.contains('hw-acc')) {
+      var accept = t.classList.contains('hw-acc'), ref = t.dataset.ref;
+      var send = function () {
+        t.disabled = true; say('info', accept ? 'Accepting…' : 'Sending…');
+        api({ kind: 'hireans', who: who, session: session, ref: ref, act: accept ? 'accept' : 'decline' }).then(function (r) {
+          t.disabled = false;
+          if (r.hire) update(r.hire);
+          if (!r.ok) {
+            say('err', e(r.error) + (r.need && who === 'f' ? ' <button type="button" class="btn sm hw-top-btn">Top up now</button>' : ''));
+            return;
+          }
+          say('ok', r.accepted ? '✔ Accepted. Call ' + e(r.client.name) + ' on <a href="tel:' + e(r.client.phone) + '">' + e(r.client.phone) + '</a>. We have sent them your number too.' : '✔ Declined. We have told the client.');
+        }).catch(function () { t.disabled = false; say('err', 'Could not connect. Please try again.'); });
+      };
+      if (!accept) return send();
+      if (Number(t.dataset.cost) > hire.credits) return say('err', 'Accepting uses ' + t.dataset.cost + ' credits. Your wallet has ' + hire.credits + '. ' +
+        (who === 'f' ? '<button type="button" class="btn sm hw-top-btn">Top up now</button>' : 'Please top up your wallet above.'));
+      return (window.cfSafetyDialog ? cfSafetyDialog('<p>Accepting uses <b>' + t.dataset.cost + ' credits</b> from your wallet and shows you the client’s phone number.</p>', 'pro') : Promise.resolve(true)).then(function (ok) { if (ok) send(); });
+    }
+  });
+  render();
 }

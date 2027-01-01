@@ -16,6 +16,7 @@
     $('loginForm').hidden = which !== 'login'; $('forgotForm').hidden = which !== 'forgot'; $('resetForm').hidden = which !== 'reset';
     $('login').hidden = false; $('board').hidden = true;
   }
+  window.cfReloadDash = function () { if (data && data._session) load(data._session); };
   function load(session) {
     if (!ITAFUNDI.ENDPOINT) { msg('err', 'Login is not available right now.'); return; }
     msg('info', 'Loading…');
@@ -32,7 +33,7 @@
     $('login').hidden = true; $('board').hidden = false;
     var f = data.fundi, j = data.jobs;
     $('fName').textContent = f.name;
-    if (window.cfEquipCard && f.verified === 'YES') cfEquipCard($('equipCard'), f, 'f', data._session, api);
+    if (window.cfHireCard && f.hire) cfHireCard($('equipCard'), f.hire, 'f', data._session, api, { county: f.county, subcounty: f.subcounty, ward: f.ward, phone: String(f.phone || '').replace(/^254/, '0') });
     $('updated').textContent = 'Updated ' + data.updated;
     var ready = yes(f.verified) && yes(f.active);
     $('banner').innerHTML = ready

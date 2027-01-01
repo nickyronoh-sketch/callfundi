@@ -145,6 +145,7 @@
   function setS(s, remember) { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); if (s) (remember ? localStorage : sessionStorage).setItem(KEY, s); } catch (e) {} }
   function lmsg(type, html) { var m = $('loginMsg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = type ? 'block' : 'none'; }
   function showForm(w) { $('bLogin').hidden = w !== 'login'; $('bForgot').hidden = w !== 'forgot'; $('bReset').hidden = w !== 'reset'; $('login').hidden = false; $('board').hidden = true; }
+  window.cfReloadDash = function () { if (data && data._s) load(data._s); };
   function load(s) {
     lmsg('info', 'Loading…');
     fetch(ITAFUNDI.ENDPOINT + '?action=business&session=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (res) {
@@ -157,6 +158,7 @@
     var b = data.business;
     $('login').hidden = true; $('board').hidden = false;
     if (window.cfEquipCard && b.status === 'APPROVED') cfEquipCard($('equipCard'), data, 'b', data._s, api);
+    if (window.cfHireCard && data.hire) cfHireCard($('hireCard'), data.hire, 'b', data._s, api, { county: b.county, phone: b.phone });
     $('bName').textContent = b.name;
     $('bBadges').innerHTML = (b.regok ? '<span class="badge id">✔ Registered business</span>' : '') + (b.certok ? '<span class="badge cert">🎓 Certified professional</span>' : '') + (b.licok ? '<span class="badge sk">★ ' + esc(String(b.licbody).split(' (')[0]) + ' licence verified</span>' : '') +
       (!b.regok && !b.licok && !b.certok ? '<span class="badge reg">Not yet verified</span>' : '');
