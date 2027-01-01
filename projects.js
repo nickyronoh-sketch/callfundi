@@ -178,13 +178,34 @@
         '<br><a class="btn" href="tel:' + esc(c.phone) + '" style="margin:10px 8px 0 0;padding:8px 14px">📞 Call</a><a class="btn" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener" style="margin:10px 0 0;padding:8px 14px;background:#25D366;border-color:#25D366">WhatsApp</a>' +
         '<p style="margin:10px 0 0">Please call the client within 24 hours. Agree the contract and payment directly with them.</p></div>' + cfSafetyNote('biz'); return; }
     if (b && b.status === 'NOT CHOSEN') { box.innerHTML = '<div class="msg info" style="display:block">The client chose another offer. Thank you for bidding.' + (me.cost > me.keep ? ' We returned ' + (me.cost - me.keep) + ' of your credits: only ' + me.keep + ' used.' : '') + '</div>'; return; }
+    if (b && b.status === 'WITHDRAWN') { box.innerHTML = '<div class="msg info" style="display:block">You withdrew your offer on this project.' + (me.cost > me.keep ? ' ' + (me.cost - me.keep) + ' credit' + (me.cost - me.keep === 1 ? '' : 's') + ' went back into your wallet (' + me.keep + ' kept).' : '') + '</div>'; return; }
     if (b && b.status === 'REFUNDED') { box.innerHTML = '<div class="msg info" style="display:block">This project closed without a choice. Your credits were refunded.</div>'; return; }
     if (!me.open && !b) { box.innerHTML = '<p class="msg info" style="display:block">This project is closed for offers.</p>'; return; }
     var head = b ? '<div class="msg ok" style="display:block"><b>✔ You sent an offer</b> on ' + esc(b.sent) + (b.updated !== b.sent ? ' (updated ' + esc(b.updated) + ')' : '') + ': <b>' + money(b.price) + '</b>, ' + esc(b.duration) + '.' +
       (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
       : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · your wallet has <b>' + me.credits + '</b>' +
         (me.cost > me.keep ? '<br><small>If the client chooses someone else, ' + (me.cost - me.keep) + ' credits go back into your wallet (only ' + me.keep + ' used). If the client never chooses or withdraws, all ' + me.cost + ' go back into your wallet.</small>' : '<br><small>If the client never chooses or withdraws, your credits go back into your wallet.</small>') + '</div>';
-    if (!canEdit) { box.innerHTML = head; return; }
+    var canWd = b && b.status === 'SENT' && (p.status === 'OPEN' || p.status === 'CLOSED');
+    var wdHtml = canWd ? '<div class="wd-box"><button type="button" class="btn ghost sm" id="bidWd">Withdraw my offer</button><div class="msg" id="wdMsg"></div></div>' : '';
+    var wdBind = function () {
+      var w = $('bidWd'); if (!w) return;
+      w.addEventListener('click', function () {
+        var m = $('wdMsg'), back = Math.max(0, me.cost - me.keep);
+        if (!w.dataset.sure) {
+          w.dataset.sure = '1'; w.textContent = 'Yes, withdraw my offer';
+          m.className = 'msg err'; m.style.display = 'block';
+          m.innerHTML = 'Are you sure? The client will no longer see your offer and you cannot send a new one on this project. <b>' + back + ' credit' + (back === 1 ? '</b> goes' : 's</b> go') + ' back into your wallet (' + me.keep + ' kept). Credits cannot be cashed out.';
+          return;
+        }
+        w.disabled = true; m.className = 'msg info'; m.textContent = 'Withdrawing…';
+        api({ kind: 'bwithdraw', session: bizS(), pj: p.ref }).then(function (r) {
+          if (!r.ok) { w.disabled = false; m.className = 'msg err'; m.textContent = r.error || 'Could not withdraw.'; return; }
+          m.className = 'msg ok'; m.textContent = '✔ Offer withdrawn. ' + r.back + (r.back === 1 ? ' credit is' : ' credits are') + ' back in your wallet (' + r.kept + ' kept). Your wallet now has ' + r.credits + ' credits.';
+          setTimeout(function () { location.reload(); }, 2200);
+        }).catch(function () { w.disabled = false; m.className = 'msg err'; m.textContent = 'Could not connect. Please try again.'; });
+      });
+    };
+    if (!canEdit) { box.innerHTML = head + wdHtml; wdBind(); return; }
     var need = !b && me.credits < me.cost;
     box.innerHTML = head + (need ? '<div class="msg err" style="display:block">You need ' + me.cost + ' credits for this offer. Your wallet has ' + me.credits + '. Add credits below.</div><div id="tuBox" class="card" style="background:var(--soft)"></div>' : '') +
       '<form class="form" id="bidForm"' + (need ? ' style="display:none"' : '') + '>' +
@@ -192,7 +213,8 @@
       '<label><b>Time to finish</b><input name="duration" maxlength="60" required value="' + esc(b ? b.duration : '') + '" placeholder="e.g. 3 weeks"></label>' +
       '<label><b>Your proposal</b><span class="hint">How you will do the work, what is included, and similar jobs you have done.</span><textarea name="proposal" rows="6" maxlength="3000" required>' + esc(b ? b.proposal : '') + '</textarea></label>' +
       '<label><b>Attach a quotation or past-work photos</b> (optional, photo or PDF, max 3 MB)' + (b && b.hasFile ? '<span class="hint">You already attached a file. Choose a new one only to replace it.</span>' : '') + '<input type="file" name="file" accept="image/*,application/pdf"></label>' +
-      '<button type="submit" class="btn" style="width:100%">' + (b ? 'Save changes' : 'Send offer (' + me.cost + ' credits)') + '</button><div class="msg" id="bidMsg"></div></form>';
+      '<button type="submit" class="btn" style="width:100%">' + (b ? 'Save changes' : 'Send offer (' + me.cost + ' credits)') + '</button><div class="msg" id="bidMsg"></div></form>' + wdHtml;
+    wdBind();
     if (need) window.cfTopup($('tuBox'), bizS(), me.packs, me.phone, function () { location.reload(); });
     var f = $('bidForm');
     f.addEventListener('submit', function (e) {
@@ -200,7 +222,7 @@
       var m = $('bidMsg'), d = { kind: 'bid', session: bizS(), pj: p.ref, price: f.price.value, duration: f.duration.value, proposal: f.proposal.value };
       function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
       if (b) return go();
-      cfSafetyDialog('<p><b>Send this offer?</b> ' + me.cost + ' credits will be used from your wallet' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' go back into your wallet if you are not chosen)' : '') + '. You can edit it later but not withdraw it.</p>', 'biz').then(function (ok) { if (ok) go(); });
+      cfSafetyDialog('<p><b>Send this offer?</b> ' + me.cost + ' credits will be used from your wallet' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' go back into your wallet if you are not chosen)' : '') + '. You can edit it until the deadline, or withdraw it before the client chooses (' + me.keep + ' credit' + (me.keep === 1 ? '' : 's') + ' kept, the rest go back into your wallet).</p>', 'biz').then(function (ok) { if (ok) go(); });
       function go() {
       var btn = f.querySelector('button'); btn.disabled = true; say('info', 'Sending…');
       readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {

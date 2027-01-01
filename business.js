@@ -224,7 +224,7 @@
     var bd = data.bids || [];
     $('bBids').innerHTML = bd.length ? bd.map(function (x) {
       return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(x.project) + '"><b>' + esc(x.title) + '</b><span>KES ' + Number(x.price).toLocaleString('en-KE') + ' · ' + esc(x.duration) +
-        ' · ' + (x.status === 'CHOSEN' ? '<b style="color:#2e7d32">🎉 Chosen! Client: ' + esc(x.client.name) + ', ' + esc(x.client.phone) + '</b>' : x.status === 'NOT CHOSEN' ? 'client chose another offer (most credits returned)' : x.status === 'REFUNDED' ? 'credits refunded' :
+        ' · ' + (x.status === 'CHOSEN' ? '<b style="color:#2e7d32">🎉 Chosen! Client: ' + esc(x.client.name) + ', ' + esc(x.client.phone) + '</b>' : x.status === 'NOT CHOSEN' ? 'client chose another offer (most credits returned)' : x.status === 'REFUNDED' ? 'credits refunded' : x.status === 'WITHDRAWN' ? 'you withdrew this offer' :
           x.projectStatus === 'OPEN' ? 'open until ' + esc(x.deadline) + ' (you can edit)' : 'waiting for the client to choose') + '</span></a>';
     }).join('') : '<p class="note" style="margin:0">You have not sent any offers yet. Open a project below to send one.</p>';
     var pu = data.purchases || [];

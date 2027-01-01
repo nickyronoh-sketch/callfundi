@@ -648,3 +648,4 @@ div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
 #tabBrowse [hidden], #tabBrowse[hidden], #tabPost[hidden] { display: none !important; }
 .pick-bar { margin-right: 68px; }
 .no-offers { background: #fff8f0; border: 1.5px solid #f3c48e; padding: 14px 16px; border-radius: 14px; }
+.wd-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e0d8ce; }
