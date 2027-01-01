@@ -585,3 +585,4 @@ div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
 .eq-req b { display: block; }
 .eq-req small { color: var(--grey); }
 .eq-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
+.scat-ico .eq-svg { width: 1.9em; height: 1.9em; display: inline-block; vertical-align: middle; }
