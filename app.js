@@ -148,7 +148,8 @@ var PROJECT_CATS = [
   ['Energy', '☀️', ['Solar systems', 'Electrical contracting'], 'Solar for homes and institutions, wiring'],
   ['ICT & security', '📶', ['WiFi & networking', 'CCTV & security systems'], 'WiFi, cabling, CCTV, computer labs'],
   ['Equipment & maintenance', '🛠️', ['Biomedical equipment', 'Refrigeration & cold rooms', 'Weighing & calibration'], 'Hospital equipment, cold rooms, scale calibration'],
-  ['Fabrication & outdoor', '🔩', ['Fabrication & fencing', 'Landscaping & paving', 'Roads & drainage'], 'Steel structures, fences, cabro, drainage']
+  ['Fabrication & outdoor', '🔩', ['Fabrication & fencing', 'Landscaping & paving', 'Roads & drainage'], 'Steel structures, fences, cabro, drainage'],
+  ['Equipment hire', '🚜', ['Heavy construction and earthmoving machinery', 'Road construction equipment', 'Concrete and masonry equipment', 'Lifting and material-handling equipment', 'Scaffolding and access equipment', 'Power tools and general construction equipment', 'Water and drilling equipment', 'Transport and haulage', 'Agricultural machinery', 'Site facilities'], 'Mixers, generators, tractors, trucks, tools for hire']
 ];
 
 var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
@@ -421,7 +422,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
 
   // ---------- Estate picker (Nairobi first): after the sub-county, pick your estate and the ward fills itself ----------
   if (window.CF_ESTATES && typeof KENYA_LOC !== 'undefined') {
-    document.querySelectorAll('form[data-kind="request"], form[data-kind="join"]').forEach(function (form) {
+    document.querySelectorAll('form[data-kind="request"], form[data-kind="join"], #hireForm').forEach(function (form) {
       var c = form.querySelector('select[name="county"]'), sc = form.querySelector('select[name="subcounty"]'), w = form.querySelector('select[name="ward"]');
       if (!c || !sc || !w) return;
       var wl = w.closest('label'), town = form.querySelector('input[name="town"]');
@@ -441,7 +442,7 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
       es.addEventListener('change', function () {
         var e = CF_ESTATES[Number(es.value)]; if (!e) return;
         w.disabled = false; w.value = e[3]; w.dispatchEvent(new Event('change', { bubbles: true }));
-        if (town && form.getAttribute('data-kind') === 'request' && !town.value.trim()) town.value = e[0];
+        if (town && form.getAttribute('data-kind') !== 'join' && !town.value.trim()) town.value = e[0];
       });
       w.addEventListener('change', function () {                    // if the ward is changed by hand, keep the estate only if it matches
         var e = CF_ESTATES[Number(es.value)]; if (e && e[3] !== w.value) es.value = '';
@@ -874,3 +875,40 @@ function cfAreaPicker(el, opt) {
   document.addEventListener('input', clear, true); document.addEventListener('change', clear, true);
   document.addEventListener('click', function (e) { var n = e.target.closest && e.target.closest('[data-catpick]'); if (n && n.parentElement.classList.contains('needs')) n.parentElement.classList.remove('needs'); }, true);
 })();
+
+
+/* ---------- Dashboard card: "🚜 Equipment for hire" ----------
+   Businesses tick the Equipment hire categories they supply: requests in those categories show on their projects list,
+   they get alerts, and they send offers with credits. Fundis are invited to open a business account to bid. */
+function cfEquipCard(el, data, who, session, api) {
+  if (!el || !data) return;
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  el.hidden = false;
+  if (who === 'f') {
+    el.innerHTML = '<h2 style="margin-top:0">🚜 Have equipment for hire?</h2>' +
+      '<p class="note" style="margin:-4px 0 10px">Clients post equipment they need, such as concrete mixers, generators, water pumps, tractors or trucks. Owners send offers with their price using bid credits. ' +
+      'To send offers, open a free contractor / equipment owner account. We fill in your details for you.</p>' +
+      '<a class="btn sm" id="eqBiz" href="business-join.html?cat=equip&from=fundi">Open an equipment owner account</a>';
+    var f = data; el.querySelector('#eqBiz').addEventListener('click', function () {
+      if (window.cfSavePrefill) cfSavePrefill({ from: 'fundi', name: f.name, phone: String(f.phone || '').replace(/^254/, '0'), email: f.email, county: f.county, business: f.business, trades: String(f.trades || '').split(/,\s*/) });
+    });
+    return;
+  }
+  var eq = data.equip || { cats: [], about: '' }, cats = data.equipCats || [];
+  el.innerHTML = '<h2 style="margin-top:0">🚜 Equipment for hire</h2>' +
+    '<p class="note" style="margin:-4px 0 10px">Tick the equipment you hire out. Client requests for it will show under <b>Projects</b> below, you get an email alert, and you send offers with your price using bid credits.</p>' +
+    '<div class="eq-chips">' + cats.map(function (c) { return '<label><input type="checkbox" value="' + e(c) + '"' + (eq.cats.indexOf(c) >= 0 ? ' checked' : '') + '> ' + e(c) + '</label>'; }).join('') + '</div>' +
+    '<label style="display:block">What you have<textarea class="eq-about" rows="2" maxlength="300" style="width:100%;padding:8px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit" placeholder="e.g. 1-bag concrete mixer, 7 kVA generator, with or without operator">' + e(eq.about) + '</textarea></label>' +
+    '<button type="button" class="btn sm eq-save" style="margin-top:6px">Save</button><div class="msg eq-msg"></div>';
+  var msg = el.querySelector('.eq-msg');
+  el.querySelector('.eq-save').addEventListener('click', function () {
+    var b = this, sel = [].slice.call(el.querySelectorAll('.eq-chips input:checked')).map(function (x) { return x.value; });
+    b.disabled = true; msg.className = 'msg eq-msg info'; msg.style.display = 'block'; msg.textContent = 'Saving…';
+    api({ kind: 'equipsave', who: who, session: session, cats: sel, about: el.querySelector('.eq-about').value }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg.className = 'msg eq-msg err'; msg.textContent = r.error || 'Could not save.'; return; }
+      msg.className = 'msg eq-msg ok'; msg.textContent = sel.length ? '✔ Saved. Equipment requests for these will show in your projects, and we will email you.' : '✔ Saved.';
+      data.equip = r.equip; if (window.cfReloadDash) setTimeout(window.cfReloadDash, 1200);
+    }).catch(function () { b.disabled = false; msg.className = 'msg eq-msg err'; msg.textContent = 'Could not connect. Please try again.'; });
+  });
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hire equipment — CallFundi</title>
+  <meta name="description" content="Hire concrete mixers, generators, tractors, water bowsers, trucks, scaffolding and more from owners near you in Kenya." />
+  <meta name="theme-color" content="#1E2A3A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <section class="page-head"><div class="container"><h1>🚜 Hire equipment</h1><p>Need a concrete mixer, generator, tractor, water bowser, tipper or scaffolding? Post what you need. Once we approve it, equipment owners near you and across Kenya send you offers with their price. You compare and choose. Free for you.</p></div></section>
+  <main class="form-wrap">
+    <form class="form" id="hireForm" novalidate>
+      <fieldset>
+        <legend>What you need</legend>
+        <div><b>Type of equipment</b> <span class="req">*</span>
+          <div class="scats btype-pick eq-cats" data-required-group="category" id="eqCats" style="margin-top:8px"></div></div>
+        <label id="eqItemWrap" hidden><span>Which equipment? <span class="req">*</span></span><select name="equipitem" id="eqItem" required></select></label>
+        <label id="eqOtherWrap" hidden><span>Describe the equipment <span class="req">*</span></span><input name="item" maxlength="100" autocomplete="off" placeholder="e.g. 10 kVA generator, 10,000 litre water bowser" /></label>
+        <label><span>Size or capacity</span><input name="capacity" maxlength="80" autocomplete="off" placeholder="e.g. 1-bag mixer, 20 kVA, 10,000 litres, 14 tonnes" /></label>
+        <label><span>More details</span><span class="hint">What is it for, size or capacity, delivery needed, anything the owner should know.</span><textarea name="details" maxlength="600"></textarea></label>
+        <div class="row2">
+          <label><span>From when?</span><input name="start" type="date" /></label>
+          <label><span>For how many days? <span class="req">*</span></span><input name="days" type="number" min="1" max="365" value="1" required /></label>
+        </div>
+        <label><span>Operator</span><select name="operator"><option>Either</option><option>With operator</option><option>Without operator</option></select></label>
+        <div class="row2">
+          <label><span>Your budget for the hire <span class="req">*</span></span><select name="budget" required><option value="">Choose…</option><option>Under KES 100,000</option><option>KES 100,000 – 1,000,000</option><option>Over KES 1,000,000</option><option>Not sure yet</option></select></label>
+          <label><span>Accept offers for</span><select name="days2"><option value="3" selected>3 days (urgent)</option><option value="7">7 days</option><option value="14">14 days</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Where and who</legend>
+        <div class="row2" data-loc>
+          <label><span>County <span class="req">*</span></span><select name="county" data-counties required></select></label>
+          <label><span>Sub-county <span class="req">*</span></span><select name="subcounty" data-subcounty required disabled><option value="">Choose county first</option></select></label>
+          <label><span>Ward</span><select name="ward" data-ward disabled><option value="">Choose sub-county first</option></select></label>
+          <label><span>Village, estate or landmark</span><input name="town" maxlength="100" autocomplete="off" /></label>
+        </div>
+        <div class="row2">
+          <label><span>Your name <span class="req">*</span></span><input name="name" required maxlength="80" autocomplete="name" /></label>
+          <label><span>Phone / WhatsApp <span class="req">*</span></span><input name="phone" type="tel" required placeholder="07........" autocomplete="tel" /></label>
+        </div>
+        <div class="row2">
+          <label><span>Email <span class="req">*</span></span><span class="hint">We send your private link and the offers here.</span><input name="email" type="email" required maxlength="100" autocomplete="email" /></label>
+          <label><span>You are</span><select name="ctype"><option>Individual / family</option><option>Company / business</option><option>School</option><option>Church / faith group</option><option>NGO / CBO</option><option>Government / county</option><option>Other</option></select></label>
+        </div>
+      </fieldset>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. My request is shown to equipment owners without my name or contacts; only the owner I choose gets my contacts. I understand CallFundi only connects us: the price, deposit, condition and return of the equipment are agreed directly between me and the owner.</span></label>
+      <button class="btn" type="submit" style="width:100%">Post my request</button>
+    </form>
+    <div class="msg" id="hireMsg"></div>
+    <div class="msg info" style="display:block;margin-top:16px"><b>🚜 Have equipment to hire out?</b> <a href="business-join.html?cat=equip">Register as a contractor or equipment owner</a> and choose the <b>Equipment hire</b> categories you supply. You will get alerts for requests near you and send offers using credits. Already registered? Open <b>Equipment for hire</b> on your <a href="business.html">business dashboard</a>.</div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="kenya-locations.js"></script>
+  <script src="estates.js"></script>
+  <script src="equipment.js"></script>
+  <script src="app.js"></script>
+  <script src="hire.js"></script>
+</body>
+</html>

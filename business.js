@@ -42,6 +42,14 @@
     all.addEventListener('change', function () { box.style.opacity = all.checked ? .4 : 1; box.querySelectorAll('input').forEach(function (i) { i.disabled = all.checked; }); });
 
     var wantCat = new URLSearchParams(location.search).get('cat');
+    if (wantCat === 'equip') setTimeout(function () {                // equipment owners: open the Equipment hire group
+      var fold = [].slice.call(form.querySelectorAll('details.tfold')).filter(function (x) { return /Equipment hire/.test(x.querySelector('summary').textContent); })[0];
+      if (fold) fold.open = true;
+      var en = form.querySelector('input[name="btype"][value="Enterprise / specialist service"]'); if (en && !form.querySelector('input[name="btype"]:checked')) en.checked = true;
+      var bn = document.createElement('div'); bn.className = 'msg info'; bn.style.display = 'block';
+      bn.innerHTML = '<b>🚜 Equipment owners:</b> tick the <b>Equipment hire</b> types you supply (open the 🚜 Equipment hire group below). Working on your own? Choose <b>Consultant (individual)</b>. You will get alerts and send offers on equipment requests using bid credits.';
+      form.insertBefore(bn, form.firstChild);
+    }, 0);
     if (wantCat) setTimeout(function () {                          // e.g. business-join.html?cat=Biomedical equipment
       var cb = form.querySelector('input[name="categories"][value="' + wantCat.replace(/"/g, '') + '"]'); if (!cb) return;
       cb.checked = true; var fb = form.querySelector('[data-pcats="folds"]'); if (fb && fb._countF) fb._countF();
@@ -148,6 +156,7 @@
   function render() {
     var b = data.business;
     $('login').hidden = true; $('board').hidden = false;
+    if (window.cfEquipCard && b.status === 'APPROVED') cfEquipCard($('equipCard'), data, 'b', data._s, api);
     $('bName').textContent = b.name;
     $('bBadges').innerHTML = (b.regok ? '<span class="badge id">✔ Registered business</span>' : '') + (b.certok ? '<span class="badge cert">🎓 Certified professional</span>' : '') + (b.licok ? '<span class="badge sk">★ ' + esc(String(b.licbody).split(' (')[0]) + ' licence verified</span>' : '') +
       (!b.regok && !b.licok && !b.certok ? '<span class="badge reg">Not yet verified</span>' : '');

@@ -37,6 +37,18 @@
     if (pid && c) { partnerMode(); return; }
     var bid = q.get('b');
     if (bid && c) { bizMode(); return; }
+    var eqid = q.get('eq');
+    if (eqid && c) {
+      var eqc = function (conf) { return fetch(ITAFUNDI.ENDPOINT + '?action=equipdone&eq=' + encodeURIComponent(eqid) + '&k=' + encodeURIComponent(c) + (conf ? '&confirm=1' : '')).then(function (r) { return r.json(); }); };
+      eqc(false).then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        view.innerHTML = '<h2>Close equipment request?</h2><p>' + esc(d.item) + ' for ' + esc(d.name) + '<br>Currently: <b>' + esc(String(d.status).toLowerCase()) + '</b></p>' +
+          '<p class="hint">Close it when you have connected the client with an owner, or if it is no longer needed. Owners will no longer see it.</p>' +
+          '<button type="button" class="btn" id="go" style="width:100%">✔ Yes, close this request</button>';
+        document.getElementById('go').addEventListener('click', function () { this.disabled = true; eqc(true).then(function (r) { view.innerHTML = r.ok ? '<h2 style="color:#2e7d32">✔ Request closed</h2>' : '<h2>Something went wrong</h2>'; }); });
+      }).catch(function () { fail('Could not connect.'); });
+      return;
+    }
     var pjid = q.get('pj');
     if (pjid && c) { projMode(); return; }
     if (!f || !c) { fail('This link is not complete. Open it again from the email.'); return; }

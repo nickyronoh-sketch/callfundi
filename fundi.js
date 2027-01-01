@@ -32,6 +32,7 @@
     $('login').hidden = true; $('board').hidden = false;
     var f = data.fundi, j = data.jobs;
     $('fName').textContent = f.name;
+    if (window.cfEquipCard && f.verified === 'YES') cfEquipCard($('equipCard'), f, 'f', data._session, api);
     $('updated').textContent = 'Updated ' + data.updated;
     var ready = yes(f.verified) && yes(f.active);
     $('banner').innerHTML = ready

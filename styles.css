@@ -578,3 +578,10 @@ label.needs::after, div.needs::after { content: "⚠ Please fill this in"; displ
 div.needs[data-required-group]::after { content: "⚠ Please choose one"; }
 select.needs, input.needs, textarea.needs { border-color: #d32f2f !important; background: #fff6f6 !important; }
 div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
+
+.tile.hire { border-color: #2e7d32; }
+.eq-cats .scat small { display: block; color: var(--grey); font-size: .78rem; font-weight: 400; margin-top: 2px; }
+.eq-req { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.eq-req b { display: block; }
+.eq-req small { color: var(--grey); }
+.eq-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
