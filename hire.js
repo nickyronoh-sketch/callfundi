@@ -18,6 +18,7 @@
   document.querySelector('.hire-tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tab(b.dataset.tab); });
   window.cfHireTab = tab;
   if (/[?&]tab=post/.test(location.search)) tab('post');
+  var qcat = new URLSearchParams(location.search).get('cat');
 
   // ----- category tiles with how many are listed -----
   function tiles() {
@@ -30,6 +31,7 @@
   tiles();
   get('action=listings').then(function (r) { if (r && r.ok) { counts = r.counts || {}; tiles(); } }).catch(function () {});
   $('brCats').addEventListener('change', function (e) { if (e.target.name === 'brcat') open(e.target.value); });
+  if (qcat && ICON[qcat]) setTimeout(function () { var x = document.querySelector('input[name=brcat][value="' + qcat.replace(/"/g, '\\"') + '"]'); if (x) x.checked = true; open(qcat); }, 0);
   $('brBack').addEventListener('click', function () { $('brList').hidden = true; $('brCats').hidden = false; cat = ''; [].forEach.call(document.querySelectorAll('input[name=brcat]'), function (x) { x.checked = false; }); window.scrollTo(0, 0); });
   $('brCounty').addEventListener('change', function () { if (cat) load(); });
 

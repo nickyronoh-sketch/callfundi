@@ -224,7 +224,7 @@
       CLOSED: ['Closed for offers', 'The offer period has ended. You can still choose one of the offers below.'], EXPIRED: ['Expired', 'No bidder was chosen in time.'] };
     function renderMy(res) {
       if (!res.ok) { my.innerHTML = '<p>' + esc(res.error) + '</p>'; return; }
-      var p = res.project, s = STATUS[p.status] || [p.status, ''], canChoose = (p.status === 'OPEN' || p.status === 'CLOSED') && (p.offers || []).length > 0;
+      var p = res.project, s = p.noOffers ? ['Closed for offers', 'The offer period ended with no offers. See what you can do below.'] : STATUS[p.status] || [p.status, ''], canChoose = (p.status === 'OPEN' || p.status === 'CLOSED') && (p.offers || []).length > 0;
       my.innerHTML = '<p class="hint" style="margin:0">Hello ' + esc(String(p.myName).split(' ')[0]) + ' · Ref ' + esc(p.ref) + '</p><h2 style="margin:6px 0 10px">' + esc(p.title) + '</h2>' +
         '<div class="msg ' + (p.status === 'OPEN' || p.status === 'AWARDED' ? 'ok' : p.status === 'PENDING' ? 'info' : 'err') + '" style="display:block"><b>' + s[0] + '.</b> ' + s[1] + '</div>' + meta(p) +
         '<h3 style="margin:18px 0 6px">Offers (' + (p.offers || []).length + ')</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
@@ -243,6 +243,10 @@
             '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
         }).join('') + (canChoose ? '<div class="card" style="background:var(--soft);margin-top:10px"><b>How choosing works:</b> when you choose a bidder, you get their phone and email, and they get yours. The other bidders are told. ' +
             'Agree the contract and payment directly with them. CallFundi connects you but does not manage the work. You can choose until <b>' + esc(p.chooseUntil) + '</b>.</div>' : '')
+          : p.noOffers ? '<div class="card no-offers"><b>No ' + (p.equip ? 'owners' : 'companies or consultants') + ' sent offers before the deadline.</b><p style="margin:6px 0 10px">Here is what you can do:</p>' +
+              (p.canExtend ? '<button type="button" class="btn" id="pextend" style="width:100%">⏳ Give it ' + p.extendDays + ' more days</button><p class="hint" style="margin:6px 0 12px">We put it back on the board and alert ' + (p.equip ? 'equipment owners' : 'companies and consultants') + ' again.</p>' : '') +
+              (p.browse ? '<a class="btn ghost" href="' + esc(p.browse) + '" style="width:100%;margin-bottom:10px;text-align:center;box-sizing:border-box">🔎 Pick an owner from the equipment listed</a>' : '') +
+              '<p style="margin:0">Or call or WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> and we will help you find someone.</p><div class="msg" id="pxmsg"></div></div>'
           : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or consultant sends an offer.</div>') +
         (p.canReview ? '<div class="card review-box" id="review" style="margin-top:14px"><h3 style="margin:0 0 6px">⭐ Rate the business you chose</h3><p class="hint" style="margin:0 0 8px">Your review helps other clients choose well. Your first name and type of client are shown.</p>' +
           '<div class="star-pick">' + [5, 4, 3, 2, 1].map(function (n) { return '<label><input type="radio" name="rstars" value="' + n + '"><span>★</span></label>'; }).join('') + '</div>' +
@@ -252,6 +256,15 @@
         '<details style="margin-top:14px"><summary>Your project details</summary><p style="white-space:pre-wrap">' + esc(p.scope) + '</p></details>' +
         (p.status === 'OPEN' ? '<p style="margin-top:14px"><a href="' + esc(p.public) + '">See how it looks on the public board</a></p>' : '') +
         (p.status === 'OPEN' || p.status === 'PENDING' || p.status === 'CLOSED' ? '<button type="button" class="btn ghost" id="withdraw" style="margin-top:8px">Withdraw my project</button>' : '');
+      var px = $('pextend');
+      if (px) px.addEventListener('click', function () {
+        px.disabled = true; px.textContent = 'Please wait…';
+        api({ kind: 'pextend', t: t }).then(function (r) {
+          if (!r.ok) { px.disabled = false; px.textContent = '⏳ Try again'; var m = $('pxmsg'); m.className = 'msg err'; m.textContent = r.error || 'Could not extend.'; m.style.display = 'block'; return; }
+          renderMy(r); window.scrollTo(0, 0);
+          my.insertAdjacentHTML('afterbegin', '<div class="msg ok" style="display:block">✔ Done. It is back on the board until ' + esc(r.project.deadline) + ', and we have alerted them again.</div>');
+        }).catch(function () { px.disabled = false; px.textContent = '⏳ Try again'; });
+      });
       my.querySelectorAll('.ofile').forEach(function (b) { b.addEventListener('click', function () { openFile('t=' + encodeURIComponent(t) + '&bid=' + encodeURIComponent(b.dataset.bid), b); }); });
       my.querySelectorAll('.choose').forEach(function (b) { b.addEventListener('click', function () {
         cfSafetyDialog('<p><b>You are choosing ' + esc(b.dataset.name) + '.</b> You will get their phone and email, and they will get yours. This closes your project to other offers.</p>').then(function (ok) { if (ok) choose(b); });

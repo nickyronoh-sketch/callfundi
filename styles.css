@@ -647,3 +647,4 @@ div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
 @media (max-width: 420px) { .eq-card img, .eq-card-ico { width: 76px; height: 76px; } }
 #tabBrowse [hidden], #tabBrowse[hidden], #tabPost[hidden] { display: none !important; }
 .pick-bar { margin-right: 68px; }
+.no-offers { background: #fff8f0; border: 1.5px solid #f3c48e; padding: 14px 16px; border-radius: 14px; }
