@@ -246,12 +246,17 @@
       CLOSED: ['Closed for offers', 'The offer period has ended. You can still choose one of the offers below.'], EXPIRED: ['Expired', 'No bidder was chosen in time.'] };
     function renderMy(res) {
       if (!res.ok) { my.innerHTML = '<p>' + esc(res.error) + '</p>'; return; }
-      var p = res.project, s = p.noOffers ? ['Closed for offers', 'The offer period ended with no offers. See what you can do below.'] : STATUS[p.status] || [p.status, ''], canChoose = (p.status === 'OPEN' || p.status === 'CLOSED') && (p.offers || []).length > 0;
+      var p = res.project, s = p.noOffers ? ['Closed for offers', 'The offer period ended with no offers. See what you can do below.'] : STATUS[p.status] || [p.status, ''], live = (p.offers || []).filter(function (o) { return o.status !== 'WITHDRAWN'; }), nWd = (p.offers || []).length - live.length, canChoose = (p.status === 'OPEN' || p.status === 'CLOSED') && live.length > 0;
+      var noCard = !p.noOffers ? '' : '<div class="card no-offers"><b>No ' + (p.equip ? 'owners' : 'companies or consultants') + ' sent offers before the deadline.</b><p style="margin:6px 0 10px">Here is what you can do:</p>' +
+              (p.canExtend ? '<button type="button" class="btn" id="pextend" style="width:100%">⏳ Give it ' + p.extendDays + ' more days</button><p class="hint" style="margin:6px 0 12px">We put it back on the board and alert ' + (p.equip ? 'equipment owners' : 'companies and consultants') + ' again.</p>' : '') +
+              (p.browse ? '<a class="btn ghost" href="' + esc(p.browse) + '" style="width:100%;margin-bottom:10px;text-align:center;box-sizing:border-box">🔎 Pick an owner from the equipment listed</a>' : '') +
+              '<p style="margin:0">Or call or WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> and we will help you find someone.</p><div class="msg" id="pxmsg"></div></div>';
       my.innerHTML = '<p class="hint" style="margin:0">Hello ' + esc(String(p.myName).split(' ')[0]) + ' · Ref ' + esc(p.ref) + '</p><h2 style="margin:6px 0 10px">' + esc(p.title) + '</h2>' +
         '<div class="msg ' + (p.status === 'OPEN' || p.status === 'AWARDED' ? 'ok' : p.status === 'PENDING' ? 'info' : 'err') + '" style="display:block"><b>' + s[0] + '.</b> ' + s[1] + '</div>' + meta(p) +
-        '<h3 style="margin:18px 0 6px">Offers (' + (p.offers || []).length + ')</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
+        '<h3 style="margin:18px 0 6px">Offers (' + live.length + ')' + (nWd ? ' <small style="font-weight:400;color:#6b6259">+ ' + nWd + ' withdrawn</small>' : '') + '</h3>' + ((p.offers || []).length ? '<p class="hint" style="margin:0 0 10px">Sorted from the lowest price. Compare the price, time, proposal and badges, not only the price.</p>' + p.offers.map(function (o) {
           var bz = o.business;
-          return '<div class="offer"><div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
+          var wd = o.status === 'WITHDRAWN';
+          return '<div class="offer' + (wd ? ' offer-wd' : '') + '">' + (wd ? '<div class="wd-tag">Withdrawn by the bidder on ' + esc(o.updated) + '. You cannot choose this offer.</div>' : '') + '<div class="offer-top"><div><b>' + esc(bz.name) + '</b><small>' + esc([bz.type, [bz.town, bz.county].filter(Boolean).join(', '), bz.years ? bz.years + ' in operation' : ''].filter(Boolean).join(' · ')) + '</small>' +
             (bz.rating && bz.rating.count ? '<div class="stars-line">★ ' + bz.rating.avg + ' <small>(' + bz.rating.count + ' review' + (bz.rating.count > 1 ? 's' : '') + ')</small></div>' : '<div class="stars-line new">New on CallFundi</div>') +
             '<div class="biz-badges">' + (bz.registered ? '<span class="badge id">✔ Registered business</span>' : '') + (bz.certified ? '<span class="badge cert">🎓 Certified professional</span>' : '') + (bz.licensed ? '<span class="badge sk">★ ' + esc(bz.licbody.split(' (')[0]) + ' licence verified</span>' : '') + '</div></div>' +
             '<div class="offer-price">' + money(o.price) + '<small>' + esc(o.duration) + '</small></div></div>' +
@@ -261,15 +266,13 @@
             (o.hasFile ? '<button type="button" class="btn ghost ofile" data-bid="' + esc(o.ref) + '" style="padding:6px 12px">📎 Open their quotation</button> ' : '') +
             (bz.rating && bz.rating.count ? '<details style="margin-top:8px"><summary>What clients say</summary>' + bz.rating.recent.map(revHtml).join('') + '</details>' : '') +
             (bz.about ? '<details style="margin-top:8px"><summary>About ' + esc(bz.name) + '</summary><p>' + esc(bz.about) + '</p>' + (bz.services ? '<p><b>Services:</b> ' + esc(bz.services) + '</p>' : '') + (bz.web ? '<p><b>Website:</b> ' + esc(bz.web) + '</p>' : '') + '</details>' : '') +
-            (canChoose ? '<button type="button" class="btn choose" data-bid="' + esc(o.ref) + '" data-name="' + esc(bz.name) + '" style="width:100%;margin-top:10px">Choose this bidder</button>' : '') +
+            (canChoose && !wd ? '<button type="button" class="btn choose" data-bid="' + esc(o.ref) + '" data-name="' + esc(bz.name) + '" style="width:100%;margin-top:10px">Choose this bidder</button>' : '') +
             '<p class="hint" style="margin:8px 0 0">Sent ' + esc(o.sent) + '</p></div>';
         }).join('') + (canChoose ? '<div class="card" style="background:var(--soft);margin-top:10px"><b>How choosing works:</b> when you choose a bidder, you get their phone and email, and they get yours. The other bidders are told. ' +
             'Agree the contract and payment directly with them. CallFundi connects you but does not manage the work. You can choose until <b>' + esc(p.chooseUntil) + '</b>.</div>' : '')
-          : p.noOffers ? '<div class="card no-offers"><b>No ' + (p.equip ? 'owners' : 'companies or consultants') + ' sent offers before the deadline.</b><p style="margin:6px 0 10px">Here is what you can do:</p>' +
-              (p.canExtend ? '<button type="button" class="btn" id="pextend" style="width:100%">⏳ Give it ' + p.extendDays + ' more days</button><p class="hint" style="margin:6px 0 12px">We put it back on the board and alert ' + (p.equip ? 'equipment owners' : 'companies and consultants') + ' again.</p>' : '') +
-              (p.browse ? '<a class="btn ghost" href="' + esc(p.browse) + '" style="width:100%;margin-bottom:10px;text-align:center;box-sizing:border-box">🔎 Pick an owner from the equipment listed</a>' : '') +
-              '<p style="margin:0">Or call or WhatsApp us on <a href="https://wa.me/254702468500">0702 468 500</a> and we will help you find someone.</p><div class="msg" id="pxmsg"></div></div>'
+          : p.noOffers ? noCard
           : '<div class="card" style="background:var(--soft)"><b>No offers yet.</b> We will email you each time a company or consultant sends an offer.</div>') +
+        ((p.offers || []).length ? noCard : '') +
         (p.canReview ? '<div class="card review-box" id="review" style="margin-top:14px"><h3 style="margin:0 0 6px">⭐ Rate the business you chose</h3><p class="hint" style="margin:0 0 8px">Your review helps other clients choose well. Your first name and type of client are shown.</p>' +
           '<div class="star-pick">' + [5, 4, 3, 2, 1].map(function (n) { return '<label><input type="radio" name="rstars" value="' + n + '"><span>★</span></label>'; }).join('') + '</div>' +
           '<textarea id="rcomment" rows="3" maxlength="600" placeholder="How was the work, the timing and the communication?" style="width:100%;margin-top:8px;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit"></textarea>' +
@@ -311,7 +314,7 @@
       }
       var w = $('withdraw');
       if (w) w.addEventListener('click', function () {
-        if (!confirm('Withdraw this project? It will be removed from the board' + ((p.offers || []).length ? ' and the bidders\' credits go back into their wallets' : '') + '.')) return;
+        if (!confirm('Withdraw this project? It will be removed from the board' + (live.length ? ' and the bidders\' credits go back into their wallets' : '') + '.')) return;
         w.disabled = true; api({ kind: 'pwithdraw', t: t }).then(renderMy).catch(function () { w.disabled = false; alert('Could not connect. Please try again.'); });
       });
     }

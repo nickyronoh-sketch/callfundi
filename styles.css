@@ -649,3 +649,6 @@ div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
 .pick-bar { margin-right: 68px; }
 .no-offers { background: #fff8f0; border: 1.5px solid #f3c48e; padding: 14px 16px; border-radius: 14px; }
 .wd-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e0d8ce; }
+.offer.offer-wd { opacity: .6; background: #f6f4f1; }
+.offer.offer-wd .offer-price { text-decoration: line-through; }
+.wd-tag { background: #eee; color: #555; font-weight: 700; font-size: .88rem; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
