@@ -185,7 +185,7 @@
       (canEdit ? ' You can change it until the deadline, at no extra cost.' : '') + '</div>'
       : '<div class="accept-box" style="margin-bottom:12px"><b>Send your offer</b> · costs <b>' + me.cost + ' credits</b> · your wallet has <b>' + me.credits + '</b>' +
         (me.cost > me.keep ? '<br><small>If the client chooses someone else, ' + (me.cost - me.keep) + ' credits go back into your wallet (only ' + me.keep + ' used). If the client never chooses or withdraws, all ' + me.cost + ' go back into your wallet.</small>' : '<br><small>If the client never chooses or withdraws, your credits go back into your wallet.</small>') + '</div>';
-    var canWd = b && b.status === 'SENT' && (p.status === 'OPEN' || p.status === 'CLOSED');
+    var canWd = b && b.status === 'SENT' && p.status === 'OPEN';
     var wdHtml = canWd ? '<div class="wd-box"><button type="button" class="btn ghost sm" id="bidWd">Withdraw my offer</button><div class="msg" id="wdMsg"></div></div>' : '';
     var wdBind = function () {
       var w = $('bidWd'); if (!w) return;
@@ -222,7 +222,7 @@
       var m = $('bidMsg'), d = { kind: 'bid', session: bizS(), pj: p.ref, price: f.price.value, duration: f.duration.value, proposal: f.proposal.value };
       function say(t, h) { m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; }
       if (b) return go();
-      cfSafetyDialog('<p><b>Send this offer?</b> ' + me.cost + ' credits will be used from your wallet' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' go back into your wallet if you are not chosen)' : '') + '. You can edit it until the deadline, or withdraw it before the client chooses (' + me.keep + ' credit' + (me.keep === 1 ? '' : 's') + ' kept, the rest go back into your wallet).</p>', 'biz').then(function (ok) { if (ok) go(); });
+      cfSafetyDialog('<p><b>Send this offer?</b> ' + me.cost + ' credits will be used from your wallet' + (me.cost > me.keep ? ' (' + (me.cost - me.keep) + ' go back into your wallet if you are not chosen)' : '') + '. You can edit it until the deadline, or withdraw it until the deadline (' + me.keep + ' credit' + (me.keep === 1 ? '' : 's') + ' kept, the rest go back into your wallet).</p>', 'biz').then(function (ok) { if (ok) go(); });
       function go() {
       var btn = f.querySelector('button'); btn.disabled = true; say('info', 'Sending…');
       readFile(f.file).then(function (x) { d.file = x; return api(d); }).then(function (r) {
