@@ -1,0 +1,17 @@
+# CallFundi — callfundi.co.ke
+User-agent: *
+Allow: /
+# Private pages (logins, dashboards, personal links)
+Disallow: /admin.html
+Disallow: /approve.html
+Disallow: /business.html
+Disallow: /fundi.html
+Disallow: /partner.html
+Disallow: /job.html
+Disallow: /track.html
+Disallow: /myproject.html
+Disallow: /receipt.html
+Disallow: /send.html
+Disallow: /poster.html
+
+Sitemap: https://callfundi.co.ke/sitemap.xml
