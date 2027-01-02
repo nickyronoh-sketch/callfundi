@@ -93,7 +93,7 @@
       if (!String(d.title || '').trim()) return show('err', 'Please give your project a title.');
       if (!d.category) return show('err', 'Please choose the type of project.');
       if (String(d.scope || '').replace(/\s+/g, ' ').trim().length < 30) return show('err', 'Please describe the work in a little more detail (at least 30 letters).');
-      if (!d.budget) return show('err', 'Please choose a budget range. "Not sure yet" is fine.');
+      if (!d.budget) return show('err', 'Please choose your estimated budget range.');
       if (!d.county) return show('err', 'Please choose the county where the project is.');
       if (!String(d.name || '').trim() || !String(d.phone || '').trim()) return show('err', 'Please enter your name and phone number.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) return show('err', 'Please enter a valid email address. We send your project link there.');
