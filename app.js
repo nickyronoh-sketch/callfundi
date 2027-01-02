@@ -182,9 +182,14 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
         '<span class="by">A service by NyumbHUTni Limited</span> · WhatsApp 0702 468 500</div>' +
         '<div><a href="request.html">Request a fundi / technician</a><a href="post-project.html">Post a project</a><a href="join.html">Join as a fundi / technician</a><a href="business-join.html">Register a business</a><a href="business.html">Business login</a><a href="fundi.html">Fundi / technician login</a><a href="partner-apply.html">Become a partner</a><a href="partner.html">Partner login</a>' +
         '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>' +
+      '</div><div class="container foot foot-seo"><div>Find a fundi: <span class="foot-towns"><a href="fundis-bomet.html">Bomet</a><a href="fundis-nairobi.html">Nairobi</a></span><a href="plumbers.html">Plumbers</a><a href="electricians.html">Electricians &amp; solar</a><a href="builders.html">Builders &amp; roofers</a><a href="appliance-repair.html">Appliance repair</a><a href="hire.html">Hire equipment</a></div>' +
       '</div>' +
       '<div class="container" style="margin-top:14px;font-size:.85rem;color:#93a0b0">&copy; ' + new Date().getFullYear() + ' CallFundi</div>';
   }
+  var ft = footer && footer.querySelector('.foot-towns');          // county pages made automatically (towns.json)
+  if (ft) fetch('towns.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
+    if (list && list.length) ft.innerHTML = list.map(function (t) { return '<a href="' + encodeURI(t.file) + '">' + String(t.county).replace(/[<>&"]/g, '') + '</a>'; }).join('');
+  }).catch(function () {});
   if (!document.body.hasAttribute('data-home')) {                // floating WhatsApp button on every page except the landing page
   var wa = document.createElement('a');
   wa.className = 'wa-float';
@@ -506,6 +511,12 @@ var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Ga
     if (qcat) pickCat(qcat, !!qtrade); else if (tradeWrap) tradeWrap.hidden = true;
   }
 
+  // Pre-select the county from the link (request.html?county=Bomet), e.g. from the town pages
+  var countyParam = new URLSearchParams(location.search).get('county');
+  if (countyParam) setTimeout(function () {
+    var cs = document.querySelector('form select[data-counties]');
+    if (cs && !cs.value && [].some.call(cs.options, function (o) { return o.value === countyParam; })) { cs.value = countyParam; cs.dispatchEvent(new Event('change', { bubbles: true })); }
+  }, 0);
   // Pre-select a trade from the link (request.html?trade=plumbing)
   var tradeParam = new URLSearchParams(location.search).get('trade');
   var tradeSel = $('select[data-trades="select"]');
