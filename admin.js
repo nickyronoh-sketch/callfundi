@@ -34,7 +34,13 @@
       '<h3>Fundis and fix jobs</h3>' + k(o.fundis.approved, 'Fundis approved', o.fundis.pending + ' waiting · ' + o.fundis.week + ' joined this week', 'fundis', 'APPROVED') +
       k(o.requests.total, 'Fundi requests', o.requests.week + ' this week', 'requests') + k(o.requests.accepted, 'Jobs accepted', o.requests.done + ' completed', 'requests', '', 'paid') +
       '<h3>Projects</h3>' + k(o.projects.open, 'Open projects', o.projects.pending + ' waiting · ' + o.projects.week + ' posted this week', 'projects', 'OPEN') + k(o.offers, 'Offers sent', '', 'offers') +
-      k(o.projects.awarded, 'Projects awarded', '', 'projects', 'AWARDED') + k(o.businesses.approved, 'Businesses approved', o.businesses.pending + ' waiting', 'businesses', 'APPROVED') +
+      k(o.projects.awarded, 'Projects awarded', '', 'projects', 'AWARDED') +
+      '<h3>Contractors and consultants</h3>' + k(o.businesses.approved, 'All approved', o.businesses.pending + ' waiting · ' + (o.businesses.week || 0) + ' joined this week', 'businesses', 'APPROVED') +
+      k(o.businesses.contractor || 0, 'Contractors', 'Companies / contractors', 'businesses', 'APPROVED', 'contractor') +
+      k(o.businesses.consultant || 0, 'Consultants', 'Individuals and firms', 'businesses', 'APPROVED', 'consultant') +
+      k(o.businesses.enterprise || 0, 'Specialist enterprises', '', 'businesses', 'APPROVED', 'enterprise') +
+      k(o.businesses.unverified || 0, 'Not yet verified', 'Approved but cannot send offers', 'businesses', 'APPROVED', 'unverified') +
+      k(o.businesses.listings || 0, 'Equipment listed', (o.businesses.equipOwners || 0) + ' owners (fundis and businesses)', 'listings', 'LIVE') +
       k(o.reviews.count ? '★ ' + o.reviews.avg : '–', 'Business reviews', o.reviews.count + ' review' + (o.reviews.count === 1 ? '' : 's'), 'reviews') +
       k((o.left ? o.left.fundis + o.left.businesses : 0), 'Left CallFundi', o.left ? o.left.fundis + ' fundis · ' + o.left.businesses + ' businesses · ' + o.left.month + ' this month' : '', 'left') +
       '<h3>Money (real M-Pesa payments)</h3>' + k(money(o.money.leadMonth), 'Lead fees this month', money(o.money.leadTotal) + ' all time', 'payments', 'LEAD FEE', 'month') +
@@ -60,7 +66,7 @@
 
   // ---------- Lists behind the overview numbers ----------
   var L = { rows: [], tag: '', flag: '', list: '' };
-  var FLAG = { paid: 'Accepted (lead paid)', month: 'This month', week: 'This week' };
+  var FLAG = { paid: 'Accepted (lead paid)', month: 'This month', week: 'This week', contractor: 'Contractors', consultant: 'Consultants', enterprise: 'Specialist enterprises', unverified: 'Not yet verified', equip: 'Has equipment listed' };
   $('kpis').addEventListener('click', function (e) {
     var b = e.target.closest('[data-list]'); if (!b) return;
     L.list = b.getAttribute('data-list'); L.tag = b.getAttribute('data-tag'); L.flag = b.getAttribute('data-flag');
