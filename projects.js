@@ -56,7 +56,7 @@
   window.cfRevHtml = revHtml;
   function where(p) { return [p.town, p.subcounty, p.county].filter(Boolean).join(', '); }
   function meta(p) {
-    return '<div class="pmeta"><span class="psize ' + esc(String(p.size).toLowerCase()) + '">' + esc(SIZE[p.size] || 'Project') + '</span>' +
+    return '<div class="pmeta"><span class="psize ' + esc(String(p.size).toLowerCase()) + '">' + esc(p.level || SIZE[p.size] || 'Project') + (p.credits ? ' · ' + p.credits + ' credits' : '') + '</span>' +
       '<span>📍 ' + esc(where(p)) + '</span><span>👤 ' + esc(p.clientType) + '</span>' + (p.deadline ? '<span>⏳ Offers until ' + esc(p.deadline) + '</span>' : '') + '</div>';
   }
 
@@ -159,7 +159,7 @@
   function bidArea(p, me) {
     var box = $('bidArea');
     if (!me) {
-      box.innerHTML = p.status === 'OPEN' ? '<div class="accept-box"><p><b>Want this job?</b> Sending an offer uses <b>' + p.credits + ' credits</b> (' + esc(SIZE[p.size] || '') + ').</p>' +
+      box.innerHTML = p.status === 'OPEN' ? '<div class="accept-box"><p><b>Want this job?</b> Sending an offer uses <b>' + p.credits + ' credits</b> (' + esc(p.level || SIZE[p.size] || '') + ').</p>' +
         '<p class="hint" style="margin:0 0 10px">Only approved companies and consultants can send offers.</p>' +
         '<a class="btn" href="business.html?next=' + encodeURIComponent('project.html?id=' + p.ref) + '">Business login</a> <a class="btn ghost" href="business-join.html">Register your business</a></div>'
         : '<p class="msg info" style="display:block">This project is closed for offers.</p>';

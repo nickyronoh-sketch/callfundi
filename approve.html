@@ -104,25 +104,28 @@
     }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });
     // ---- Projects (?pj=…) ----
     function projMode() {
-      var pact = ['small', 'medium', 'large', 'reject'].indexOf(q.get('do')) >= 0 ? q.get('do') : 'medium';
-      var PA = pact === 'reject' ? ['Reject project ', '✖ Yes, reject', '#b71c1c'] : ['Approve as ' + pact + ' project: ', '✔ Yes, publish as ' + pact, '#2e7d32'];
-      function pcall(confirm) {
-        return fetch(ITAFUNDI.ENDPOINT + '?action=projapprove&pj=' + encodeURIComponent(pjid) + '&k=' + encodeURIComponent(c) + '&do=' + pact + (confirm ? '&confirm=1' : ''))
+      var pact = String(q.get('do') || '').toLowerCase();
+      function pcall(act, confirm) {
+        return fetch(ITAFUNDI.ENDPOINT + '?action=projapprove&pj=' + encodeURIComponent(pjid) + '&k=' + encodeURIComponent(c) + '&do=' + encodeURIComponent(act) + (confirm ? '&confirm=1' : ''))
           .then(function (r) { return r.json(); });
       }
-      pcall(false).then(function (d) {
+      pcall(pact || 'preview', false).then(function (d) {
         if (!d.ok) { fail(d.error); return; }
-        view.innerHTML = '<h2>' + PA[0] + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' +
+        var rej = pact === 'reject', cur = rej ? '' : (d.levels.some(function (l) { return l.code === pact; }) ? pact : d.act);
+        view.innerHTML = '<h2>' + (rej ? 'Reject project ' : 'Approve project: ') + esc(d.name) + '?</h2><p>' + esc(d.trades) + '<br>' + esc(d.area) + '</p>' +
           (d.status !== 'PENDING' ? '<p class="hint">Currently: <b>' + esc(d.status.toLowerCase()) + '</b></p>' : '') +
-          (pact !== 'reject' ? '<p class="hint">Bidders will use ' + ({ small: 2, medium: 5, large: 10 })[pact] + ' credits per offer.</p>' : '') +
-          '<button type="button" class="btn" id="go" style="width:100%;background:' + PA[2] + ';border-color:' + PA[2] + '">' + PA[1] + '</button>';
+          (rej ? '' : '<label style="display:block;margin:0 0 6px"><b>Level</b> (sets the credits each bidder pays)<select id="plev" style="display:block;width:100%;margin-top:6px;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit">' +
+            d.levels.map(function (l) { return '<option value="' + esc(l.code) + '"' + (l.code === cur ? ' selected' : '') + '>' + esc(l.label) + ' · ' + l.credits + ' credits (' + l.keep + ' kept if not chosen)' + (l.code === String(d.suggested).toLowerCase() ? ' ✔ client\'s budget' : '') + '</option>'; }).join('') + '</select></label>') +
+          '<button type="button" class="btn" id="go" style="width:100%;margin-top:8px;background:' + (rej ? '#b71c1c' : '#2e7d32') + ';border-color:' + (rej ? '#b71c1c' : '#2e7d32') + '">' + (rej ? '✖ Yes, reject' : '✔ Yes, publish') + '</button>';
         document.getElementById('go').addEventListener('click', function () {
+          var act = rej ? 'reject' : document.getElementById('plev').value;
           this.disabled = true; this.textContent = 'Please wait…';
-          pcall(true).then(function (r) {
+          pcall(act, true).then(function (r) {
             if (!r.ok) { fail(r.error); return; }
+            var lv = (d.levels.filter(function (l) { return l.code === act; })[0] || {});
             view.innerHTML = r.done === 'rejected'
               ? '<h2 style="color:#b71c1c">✖ Project not published</h2><p class="hint">If you need to explain why, you can message the client:</p><a class="btn ghost" style="width:100%" href="' + esc(r.whatsapp) + '" target="_blank" rel="noopener">Message the client on WhatsApp</a>'
-              : '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is live</h2><p>Published as a <b>' + esc(String(r.size).toLowerCase()) + '</b> project. <a href="' + esc(r.public) + '" target="_blank" rel="noopener">See it on the board</a>.</p>' +
+              : '<h2 style="color:#2e7d32">✔ ' + esc(r.name) + ' is live</h2><p>Published as <b>' + esc(lv.label || r.size) + '</b>: ' + (lv.credits || '') + ' credits per offer. <a href="' + esc(r.public) + '" target="_blank" rel="noopener">See it on the board</a>.</p>' +
                 (r.alerted !== undefined ? '<p class="hint">🔔 Alert emailed to <b>' + r.alerted + '</b> matching business' + (r.alerted === 1 ? '' : 'es') + '.</p>' : '') +
                 '<p class="hint">✉️ The client has been emailed their private link.</p>';
           }).catch(function () { fail('Could not connect. Please check your internet and try again.'); });

@@ -172,7 +172,7 @@
     $('bProjects').innerHTML = b.status !== 'APPROVED' ? '<p class="note" style="margin:0">Once you are approved, open projects in your categories and counties will show here.</p>'
       : pr.length ? pr.map(function (p) {
         return '<a class="lead-row" href="project.html?id=' + encodeURIComponent(p.ref) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.category) + ' · ' + esc([p.town, p.county].filter(Boolean).join(', ')) +
-          ' · ' + esc(SZ[p.size] || '') + ' · offers until ' + esc(p.deadline) + '</span></a>';
+          ' · ' + esc(p.level ? p.level + ' · ' + p.credits + ' credits' : SZ[p.size] || '') + ' · offers until ' + esc(p.deadline) + '</span></a>';
       }).join('') : '<p class="note" style="margin:0">No open projects in your categories and counties right now. We will show new ones here.</p>';
     $('bPrice').textContent = '';
     if (b.status === 'APPROVED' && window.cfTopup) window.cfTopup($('bTopup'), data._s, data.packs, b.phone, function () { setTimeout(function () { load(data._s); }, 1500); });

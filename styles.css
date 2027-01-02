@@ -652,3 +652,6 @@ div.needs:has([data-catpick])::after { content: "⚠ Please choose one"; }
 .offer.offer-wd { opacity: .6; background: #f6f4f1; }
 .offer.offer-wd .offer-price { text-decoration: line-through; }
 .wd-tag { background: #eee; color: #555; font-weight: 700; font-size: .88rem; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+.psize.under100k, .psize.\31 00k-500k { background: #e6f4ea; color: #1b5e20; }
+.psize.\35 00k-1m, .psize.\31 m-2m { background: #fff4e5; color: #8a4b00; }
+.psize.\32 m-3m, .psize.\33 m-5m, .psize.\35 m-10m, .psize.over10m { background: #e3f0fb; color: #0a5a8f; }
