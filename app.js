@@ -929,6 +929,7 @@ window.cfTopup = function (box, session, packs, phone, onDone, who) {
   go.addEventListener('click', function () {
     var pk = box.querySelector('input[name=tuPack]:checked'); go.disabled = true; say('info', 'Sending the M-Pesa prompt…');
     api({ kind: 'topup', who: who || 'b', session: session, pack: pk ? pk.value : '', payphone: box.querySelector('.tuPhone').value }).then(function (r) {
+      if (!r.ok && r.manual) { go.disabled = false; m.className = 'msg tuMsg'; m.style.display = 'block'; m.innerHTML = cfManualPayHtml(r.manual); return; }
       if (!r.ok) { go.disabled = false; return say('err', esc(r.error)); }
       if (r.mode !== 'live') { say('ok', 'Practice mode: ' + r.credits + ' credits added to your wallet.'); return onDone && onDone(); }
       say('info', '📱 Check your phone and enter your M-Pesa PIN to pay ' + money(r.price) + '. Waiting for payment…');
@@ -1109,4 +1110,18 @@ function cfHireCard(el, hire, who, session, api, home) {
     }
   });
   render();
+}
+
+/* ---------- Paybill instructions, shown only when the M-Pesa prompt could not be sent ---------- */
+function cfManualPayHtml(m) {
+  if (!m) return '';
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  return '<div class="manual-pay"><b>⚠️ The M-Pesa prompt is not working right now. Please pay by Paybill instead:</b>' +
+    '<ol><li>Go to <b>M-Pesa → Lipa na M-Pesa → Pay Bill</b></li>' +
+    '<li>Business number: <b class="mp-big">' + e(m.paybill) + '</b></li>' +
+    (m.account ? '<li>Account number: <b class="mp-big">' + e(m.account) + '</b></li>' : '') +
+    '<li>Amount: <b class="mp-big">KES ' + Number(m.amount).toLocaleString('en-KE') + '</b></li>' +
+    '<li>Send us the M-Pesa message on WhatsApp, with your reference <b>' + e(m.ref) + '</b></li></ol>' +
+    '<a class="btn" href="' + e(m.whatsapp) + '" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366;width:100%;box-sizing:border-box;text-align:center">Send the M-Pesa message on WhatsApp</a>' +
+    '<p class="hint" style="margin:8px 0 0">We confirm payments by hand, usually within a few hours. ' + (/lead/.test(m.what) ? 'We will then unlock the client\'s phone number for you.' : 'We will then add your ' + e(m.what) + ' and email you a receipt.') + '</p></div>';
 }

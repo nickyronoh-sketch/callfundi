@@ -49,6 +49,32 @@
       }).catch(function () { fail('Could not connect.'); });
       return;
     }
+    var mpid = q.get('mp');
+    if (mpid && c) {
+      var mt = q.get('mt') === 'lead' ? 'lead' : 'topup';
+      var mpc = function (extra) { return fetch(ITAFUNDI.ENDPOINT + '?action=manualpay&mp=' + encodeURIComponent(mpid) + '&mt=' + mt + '&k=' + encodeURIComponent(c) + (extra || '')).then(function (r) { return r.json(); }); };
+      mpc('').then(function (d) {
+        if (!d.ok) { fail(d.error); return; }
+        if (d.status === 'PAID') { view.innerHTML = '<h2 style="color:#2e7d32">✔ Already confirmed</h2><p>' + esc(d.type) + ' from ' + esc(d.who) + ' is already paid.</p>'; return; }
+        view.innerHTML = '<h2>Confirm Paybill payment</h2><p><b>' + esc(d.type) + '</b>: ' + esc(d.item) + '<br>From <b>' + esc(d.who) + '</b> · ' + esc(d.phone) + '<br>Amount: <b>KES ' + Number(d.amount).toLocaleString('en-KE') + '</b></p>' +
+          '<p class="hint">Check your KCB statement or the M-Pesa message they sent on WhatsApp. Only confirm when the money has arrived.</p>' +
+          '<label style="display:block;margin:0 0 10px"><b>M-Pesa code</b><input id="mpcode" maxlength="20" placeholder="e.g. SLK4XXXXXX" style="display:block;width:100%;margin-top:6px;padding:10px;border:1.5px solid #d6d0c9;border-radius:10px;font:inherit;text-transform:uppercase"></label>' +
+          '<button type="button" class="btn" id="mpOk" style="width:100%;background:#2e7d32;border-color:#2e7d32;margin-bottom:10px">✔ Money received: ' + (mt === 'lead' ? 'give the fundi the client' : 'add the credits') + '</button>' +
+          '<button type="button" class="btn ghost" id="mpNo" style="width:100%">✖ Not received</button><div class="msg" id="mpMsg"></div>';
+        var say = function (t, h) { var m = document.getElementById('mpMsg'); m.className = 'msg ' + t; m.innerHTML = h; m.style.display = 'block'; };
+        document.getElementById('mpOk').addEventListener('click', function () {
+          var code = document.getElementById('mpcode').value.trim(); if (code.length < 6) return say('err', 'Please type the M-Pesa code.');
+          this.disabled = true; mpc('&confirm=1&mpesa=' + encodeURIComponent(code)).then(function (r) {
+            if (!r.ok) { document.getElementById('mpOk').disabled = false; return say('err', esc(r.error)); }
+            view.innerHTML = '<h2 style="color:#2e7d32">✔ Payment confirmed</h2><p>' + (mt === 'lead' ? esc(r.who) + ' now has the client\'s number, and the client has been told.' : 'The credits are in ' + esc(r.who) + '\'s wallet, and we emailed them a receipt.') + '</p>';
+          }).catch(function () { document.getElementById('mpOk').disabled = false; say('err', 'Could not connect.'); });
+        });
+        document.getElementById('mpNo').addEventListener('click', function () {
+          this.disabled = true; mpc('&confirm=1&do=no').then(function (r) { view.innerHTML = r.ok ? '<h2>Marked as not received</h2><p>Nothing was added. You may want to WhatsApp them.</p>' : '<h2>Something went wrong</h2>'; });
+        });
+      }).catch(function () { fail('Could not connect.'); });
+      return;
+    }
     var lsid = q.get('ls');
     if (lsid && c) {
       var lsc = function (act, conf) { return fetch(ITAFUNDI.ENDPOINT + '?action=lsapprove&ls=' + encodeURIComponent(lsid) + '&k=' + encodeURIComponent(c) + '&do=' + act + (conf ? '&confirm=1' : '')).then(function (r) { return r.json(); }); };

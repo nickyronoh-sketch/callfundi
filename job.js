@@ -65,6 +65,7 @@
       : '<span class="sig new">New client: first request on CallFundi</span>';
     view.innerHTML = test + '<h2>Hello ' + esc(d.fundi) + ', a client needs you</h2>' + (sig ? '<div class="sigs">' + sig + '</div>' : '') + details(d) +
       (d.payment === 'FAILED' ? '<p class="msg err" style="display:block">The last payment did not go through. You can try again.</p>' : '') +
+      (d.manual && window.cfManualPayHtml ? cfManualPayHtml(d.manual) + '<p class="hint">Already paid? We will unlock the client\'s number as soon as we confirm it. You can also try the M-Pesa prompt again below.</p>' : '') +
       '<div class="accept-box">' +
       (credit
         ? '<p>You have <b>' + d.credits + ' free lead credit' + (d.credits > 1 ? 's' : '') + '</b>. Accepting uses one credit, no payment needed.</p>'
@@ -104,6 +105,7 @@
     b.disabled = true; b.textContent = 'Please wait…'; msgEl.className = 'msg';
     api({ kind: 'accept', t: t, payphone: pp ? pp.value : '' })
       .then(function (res) {
+        if (!res.ok && res.manual) { data.manual = res.manual; render(); return; }
         if (!res.ok) { b.disabled = false; render(); msg('err', res.error || 'Something went wrong. Please try again.'); return; }
         data = res; render();
       })
