@@ -129,7 +129,7 @@
           return '<a class="pcard" href="project.html?id=' + encodeURIComponent(p.ref) + '"><div class="pcard-top"><span class="pcat-ico">' + (GROUP_ICON[p.group] || '🏗️') + '</span>' +
             '<div><b>' + esc(p.title) + '</b><small>' + esc(p.category) + '</small></div></div>' + meta(p) + '<p>' + esc(p.scope) + '</p>' +
             '<span class="pcard-foot">' + (p.bids ? p.bids + ' offer' + (p.bids > 1 ? 's' : '') + ' so far · ' : '') + 'View project →</span></a>';
-        }).join('') : '<div class="card"><p style="margin:0">No open projects match this search yet. <a href="post-project.html">Post a project</a>, or check again soon.</p></div>';
+        }).join('') : '<div class="card"><p style="margin:0">New projects are added often. Change the filters above to see more, <a href="post-project.html">post your own project</a>, or register your business to get an email when a project in your category and county goes live.</p></div>';
       }).catch(function () { board.innerHTML = '<p class="match-note">Could not load projects. Please check your internet.</p>'; });
     }
     [fc, $('fCounty'), $('fSize')].forEach(function (s) { s.addEventListener('change', loadBoard); });
